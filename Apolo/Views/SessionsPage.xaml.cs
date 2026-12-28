@@ -59,7 +59,7 @@ namespace Apolo.Views
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
             {
-                await ViewModel.AddSessionAsync(formControl.ViewModel.Session);
+                await ViewModel.AddSessionsAsync(formControl.ViewModel.GetSessionsToCreate());
             }
 
         }

@@ -48,7 +48,7 @@ namespace Repository
             bool? isPaid, 
             DateOnly? startDate,
             DateOnly? endDate);
-        Task AddSessionAsync(Session l);
+        Task AddSessionsAsync(IEnumerable<Session> sessions);
         Task UpdateSession(Session l);
         Task UpdateSessionsPayment(IEnumerable<Guid> sessionsIds, bool isPaid);
         Task DeleteAsync(Guid id);

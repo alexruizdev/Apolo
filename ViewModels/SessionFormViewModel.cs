@@ -10,10 +10,12 @@ namespace ViewModels
         private readonly Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? _getSpecificationsAsync;
 
         public ObservableCollection<SpecificationOption> Specifications { get; } = [];
+        public ObservableCollection<DateOnly> SelectedDates { get; } = [];
 
         [ObservableProperty] private SessionViewModel _session;
         [ObservableProperty] private SpecificationOption? _selectedSpecification;
         [ObservableProperty] private bool _isSpecificationEnabled;
+        [ObservableProperty] private string _datesHeader = string.Empty;
 
         public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
@@ -49,6 +51,7 @@ namespace ViewModels
             }
 
             UpdatePriceHeader();
+            UpdateDatesHeader();
             ValidateForm();
         }
 
@@ -119,6 +122,7 @@ namespace ViewModels
             }
 
             UpdatePriceHeader();
+            UpdateDatesHeader();
             ValidateForm();
         }
 
@@ -165,6 +169,43 @@ namespace ViewModels
             {
                 errors.AddRange(Session.Validate(_loc));
             }
+
+            if (!IsEditMode && SelectedDates.Count == 0)
+            {
+                errors.Add(_loc.Get(ResourceKeys.Sessions.SelectDateValidation));
+            }
+        }
+
+        private void UpdateDatesHeader()
+        {
+            DatesHeader = _loc.Get(ResourceKeys.Sessions.SelectedDatesHeader, SelectedDates.Count);
+        }
+
+        public void SetSelectedDates(IEnumerable<DateOnly> dates)
+        {
+            var sortedDates = dates.Distinct().OrderBy(d => d).ToList();
+
+            SelectedDates.Clear();
+            foreach (var date in sortedDates)
+            {
+                SelectedDates.Add(date);
+            }
+
+            if (sortedDates.Count > 0)
+            {
+                Session.Date = sortedDates[0];
+            }
+
+            UpdateDatesHeader();
+            ValidateForm();
+        }
+
+        public List<SessionViewModel> GetSessionsToCreate()
+        {
+            return [.. SelectedDates
+                .Distinct()
+                .OrderBy(d => d)
+                .Select(date => new SessionViewModel(Session.ToSummary() with { Id = Guid.NewGuid(), Date = date }))];
         }
 
         override protected void UpdatePriceHeader()

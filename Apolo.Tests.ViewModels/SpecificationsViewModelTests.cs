@@ -614,37 +614,37 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual("Keep Specification", _viewModel.Specifications[1].Name);
         }
 
-        // --- AddSessionAsync Tests ---
+        // --- AddSessionsAsync Tests ---
 
         [TestMethod]
-        public async Task AddSessionAsync_WhenAlreadyBusy()
+        public async Task AddSessionsAsync_WhenAlreadyBusy()
         {
             var session = new SessionViewModel(Helper.NewSession());
             _viewModel.IsBusy = true;
 
-            await _viewModel.AddSessionAsync(session);
+            await _viewModel.AddSessionsAsync([session]);
 
             VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0, isBusy: true);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Never);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()), Times.Never);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Never);
         }
 
         [TestMethod]
-        public async Task AddSessionAsync_WhenDatabaseFails_SetsErrorInfoBar()
+        public async Task AddSessionsAsync_WhenDatabaseFails_SetsErrorInfoBar()
         {
             var session = new SessionViewModel(Helper.NewSession());
-            _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
+            _mockSessionRepo.Setup(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()))
                 .ThrowsAsync(new DbUpdateException("Constraint failed."));
 
-            await _viewModel.AddSessionAsync(session);
+            await _viewModel.AddSessionsAsync([session]);
 
             VerifyAction(InfoBarType.Error, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()), Times.Once);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Never);
         }
 
         [TestMethod]
-        public async Task AddSessionAsync_ValidInput_RefreshesSpecificationsAndShowsSuccessInfoBar()
+        public async Task AddSessionsAsync_ValidInput_RefreshesSpecificationsAndShowsSuccessInfoBar()
         {
             var session = new SessionViewModel(Helper.NewSession()) { Name = "Tutoring" };
             var refreshedSpecs = new List<SpecificationSummary>
@@ -654,12 +654,34 @@ namespace Apolo.Tests.ViewModels
             _mockSpecificationRepo.Setup(r => r.GetSpecificationsAsync())
                 .ReturnsAsync(refreshedSpecs);
 
-            await _viewModel.AddSessionAsync(session);
+            await _viewModel.AddSessionsAsync([session]);
 
             VerifyAction(InfoBarType.Success, isOpen: true, specCount: 1, clientsCount: 0, servicesCount: 0);
             Assert.IsFalse(string.IsNullOrEmpty(_viewModel.InfoMessage));
             Assert.AreEqual(2, _viewModel.Specifications[0].UsageCount);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.Is<IEnumerable<Session>>(list => list.Count() == 1)), Times.Once);
+            _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Once);
+        }
+
+        [TestMethod]
+        public async Task AddSessionsAsync_ValidInput_AddsAllAndRefreshesSpecifications()
+        {
+            var sessions = new[]
+            {
+                new SessionViewModel(Helper.NewSession()) { Name = "Tutoring", Date = new DateOnly(2026, 3, 1) },
+                new SessionViewModel(Helper.NewSession()) { Name = "Tutoring", Date = new DateOnly(2026, 3, 8) }
+            };
+            var refreshedSpecs = new List<SpecificationSummary>
+            {
+                new(Guid.NewGuid(), "Spec 1", Guid.NewGuid(), "Client 1", Guid.NewGuid(), "Service 1", 60, null, false, false, 3, 30m)
+            };
+            _mockSpecificationRepo.Setup(r => r.GetSpecificationsAsync())
+                .ReturnsAsync(refreshedSpecs);
+
+            await _viewModel.AddSessionsAsync(sessions);
+
+            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 1, clientsCount: 0, servicesCount: 0);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.Is<IEnumerable<Session>>(list => list.Count() == 2)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Once);
         }
 
@@ -691,7 +713,7 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.CreateSessionFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
             VerifyAction(InfoBarType.Warning, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Never);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()), Times.Never);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
 
@@ -703,13 +725,13 @@ namespace Apolo.Tests.ViewModels
             ArrangeForCreateSessionTests(targetId, clientId);
             var spec = _viewModel.Specifications[0];
 
-            _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
+            _mockSessionRepo.Setup(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()))
                 .ThrowsAsync(new DbUpdateException("Constraint failed."));
 
             await _viewModel.CreateSessionFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
             VerifyAction(InfoBarType.Error, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
 
@@ -725,7 +747,7 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.CreateSessionFromSpecificationAsync(spec, date, "notes");
 
             VerifyAction(InfoBarType.Success, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.ClientId == clientId && l.Date == date && l.BasePrice == 50m)), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.Is<IEnumerable<Session>>(list => list.Single().Name == "Spec" && list.Single().ClientId == clientId && list.Single().Date == date && list.Single().BasePrice == 50m)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
 
@@ -741,7 +763,7 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.CreateSessionFromSpecificationAsync(spec, date, "notes");
 
             VerifyAction(InfoBarType.Success, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.ClientId == clientId && l.Date == date && l.BasePrice == 60m)), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.Is<IEnumerable<Session>>(list => list.Single().Name == "Spec" && list.Single().ClientId == clientId && list.Single().Date == date && list.Single().BasePrice == 60m)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
     }

@@ -154,15 +154,26 @@ namespace ViewModels
 
         public virtual async Task<IEnumerable<SpecificationOption>> GetSpecificationOptionsAsync(List<Guid> clientsIds) => [];
 
-        public virtual async Task AddSessionAsync(SessionViewModel l)
+        public virtual async Task AddSessionsAsync(IEnumerable<SessionViewModel> sessions)
         {
             if (!SetEnterFunction(ResourceKeys.Sessions.AddError)) return;
 
+            var list = sessions.ToList();
+            if (list.Count == 0)
+            {
+                SetExitFunction();
+                return;
+            }
+
             try
             {
-                await _sessionRepository.AddSessionAsync(l.GetSession());
+                await _sessionRepository.AddSessionsAsync(list.Select(s => s.GetSession()));
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.AddSuccess, l.Name)}.", InfoBarType.Success);
+                var message = list.Count == 1
+                    ? $"{_loc.Get(ResourceKeys.Sessions.AddSuccess, list[0].Name)}."
+                    : $"{_loc.Get(ResourceKeys.Sessions.AddMultipleSuccess, list.Count, list[0].Name)}.";
+
+                SetExitFunction(message, InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {

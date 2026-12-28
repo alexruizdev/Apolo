@@ -74,9 +74,9 @@ namespace Repository
                 .ToListAsync();
         }
 
-        public async Task AddSessionAsync(Session l)
+        public async Task AddSessionsAsync(IEnumerable<Session> sessions)
         {
-            _context.Sessions.Add(l);
+            _context.Sessions.AddRange(sessions);
             await _context.SaveChangesAsync();
         }
 

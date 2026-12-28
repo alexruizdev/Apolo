@@ -379,6 +379,15 @@
   <data name="Messages/Add_Session_Success" xml:space="preserve">
     <value>Session '{0}' added successfully</value>
   </data>
+  <data name="Messages/Add_Sessions_Success" xml:space="preserve">
+    <value>{0} sessions '{1}' added successfully</value>
+  </data>
+  <data name="Messages/Session_Date_Selection_Validation" xml:space="preserve">
+    <value>• At least one date must be selected.</value>
+  </data>
+  <data name="Messages/Session_Selected_Dates" xml:space="preserve">
+    <value>Dates ({0} selected)</value>
+  </data>
   <data name="Messages/Delete_Session_Error" xml:space="preserve">
     <value>Can't delete session</value>
   </data>

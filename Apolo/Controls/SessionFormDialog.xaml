@@ -73,32 +73,38 @@
                              HorizontalAlignment="Stretch"
                              Text="{x:Bind ViewModel.Session.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="1*" />
-                        </Grid.ColumnDefinitions>
+                    <!-- Date (edit mode) -->
+                    <CalendarDatePicker x:Uid="Date"
+                                        FirstDayOfWeek="Monday"
+                                        IsTodayHighlighted="True"
+                                        HorizontalAlignment="Stretch"
+                                        Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
+                                        DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                        Date="{x:Bind ViewModel.Session.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
 
-                        <!-- Date -->
-                        <CalendarDatePicker Grid.Column="0"
-                                            x:Uid="Date"
-                                            FirstDayOfWeek="Monday"
-                                            IsTodayHighlighted="True"
-                                            HorizontalAlignment="Stretch"
-                                            DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
-                                            Date="{x:Bind ViewModel.Session.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
+                    <!-- Service (create mode) -->
+                    <ComboBox x:Uid="Common/Service"
+                              IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                              Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
+                              SelectedValuePath="Name"
+                              DisplayMemberPath="Name"
+                              HorizontalAlignment="Stretch"
+                              ItemsSource="{x:Bind ViewModel.Services, Mode=OneWay}"
+                              SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" />
 
-                        <!-- Service -->
-                        <ComboBox Grid.Column="1"
-                                  x:Uid="Common/Service"
-                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                  Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
-                                  SelectedValuePath="Name"
-                                  DisplayMemberPath="Name"
-                                  HorizontalAlignment="Stretch"
-                                  ItemsSource="{x:Bind ViewModel.Services, Mode=OneWay}"
-                                  SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" />
-                    </Grid>
+                    <!-- Dates (create mode - multi-select) -->
+                    <StackPanel Spacing="6"
+                                Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                        <TextBlock Text="{x:Bind ViewModel.DatesHeader, Mode=OneWay}"
+                                   Style="{ThemeResource BodyTextBlockStyle}" />
+                        <CalendarView x:Name="DatesCalendarView"
+                                      SelectionMode="Multiple"
+                                      FirstDayOfWeek="Monday"
+                                      IsTodayHighlighted="True"
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      HorizontalAlignment="Center"
+                                      SelectedDatesChanged="DatesCalendarView_SelectedDatesChanged" />
+                    </StackPanel>
 
                 </StackPanel>
 

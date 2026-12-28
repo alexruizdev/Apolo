@@ -89,6 +89,9 @@ namespace ViewModels
         {
             public const string AddError = "Messages/Add_Session_Error";
             public const string AddSuccess = "Messages/Add_Session_Success";
+            public const string AddMultipleSuccess = "Messages/Add_Sessions_Success";
+            public const string SelectDateValidation = "Messages/Session_Date_Selection_Validation";
+            public const string SelectedDatesHeader = "Messages/Session_Selected_Dates";
             public const string LoadError = "Messages/Load_Session_Error";
             public const string LoadSuccess = "Messages/Load_Session_Success";
             public const string DeleteError = "Messages/Delete_Session_Error";

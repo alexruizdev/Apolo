@@ -258,16 +258,16 @@ namespace Apolo.Tests.ViewModels
             //Mock
             if (dbError)
             {
-                _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
+                _mockSessionRepo.Setup(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()))
                     .ThrowsAsync(new DbUpdateException("Constraint failed."));
             }
             else
             {
-                _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
+                _mockSessionRepo.Setup(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()))
                     .Returns(Task.CompletedTask);
             }
             // Act
-            await _viewModel.AddSessionAsync(sessionVm);
+            await _viewModel.AddSessionsAsync([sessionVm]);
         }
 
         private void AssertForAddSessionTests(Guid clientId, bool success, InfoBarType severity, bool isBusy = false, 
@@ -279,11 +279,11 @@ namespace Apolo.Tests.ViewModels
 
             if (success || dbError)
             {
-                _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Session" && l.ClientId == clientId)), Times.Once);
+                _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.Is<IEnumerable<Session>>(list => list.Single().Name == "Session" && list.Single().ClientId == clientId)), Times.Once);
             }
             else
             {
-                _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Never);
+                _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()), Times.Never);
             }
             VerifyAction(severity, isOpen: true, clientsCount: 1, servicesCount: 1, 
                 sessionCount: success ? 1 : 0, isBusy: isBusy);
@@ -331,6 +331,30 @@ namespace Apolo.Tests.ViewModels
             ArrangeForAddSessionTests(clientId);
             await ActForAddSessionTests(clientId, _viewModel.Services[0]);
             AssertForAddSessionTests(clientId, success: true, severity: InfoBarType.Success);
+        }
+
+        [TestMethod]
+        public async Task AddSessionsAsync_AddsAllSessionsOrderedNewestFirst()
+        {
+            var clientId = Guid.NewGuid();
+            ArrangeForAddSessionTests(clientId);
+
+            var s1 = new SessionViewModel(new SessionSummary(Guid.NewGuid(), new DateOnly(2026, 2, 1), "Session", 30m, false, clientId, "Old Man", null, string.Empty, false, 0, 30m, false, 0m, false, 0m, 0.5m, "Note"));
+            var s2 = new SessionViewModel(new SessionSummary(Guid.NewGuid(), new DateOnly(2026, 2, 15), "Session", 30m, false, clientId, "Old Man", null, string.Empty, false, 0, 30m, false, 0m, false, 0m, 0.5m, "Note"));
+            var s3 = new SessionViewModel(new SessionSummary(Guid.NewGuid(), new DateOnly(2026, 2, 8), "Session", 30m, false, clientId, "Old Man", null, string.Empty, false, 0, 30m, false, 0m, false, 0m, 0.5m, "Note"));
+
+            _mockSessionRepo.Setup(r => r.AddSessionsAsync(It.IsAny<IEnumerable<Session>>()))
+                .Returns(Task.CompletedTask);
+
+            await _viewModel.AddSessionsAsync([s1, s2, s3]);
+
+            _mockSessionRepo.Verify(r => r.AddSessionsAsync(It.Is<IEnumerable<Session>>(list => list.Count() == 3)), Times.Once);
+            Assert.AreEqual(InfoBarType.Success, _viewModel.InfoBarType);
+            Assert.IsTrue(_viewModel.OpenInfoBar);
+            Assert.HasCount(3, _viewModel.Sessions);
+            Assert.AreEqual(new DateOnly(2026, 2, 15), _viewModel.Sessions[0].Date);
+            Assert.AreEqual(new DateOnly(2026, 2, 8), _viewModel.Sessions[1].Date);
+            Assert.AreEqual(new DateOnly(2026, 2, 1), _viewModel.Sessions[2].Date);
         }
 
         // Update session

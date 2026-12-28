@@ -47,12 +47,15 @@ namespace Apolo.Tests.ViewModels
             // Mode
             Assert.IsFalse(_formViewModel.IsEditMode);
 
-            // Default client - empty (validation runs on construction)
+            // Default client & dates - empty (validation runs on construction)
             Assert.IsTrue(_formViewModel.OpenInfoBar);
             Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
-            Assert.AreEqual(ResourceKeys.Common.SelectClientValidation, _formViewModel.InfoMessage);
+            Assert.AreEqual(
+                $"{ResourceKeys.Common.SelectClientValidation}{Environment.NewLine}{ResourceKeys.Sessions.SelectDateValidation}",
+                _formViewModel.InfoMessage);
             Assert.IsNull(_formViewModel.SelectedClient);
             Assert.IsNull(_formViewModel.SelectedSpecification);
+            Assert.HasCount(0, _formViewModel.SelectedDates);
             Assert.HasCount(11, _formViewModel.FilteredClients);
             Assert.IsFalse(_formViewModel.IsSpecificationEnabled);
             Assert.IsFalse(_formViewModel.IsPrimaryButtonEnabled);
@@ -72,14 +75,20 @@ namespace Apolo.Tests.ViewModels
                 _formViewModel.Services[5].Id, 150m, 90, true, true);
             _specificationsToReturn = [specification];
 
-            // Search client
+            // Search client (date still unselected)
             _formViewModel.ClientSearchText = "doe";
             Assert.HasCount(2, _formViewModel.FilteredClients);
             _formViewModel.SelectedClient = _formViewModel.FilteredClients[0];
+            Assert.AreEqual(ResourceKeys.Sessions.SelectDateValidation, _formViewModel.InfoMessage);
+            Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
+            Assert.IsTrue(_formViewModel.OpenInfoBar);
+            Assert.HasCount(1, _formViewModel.Specifications);
+
+            // Select date
+            _formViewModel.SetSelectedDates([new DateOnly(2026, 1, 10)]);
             Assert.IsNull(_formViewModel.InfoMessage);
             Assert.AreEqual(InfoBarType.Success, _formViewModel.InfoBarType);
             Assert.IsFalse(_formViewModel.OpenInfoBar);
-            Assert.HasCount(1, _formViewModel.Specifications);
 
             // Select specification
             _formViewModel.SelectedSpecification = _formViewModel.Specifications[0];
@@ -101,6 +110,55 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
             Assert.IsTrue(_formViewModel.OpenInfoBar);
 
+        }
+
+        [TestMethod]
+        public void SelectedDates_DefaultsToEmpty_AndSupportsMultiple()
+        {
+            Assert.HasCount(0, _formViewModel.SelectedDates);
+            Assert.AreEqual($"{ResourceKeys.Sessions.SelectedDatesHeader}:0", _formViewModel.DatesHeader);
+
+            _formViewModel.SelectedClient = _clients[0];
+            _formViewModel.Session.Notes = "Shared note";
+
+            var d1 = new DateOnly(2026, 1, 15);
+            var d2 = new DateOnly(2026, 1, 8);
+            var d3 = new DateOnly(2026, 1, 22);
+            _formViewModel.SetSelectedDates([d1, d2, d3, d2]);
+
+            Assert.HasCount(3, _formViewModel.SelectedDates);
+            Assert.AreEqual(d2, _formViewModel.SelectedDates[0]);
+            Assert.AreEqual(d1, _formViewModel.SelectedDates[1]);
+            Assert.AreEqual(d3, _formViewModel.SelectedDates[2]);
+            Assert.AreEqual($"{ResourceKeys.Sessions.SelectedDatesHeader}:3", _formViewModel.DatesHeader);
+            Assert.IsTrue(_formViewModel.IsPrimaryButtonEnabled);
+
+            var sessions = _formViewModel.GetSessionsToCreate();
+            Assert.HasCount(3, sessions);
+            Assert.AreEqual(3, sessions.Select(s => s.Id).Distinct().Count());
+            CollectionAssert.AreEqual(new[] { d2, d1, d3 }, sessions.Select(s => s.Date).ToArray());
+            foreach (var session in sessions)
+            {
+                Assert.AreEqual(_formViewModel.Session.Name, session.Name);
+                Assert.AreEqual(_formViewModel.Session.ClientId, session.ClientId);
+                Assert.AreEqual(_formViewModel.Session.BasePrice, session.BasePrice);
+                Assert.AreEqual("Shared note", session.Notes);
+            }
+        }
+
+        [TestMethod]
+        public void SelectedDates_WhenEmpty_ShowsValidationError()
+        {
+            _formViewModel.SelectedClient = _clients[0];
+            _formViewModel.SetSelectedDates([new DateOnly(2026, 1, 10)]);
+            Assert.IsTrue(_formViewModel.IsPrimaryButtonEnabled);
+
+            _formViewModel.SetSelectedDates([]);
+
+            Assert.IsFalse(_formViewModel.IsPrimaryButtonEnabled);
+            Assert.IsTrue(_formViewModel.OpenInfoBar);
+            Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
+            Assert.AreEqual(ResourceKeys.Sessions.SelectDateValidation, _formViewModel.InfoMessage);
         }
     }
 

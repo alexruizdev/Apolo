@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using Models;
+using System;
+using System.Linq;
 using ViewModels;
 
 namespace Apolo.Controls
@@ -66,6 +68,14 @@ namespace Apolo.Controls
                     ViewModel.SelectedClient = null;
                 }
             }
+        }
+
+        private void DatesCalendarView_SelectedDatesChanged(CalendarView sender, CalendarViewSelectedDatesChangedEventArgs args)
+        {
+            if (ViewModel.IsEditMode) return;
+
+            var dates = sender.SelectedDates.Select(d => DateOnly.FromDateTime(d.DateTime));
+            ViewModel.SetSelectedDates(dates);
         }
     }
 }

@@ -135,14 +135,18 @@ namespace Apolo.ViewModels
             }
         }
 
-        public override async Task AddSessionAsync(SessionViewModel l)
+        public override async Task AddSessionsAsync(IEnumerable<SessionViewModel> sessions)
         {
-            await base.AddSessionAsync(l);
+            var list = sessions.ToList();
+            await base.AddSessionsAsync(list);
 
-            // Add to UI
+            // Add to UI with newest dates at the top
             if (InfoBarType == InfoBarType.Success)
             {
-                Sessions.Insert(0, l);
+                foreach (var session in list.OrderBy(s => s.Date))
+                {
+                    Sessions.Insert(0, session);
+                }
             }
         }
 

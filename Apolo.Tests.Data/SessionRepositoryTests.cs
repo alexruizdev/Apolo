@@ -54,7 +54,7 @@ namespace Apolo.Tests.Data
             // Act
             var session = new Session(new DateOnly(2024, 06, 10), "Guitar Class", isPaid: false, _data.Clients[0].Id, null,
                 60, 25.0m, false, 0, false, 0, 0.5m, "Note");
-            await _repository.AddSessionAsync(session);
+            await _repository.AddSessionsAsync([session]);
             var dbSession = await _context.Sessions.FirstAsync(l => l.Id == session.Id, TestContext.CancellationToken);
 
             // Assert
@@ -69,6 +69,26 @@ namespace Apolo.Tests.Data
             Assert.AreEqual(0.5m, dbSession.PriceRounding);
             Assert.AreEqual("Note", dbSession.Notes);
             Assert.AreEqual(_data.Clients[0].Id, dbSession.ClientId);
+        }
+
+        [TestMethod]
+        public async Task AddSessionsAsync_CreatesMultipleSessions()
+        {
+            var s1 = new Session(new DateOnly(2024, 07, 1), "Piano Class", isPaid: false, _data.Clients[0].Id, null,
+                60, 30.0m, false, 0, false, 0, 0.5m, "Multi 1");
+            var s2 = new Session(new DateOnly(2024, 07, 8), "Piano Class", isPaid: false, _data.Clients[0].Id, null,
+                60, 30.0m, false, 0, false, 0, 0.5m, "Multi 2");
+
+            await _repository.AddSessionsAsync([s1, s2]);
+
+            var dbSessions = await _context.Sessions
+                .Where(s => s.Id == s1.Id || s.Id == s2.Id)
+                .OrderBy(s => s.Date)
+                .ToListAsync(TestContext.CancellationToken);
+
+            Assert.HasCount(2, dbSessions);
+            Assert.AreEqual(new DateOnly(2024, 07, 1), dbSessions[0].Date);
+            Assert.AreEqual(new DateOnly(2024, 07, 8), dbSessions[1].Date);
         }
 
         // --- UPDATE TESTS ---
@@ -167,7 +187,7 @@ namespace Apolo.Tests.Data
                 null,
                 isLateCancellation: true);
 
-            await _repository.AddSessionAsync(session);
+            await _repository.AddSessionsAsync([session]);
 
             var summaries = await _repository.GetSessionsAsync("", "", null, new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 1));
             var added = summaries.FirstOrDefault(s => s.Id == session.Id);
