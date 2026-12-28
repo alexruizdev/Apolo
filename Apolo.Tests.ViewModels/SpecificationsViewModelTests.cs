@@ -614,6 +614,55 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual("Keep Specification", _viewModel.Specifications[1].Name);
         }
 
+        // --- AddSessionAsync Tests ---
+
+        [TestMethod]
+        public async Task AddSessionAsync_WhenAlreadyBusy()
+        {
+            var session = new SessionViewModel(Helper.NewSession());
+            _viewModel.IsBusy = true;
+
+            await _viewModel.AddSessionAsync(session);
+
+            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0, isBusy: true);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Never);
+            _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Never);
+        }
+
+        [TestMethod]
+        public async Task AddSessionAsync_WhenDatabaseFails_SetsErrorInfoBar()
+        {
+            var session = new SessionViewModel(Helper.NewSession());
+            _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
+                .ThrowsAsync(new DbUpdateException("Constraint failed."));
+
+            await _viewModel.AddSessionAsync(session);
+
+            VerifyAction(InfoBarType.Error, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
+            _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Never);
+        }
+
+        [TestMethod]
+        public async Task AddSessionAsync_ValidInput_RefreshesSpecificationsAndShowsSuccessInfoBar()
+        {
+            var session = new SessionViewModel(Helper.NewSession()) { Name = "Tutoring" };
+            var refreshedSpecs = new List<SpecificationSummary>
+            {
+                new(Guid.NewGuid(), "Spec 1", Guid.NewGuid(), "Client 1", Guid.NewGuid(), "Service 1", 60, null, false, false, 2, 30m)
+            };
+            _mockSpecificationRepo.Setup(r => r.GetSpecificationsAsync())
+                .ReturnsAsync(refreshedSpecs);
+
+            await _viewModel.AddSessionAsync(session);
+
+            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 1, clientsCount: 0, servicesCount: 0);
+            Assert.IsFalse(string.IsNullOrEmpty(_viewModel.InfoMessage));
+            Assert.AreEqual(2, _viewModel.Specifications[0].UsageCount);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
+            _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Once);
+        }
+
         // --- CreateSessionFromSpecificationAsync Tests ---
 
         private void ArrangeForCreateSessionTests(Guid targetId, Guid clientId, bool hasPrice = false)

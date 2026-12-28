@@ -114,7 +114,6 @@ public sealed partial class SpecificationsPage : Page
         if (result == ContentDialogResult.Primary)
         {
             await ViewModel.AddSessionAsync(formControl.ViewModel.Session);
-            await ViewModel.RefreshSpecifications(); // Refresh the specifications to update the usage count
         }
     }
 

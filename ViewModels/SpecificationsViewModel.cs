@@ -120,6 +120,26 @@ namespace Apolo.ViewModels
             }
         }
 
+        public override async Task AddSessionAsync(SessionViewModel l)
+        {
+            if (!SetEnterFunction(ResourceKeys.Sessions.AddError)) return;
+
+            try
+            {
+                await _sessionRepository.AddSessionAsync(l.GetSession());
+
+                var items = await _specificationRepository.GetSpecificationsAsync();
+                Specifications.Clear();
+                foreach (var item in items) Specifications.Add(new SpecificationViewModel(item, Profile));
+
+                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.AddSuccess, l.Name)}.", InfoBarType.Success);
+            }
+            catch (DbUpdateException ex)
+            {
+                SetExitFunction(ex.Message, InfoBarType.Error);
+            }
+        }
+
         public async Task CreateSessionFromSpecificationAsync(SpecificationViewModel s, DateOnly date, string? notes)
         {
             if (!SetEnterFunction(ResourceKeys.Specifications.CreateSessionError)) return;
