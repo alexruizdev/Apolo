@@ -11,9 +11,9 @@ namespace ViewModels
         public SpecificationFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services)
-            : base(stringLocalizer, userProfileService, students, services, editMode: false)
+            : base(stringLocalizer, userProfileService, clients, services, editMode: false)
         {
             Specification = new SpecificationViewModel(Helper.NewSpecification(), Profile);
             _editTitle = ResourceKeys.Specifications.EditTitle;
@@ -25,10 +25,10 @@ namespace ViewModels
         public SpecificationFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             SpecificationSummary specification)
-            : base(stringLocalizer, userProfileService, students, services, editMode: true)
+            : base(stringLocalizer, userProfileService, clients, services, editMode: true)
         {
             Specification = new SpecificationViewModel(specification, Profile);
             _editTitle = ResourceKeys.Specifications.EditTitle;
@@ -37,13 +37,13 @@ namespace ViewModels
             _isUpdating = true;
             try
             {
-                SelectedStudent = Students.FirstOrDefault(s => s.Id == specification.StudentId);
+                SelectedClient = Clients.FirstOrDefault(s => s.Id == specification.ClientId);
                 SelectedService = Services.FirstOrDefault(s => s.Id == specification.ServiceId);
-                StudentSearchText = specification.StudentName;
-                if (SelectedStudent != null)
+                ClientSearchText = specification.ClientName;
+                if (SelectedClient != null)
                 {
-                    Specification.StudentId = SelectedStudent.Id;
-                    Specification.StudentName = SelectedStudent.FullName;
+                    Specification.ClientId = SelectedClient.Id;
+                    Specification.ClientName = SelectedClient.FullName;
                 }
             }
             finally
@@ -58,10 +58,10 @@ namespace ViewModels
         public SpecificationFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             SpecificationViewModel specification)
-            : this(stringLocalizer, userProfileService, students, services, specification.ToSummary())
+            : this(stringLocalizer, userProfileService, clients, services, specification.ToSummary())
         {
         }
 
@@ -120,17 +120,17 @@ namespace ViewModels
                 : _loc.Get(ResourceKeys.Common.Price);
         }
 
-        protected override async Task OnStudentChangedAsync(StudentOption? value)
+        protected override async Task OnClientChangedAsync(ClientOption? value)
         {
             if (value != null)
             {
-                Specification.StudentId = value.Id;
-                Specification.StudentName = value.FullName;
+                Specification.ClientId = value.Id;
+                Specification.ClientName = value.FullName;
             }
             else
             {
-                Specification.StudentId = Guid.Empty;
-                Specification.StudentName = string.Empty;
+                Specification.ClientId = Guid.Empty;
+                Specification.ClientName = string.Empty;
             }
 
             if (!_isUpdating)

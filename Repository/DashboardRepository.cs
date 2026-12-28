@@ -77,9 +77,9 @@ namespace Repository
             // Fetch from live database
             var liveData = await _context.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month && l.IsPaid)
-                .Include(l => l.Student)
+                .Include(l => l.Client)
                 .ThenInclude(s => s.Payer)
-                .GroupBy(l => l.Student.Payer)
+                .GroupBy(l => l.Client.Payer)
                 .Select(g => new
                 {
                     PayerName = g.Key.FirstName + " " + g.Key.LastName,
@@ -90,9 +90,9 @@ namespace Repository
             // Fetch from archive database
             var archiveData = await _archiveDb.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month && l.IsPaid)
-                .Include(l => l.Student)
+                .Include(l => l.Client)
                 .ThenInclude(s => s.Payer)
-                .GroupBy(l => l.Student.Payer)
+                .GroupBy(l => l.Client.Payer)
                 .Select(g => new
                 {
                     PayerName = g.Key.FirstName + " " + g.Key.LastName,

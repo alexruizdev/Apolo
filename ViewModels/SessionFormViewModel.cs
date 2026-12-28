@@ -18,10 +18,10 @@ namespace ViewModels
         public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
-            : base(stringLocalizer, userProfileService, students, services, editMode: false)
+            : base(stringLocalizer, userProfileService, clients, services, editMode: false)
         {
             _getSpecificationsAsync = getSpecificationsAsync;
             _editTitle = ResourceKeys.Sessions.EditTitle;
@@ -55,11 +55,11 @@ namespace ViewModels
         public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             SessionSummary session,
             Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
-            : base(stringLocalizer, userProfileService, students, services, editMode: true)
+            : base(stringLocalizer, userProfileService, clients, services, editMode: true)
         {
             _getSpecificationsAsync = getSpecificationsAsync;
             _editTitle = ResourceKeys.Sessions.EditTitle;
@@ -73,22 +73,22 @@ namespace ViewModels
         public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             SessionViewModel session,
             Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
-            : this(stringLocalizer, userProfileService, students, services, session.ToSummary(), getSpecificationsAsync)
+            : this(stringLocalizer, userProfileService, clients, services, session.ToSummary(), getSpecificationsAsync)
         {
         }
 
         public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             SpecificationSummary spec,
             Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
-            : base(stringLocalizer, userProfileService, students, services, editMode: false)
+            : base(stringLocalizer, userProfileService, clients, services, editMode: false)
         {
             _getSpecificationsAsync = getSpecificationsAsync;
             _editTitle = ResourceKeys.Sessions.EditTitle;
@@ -104,13 +104,13 @@ namespace ViewModels
             _isUpdating = true;
             try
             {
-                SelectedStudent = Students.FirstOrDefault(s => s.Id == spec.StudentId);
+                SelectedClient = Clients.FirstOrDefault(s => s.Id == spec.ClientId);
                 SelectedService = Services.FirstOrDefault(s => s.Id == spec.ServiceId);
-                StudentSearchText = spec.StudentName;
-                if (SelectedStudent != null)
+                ClientSearchText = spec.ClientName;
+                if (SelectedClient != null)
                 {
-                    Session.StudentId = SelectedStudent.Id;
-                    Session.StudentName = SelectedStudent.FullName;
+                    Session.ClientId = SelectedClient.Id;
+                    Session.ClientName = SelectedClient.FullName;
                 }
             }
             finally
@@ -176,17 +176,17 @@ namespace ViewModels
                 : _loc.Get(ResourceKeys.Common.Price);
         }
 
-        protected override async Task OnStudentChangedAsync(StudentOption? value)
+        protected override async Task OnClientChangedAsync(ClientOption? value)
         {
             if (value != null)
             {
-                Session.StudentId = value.Id;
-                Session.StudentName = value.FullName;
+                Session.ClientId = value.Id;
+                Session.ClientName = value.FullName;
             }
             else
             {
-                Session.StudentId = Guid.Empty;
-                Session.StudentName = string.Empty;
+                Session.ClientId = Guid.Empty;
+                Session.ClientName = string.Empty;
             }
 
             Specifications.Clear();

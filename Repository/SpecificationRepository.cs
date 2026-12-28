@@ -21,8 +21,8 @@ namespace Repository
                 .Select(sp => new SpecificationSummary(
                     sp.Id,
                     sp.Name,
-                    sp.StudentId,
-                    sp.Student.FullName,
+                    sp.ClientId,
+                    sp.Client.FullName,
                     sp.ServiceId,
                     sp.Service.Name,
                     sp.DurationMinutes ?? 0,
@@ -43,17 +43,17 @@ namespace Repository
             await _context.SaveChangesAsync();
         }
 
-        public async Task<IEnumerable<SpecificationOption>> GetSpecificationsForStudentAsync(IEnumerable<Guid> studentsIds)
+        public async Task<IEnumerable<SpecificationOption>> GetSpecificationsForClientAsync(IEnumerable<Guid> clientsIds)
         {
-            var ids = studentsIds.Distinct().ToList();
+            var ids = clientsIds.Distinct().ToList();
             if (ids.Count == 0) return [];
 
             return await _context.Specifications
                 .AsNoTracking()
-                .Where(sp => ids.Contains(sp.StudentId))
+                .Where(sp => ids.Contains(sp.ClientId))
                 .Select(sp => new SpecificationOption(
                     sp.Id,
-                    $"{sp.Name} - {sp.Student.FullName}".Trim(),
+                    $"{sp.Name} - {sp.Client.FullName}".Trim(),
                     sp.ServiceId,
                     sp.Price,
                     sp.DurationMinutes ?? 0,

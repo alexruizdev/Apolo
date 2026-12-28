@@ -6,10 +6,10 @@ namespace ViewModels
     public partial class InvoiceLine(SessionLine session) : ObservableObject
     {
         public Guid Id { get; } = session.Id;
-        public Guid StudentId { get; } = session.StudentId;
+        public Guid ClientId { get; } = session.ClientId;
         public DateOnly Date { get; } = session.Date;
         public string Name { get; } = session.Name;
-        public string StudentName { get; } = session.StudentName;
+        public string ClientName { get; } = session.ClientName;
         public decimal Price { get; } = session.FinalPrice;
         public int? DurationMinutes { get; } = session.DurationMinutes;
         public bool IsLateCancellation { get; } = session.IsLateCancellation;
@@ -21,7 +21,7 @@ namespace ViewModels
         private bool _isSelected;
 
         public SessionLine ToSessionLine() => new(
-            Id, StudentId, Date, Name, StudentName, Price, IsPaid, DurationMinutes, IsLateCancellation);
+            Id, ClientId, Date, Name, ClientName, Price, IsPaid, DurationMinutes, IsLateCancellation);
     }
 
     public partial class BillViewModel : ObservableObject, ISummary

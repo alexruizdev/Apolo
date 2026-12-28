@@ -84,7 +84,7 @@ namespace Apolo.ViewModels
             }
             catch (InvalidOperationException ex)
             {
-                SetExitFunction($"{_loc.Get(ResourceKeys.Payers.DeleteError)}: {_loc.Get(ResourceKeys.Payers.AssociatedStudentReason, ex.Message)}",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Payers.DeleteError)}: {_loc.Get(ResourceKeys.Payers.AssociatedClientReason, ex.Message)}",
                     InfoBarType.Error);
             }
         }

@@ -140,7 +140,7 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task DeleteAsync_WithAssociatedStudents_ThrowsInvalidOperationException()
+        public async Task DeleteAsync_WithAssociatedClients_ThrowsInvalidOperationException()
         {
             var id = _data.Payers[0].Id;
             // Act & Assert

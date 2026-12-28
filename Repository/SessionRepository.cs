@@ -7,7 +7,7 @@ namespace Repository
     {
         private readonly ApoloContext _context = context;
 
-        public async Task<IEnumerable<SessionSummary>> GetSessionsAsync(string studentName,
+        public async Task<IEnumerable<SessionSummary>> GetSessionsAsync(string clientName,
             string payerName,
             bool? isPaid, // Null = All, True = Paid, False = Unpaid
             DateOnly? startDate,
@@ -16,12 +16,12 @@ namespace Repository
             // 1. Start the query with AsNoTracking for optimal read-only performance
             var query = _context.Sessions.AsNoTracking();
 
-            // 2. Filter by Student Name (case-insensitive text check)
-            if (!string.IsNullOrWhiteSpace(studentName))
+            // 2. Filter by Client Name (case-insensitive text check)
+            if (!string.IsNullOrWhiteSpace(clientName))
             {
-                var formattedSearch = $"%{studentName.Trim()}%";
+                var formattedSearch = $"%{clientName.Trim()}%";
                 query = query.Where(l => EF.Functions.Like(
-                    l.Student.FirstName + " " + l.Student.LastName, formattedSearch));
+                    l.Client.FirstName + " " + l.Client.LastName, formattedSearch));
             }
 
             // 3. Filter by Payer Name 
@@ -29,7 +29,7 @@ namespace Repository
             {
                 var formattedSearch = $"%{payerName.Trim()}%";
                 query = query.Where(l => EF.Functions.Like(
-                    l.Student.Payer.FirstName + " " + l.Student.Payer.LastName, formattedSearch));
+                    l.Client.Payer.FirstName + " " + l.Client.Payer.LastName, formattedSearch));
             }
 
             // 4. Handle Payment Status (Replaces your old showOnlyUnpaid bool)
@@ -57,8 +57,8 @@ namespace Repository
                     l.Name,
                     l.FinalPrice,
                     l.IsPaid,
-                    l.StudentId,
-                    l.Student.FullName,
+                    l.ClientId,
+                    l.Client.FullName,
                     l.BillingDocumentId,
                     l.BillingDocument == null ? string.Empty : l.BillingDocument.DocumentNumber,
                     l.DurationMinutes != null, // is price per hour

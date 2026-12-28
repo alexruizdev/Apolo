@@ -7,14 +7,14 @@ namespace ViewModels
     {
         public Guid Id { get; } = l.Id;
         public Guid? BillingDocumentId { get; } = l.BillingDocumentId;
-        public Guid StudentId { get; set; } = l.StudentId;
+        public Guid ClientId { get; set; } = l.ClientId;
         public string ShortNote => Session.Truncate(Notes, 70);
 
         [ObservableProperty] private DateOnly _date = l.Date;
         [ObservableProperty] private string _name = l.Name;
         [ObservableProperty] private decimal _finalPrice = l.FinalPrice;
         [ObservableProperty] private bool _isPaid = l.IsPaid;
-        [ObservableProperty] private string _studentName = l.StudentName;
+        [ObservableProperty] private string _clientName = l.ClientName;
         [ObservableProperty] private string _billingName = l.BillingName;
         [ObservableProperty] private bool _isPricePerHour = l.IsPricePerHour;
         [ObservableProperty] private int _durationMinutes = l.DurationMinutes;
@@ -84,7 +84,7 @@ namespace ViewModels
             var errors = new List<string>();
 
             if (BillingDocumentId is not null)
-                errors.Add($"{loc.Get(ResourceKeys.Sessions.DeleteError)}: {loc.Get(ResourceKeys.Sessions.SessionAssigned, Name, StudentName, BillingName)}.");
+                errors.Add($"{loc.Get(ResourceKeys.Sessions.DeleteError)}: {loc.Get(ResourceKeys.Sessions.SessionAssigned, Name, ClientName, BillingName)}.");
 
             return errors;
         }
@@ -95,8 +95,8 @@ namespace ViewModels
         {
             Date = other.Date;
             Name = other.Name;
-            StudentId = other.StudentId;
-            StudentName = other.StudentName;
+            ClientId = other.ClientId;
+            ClientName = other.ClientName;
             BillingName = other.BillingName;
             IsPricePerHour = other.IsPricePerHour;
             DurationMinutes = other.DurationMinutes;
@@ -112,12 +112,12 @@ namespace ViewModels
         }
 
         public SessionSummary ToSummary()
-            => new(Id, Date, Name, FinalPrice, IsPaid, StudentId, StudentName, BillingDocumentId, BillingName,
+            => new(Id, Date, Name, FinalPrice, IsPaid, ClientId, ClientName, BillingDocumentId, BillingName,
                 IsPricePerHour, DurationMinutes, BasePrice, IsOnline, TravelAllowance, IsWeekendOrHoliday,
                 WeekendFee, PriceRounding, Notes, IsLateCancellation);
 
         public Session GetSession()
-            => new(Date, Name, IsPaid, StudentId, BillingDocumentId, IsPricePerHour ? DurationMinutes : null, BasePrice, IsOnline,
+            => new(Date, Name, IsPaid, ClientId, BillingDocumentId, IsPricePerHour ? DurationMinutes : null, BasePrice, IsOnline,
                 TravelAllowance, IsWeekendOrHoliday, WeekendFee, PriceRounding, Notes, IsLateCancellation)
             {
                 Id = Id

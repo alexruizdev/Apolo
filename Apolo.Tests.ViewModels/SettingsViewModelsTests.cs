@@ -283,7 +283,7 @@ namespace Apolo.Tests.ViewModels
 
                 _readerMock.Setup(r => r.Services).Returns(data.Services);
                 _readerMock.Setup(r => r.Payers).Returns(data.Payers);
-                _readerMock.Setup(r => r.Students).Returns(data.Students);
+                _readerMock.Setup(r => r.Clients).Returns(data.Clients);
                 _readerMock.Setup(r => r.Specifications).Returns(data.Specifications);
                 _readerMock.Setup(r => r.Sessions).Returns(data.Sessions);
                 _readerMock.Setup(r => r.Bills).Returns(data.Bills);
@@ -291,7 +291,7 @@ namespace Apolo.Tests.ViewModels
                 // --- Act ---
                 await _viewModel.ImportDatabaseFromCSV(file);
 
-                _repositoryMock.Verify(r => r.ImportAllDataAsync(data.Services, data.Payers, data.Students, data.Specifications,
+                _repositoryMock.Verify(r => r.ImportAllDataAsync(data.Services, data.Payers, data.Clients, data.Specifications,
                     data.Sessions, data.Bills), Times.Once);
 
                 string fileContent = await File.ReadAllTextAsync(resultPath, TestContext.CancellationToken);
@@ -366,7 +366,7 @@ namespace Apolo.Tests.ViewModels
             _repositoryMock.Setup(r => r.GetAllDataAsync()).ReturnsAsync((
                 data.Services,
                 data.Payers,
-                data.Students,
+                data.Clients,
                 data.Specifications,
                 data.Sessions,
                 data.Bills
@@ -412,7 +412,7 @@ namespace Apolo.Tests.ViewModels
             _repositoryMock.Setup(r => r.ExportArchiveAsync()).ReturnsAsync((
                 [],
                 data.ArchivePayers,
-                data.ArchiveStudents,
+                data.ArchiveClients,
                 [],
                 data.ArchiveSessions,
                 data.ArchiveBills

@@ -10,7 +10,7 @@ namespace Apolo.Tests.ViewModels
     public class SpecificationsViewModelBaseTests
     {
         protected Mock<ISpecificationRepository> _mockSpecificationRepo = null!;
-        protected Mock<IStudentRepository> _mockStudentRepo = null!;
+        protected Mock<IClientRepository> _mockClientRepo = null!;
         protected Mock<IServiceRepository> _mockServiceRepo = null!;
         protected Mock<ISessionRepository> _mockSessionRepo = null!;
         protected Mock<IUserProfileService> _mockUserProfileService = null!;
@@ -23,7 +23,7 @@ namespace Apolo.Tests.ViewModels
         public virtual void TestInit()
         {
             _mockSpecificationRepo = new Mock<ISpecificationRepository>();
-            _mockStudentRepo = new Mock<IStudentRepository>();
+            _mockClientRepo = new Mock<IClientRepository>();
             _mockServiceRepo = new Mock<IServiceRepository>();
             _mockSessionRepo = new Mock<ISessionRepository>();
             _mockUserProfileService = new Mock<IUserProfileService>();
@@ -32,7 +32,7 @@ namespace Apolo.Tests.ViewModels
 
             _viewModel = new SpecificationsViewModel(
                 _mockSpecificationRepo.Object,
-                _mockStudentRepo.Object,
+                _mockClientRepo.Object,
                 _mockServiceRepo.Object,
                 _mockSessionRepo.Object,
                 _mockUserProfileService.Object,
@@ -43,10 +43,10 @@ namespace Apolo.Tests.ViewModels
     [TestClass]
     public class SpecificationsViewModelTests : SpecificationsViewModelBaseTests
     {
-        void VerifyAction(InfoBarType severity, bool isOpen, int specCount, int studentsCount, int servicesCount, bool isBusy = false)
+        void VerifyAction(InfoBarType severity, bool isOpen, int specCount, int clientsCount, int servicesCount, bool isBusy = false)
         {
             Assert.HasCount(specCount, _viewModel.Specifications);
-            Assert.HasCount(studentsCount, _viewModel.Students);
+            Assert.HasCount(clientsCount, _viewModel.Clients);
             Assert.HasCount(servicesCount, _viewModel.Services);
             Assert.AreEqual(isBusy, _viewModel.IsBusy);
             Assert.AreEqual(isOpen, _viewModel.OpenInfoBar);
@@ -91,7 +91,7 @@ namespace Apolo.Tests.ViewModels
         public void GetSpecification()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
-                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+                "Client", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
             _viewModel.Specifications.Add(new SpecificationViewModel(spec, TestProfile));
             var value = _viewModel.GetSpecification(spec.Id);
             Assert.AreEqual(spec.Name, value.Name);
@@ -108,7 +108,7 @@ namespace Apolo.Tests.ViewModels
         public void ValidateSpecification_InvalidName(string? invalidName)
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
-                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+                "Client", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
             var vm = new SpecificationViewModel(spec, TestProfile) { Name = invalidName! };
             var errors = vm.Validate(_localizerMock.Object);
             Assert.IsTrue(errors.Count > 0);
@@ -118,7 +118,7 @@ namespace Apolo.Tests.ViewModels
         public void ValidateSpecification_InvalidDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
-                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+                "Client", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = -5 };
             var errors = vm.Validate(_localizerMock.Object);
             Assert.IsTrue(errors.Count > 0);
@@ -128,7 +128,7 @@ namespace Apolo.Tests.ViewModels
         public void ValidateSpecification_InvalidPrice()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
-                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+                "Client", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
             var vm = new SpecificationViewModel(spec, TestProfile) { Price = -10m };
             var errors = vm.Validate(_localizerMock.Object);
             Assert.IsTrue(errors.Count > 0);
@@ -138,7 +138,7 @@ namespace Apolo.Tests.ViewModels
         public void ValidateSpecification_Valid()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
-                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+                "Client", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
             var vm = new SpecificationViewModel(spec, TestProfile);
             var errors = vm.Validate(_localizerMock.Object);
             Assert.AreEqual(0, errors.Count);
@@ -148,7 +148,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_Initialization_WhenDurationZero_SplitsIntoNotPricePerHourAndZeroDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Rate Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile);
             Assert.IsFalse(vm.IsPricePerHour);
             Assert.AreEqual(0, vm.DurationMinutes);
@@ -158,7 +158,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_Initialization_WhenDurationNotNull_SplitsIntoPricePerHourAndDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 45, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 45, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile);
             Assert.IsTrue(vm.IsPricePerHour);
             Assert.AreEqual(45, vm.DurationMinutes);
@@ -168,7 +168,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_GetSession_WhenIsPricePerHour_ReturnsDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = 60 };
             var session = vm.GetSession(DateOnly.FromDateTime(DateTime.Today), null);
             Assert.AreEqual(60, session.DurationMinutes);
@@ -178,7 +178,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_GetSession_WhenNotPricePerHour_ReturnsNullDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
             var session = vm.GetSession(DateOnly.FromDateTime(DateTime.Today), null);
             Assert.IsNull(session.DurationMinutes);
@@ -188,7 +188,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_GetSpec_WhenNotPricePerHour_ReturnsNullDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
             var result = vm.GetSpec();
             Assert.IsNull(result.DurationMinutes);
@@ -198,7 +198,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_ToSummary_WhenNotPricePerHour_ReturnsZeroDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
             var summary = vm.ToSummary();
             Assert.AreEqual(0, summary.DurationMinutes);
@@ -208,7 +208,7 @@ namespace Apolo.Tests.ViewModels
         public void ValidateSpecification_FlatRateWithZeroDuration_IsValid()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 0 };
             var errors = vm.Validate(_localizerMock.Object);
             Assert.AreEqual(0, errors.Count);
@@ -218,7 +218,7 @@ namespace Apolo.Tests.ViewModels
         public void ValidateSpecification_PricePerHourWithZeroDuration_IsInvalid()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = 0 };
             var errors = vm.Validate(_localizerMock.Object);
             Assert.IsTrue(errors.Count > 0);
@@ -229,7 +229,7 @@ namespace Apolo.Tests.ViewModels
         {
             // When Price is null: BasePrice = ServicePrice (50). Not online -> TravelAllowance (+10). Not weekend -> 0. Duration null (flat) -> 60.
             var spec = new SpecificationSummary(Guid.NewGuid(), "Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 0, null, false, false, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 0, null, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile);
 
             Assert.IsNull(vm.Price);
@@ -241,7 +241,7 @@ namespace Apolo.Tests.ViewModels
         {
             // When Price is 40: BasePrice = Price (40). Online -> TravelAllowance (0). Weekend -> WeekendFee (+20). Flat -> 60.
             var spec = new SpecificationSummary(Guid.NewGuid(), "Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 0, 40m, true, true, 0, 50m);
+                "Client", Guid.NewGuid(), "Service", 0, 40m, true, true, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile);
 
             Assert.AreEqual(40m, vm.Price);
@@ -252,7 +252,7 @@ namespace Apolo.Tests.ViewModels
         public void SpecificationViewModel_RecalculatePrice_WhenPropertiesChange()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Spec", Guid.NewGuid(),
-                "Student", Guid.NewGuid(), "Service", 60, null, true, false, 0, 60m);
+                "Client", Guid.NewGuid(), "Service", 60, null, true, false, 0, 60m);
             var vm = new SpecificationViewModel(spec, TestProfile);
             // 60m hourly, 60 min, online, not weekend -> 60m
             Assert.AreEqual(60m, vm.FinalPrice);
@@ -289,8 +289,8 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.LoadAsync();
 
-            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, studentsCount: 0, servicesCount: 0, isBusy: true);
-            _mockStudentRepo.Verify(r => r.GetStudentOptionsAsync(), Times.Never);
+            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0, isBusy: true);
+            _mockClientRepo.Verify(r => r.GetClientOptionsAsync(), Times.Never);
             _mockServiceRepo.Verify(r => r.GetServicesAsync(), Times.Never);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Never);
         }
@@ -298,12 +298,12 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public async Task LoadAsync_ValidInput_PopulatesCollection()
         {
-            var firstStudentLoad = new List<StudentOption>
+            var firstClientLoad = new List<ClientOption>
             {
                 new(Guid.NewGuid(), "Old Man"),
                 new(Guid.NewGuid(), "Old Kid")
             };
-            var secondStudentLoad = new List<StudentOption>
+            var secondClientLoad = new List<ClientOption>
             {
                 new(Guid.NewGuid(), "New Man"),
                 new(Guid.NewGuid(), "New Kid")
@@ -320,18 +320,18 @@ namespace Apolo.Tests.ViewModels
             };
             var firstSpecificationLoad = new List<SpecificationSummary>
             {
-                new(Guid.NewGuid(), "Old Default", firstStudentLoad[0].Id, firstStudentLoad[0].FullName, firstServiceLoad[0].Id, firstServiceLoad[0].Name, 60, null, false, false, 0, 30m),
-                new(Guid.NewGuid(), "Old Spec", firstStudentLoad[1].Id, firstStudentLoad[1].FullName, firstServiceLoad[1].Id, firstServiceLoad[1].Name, 60, null, false, false, 0, 30m)
+                new(Guid.NewGuid(), "Old Default", firstClientLoad[0].Id, firstClientLoad[0].FullName, firstServiceLoad[0].Id, firstServiceLoad[0].Name, 60, null, false, false, 0, 30m),
+                new(Guid.NewGuid(), "Old Spec", firstClientLoad[1].Id, firstClientLoad[1].FullName, firstServiceLoad[1].Id, firstServiceLoad[1].Name, 60, null, false, false, 0, 30m)
             };
             var secondSpecificationLoad = new List<SpecificationSummary>
             {
-                new(Guid.NewGuid(), "New Default", secondStudentLoad[0].Id, secondStudentLoad[0].FullName, secondServiceLoad[0].Id, secondServiceLoad[0].Name, 90, 50m, true, true, 0, 50m),
-                new(Guid.NewGuid(), "New Spec", secondStudentLoad[1].Id, secondStudentLoad[1].FullName, secondServiceLoad[1].Id, secondServiceLoad[1].Name, 90, 50m, true, true, 0, 50m)
+                new(Guid.NewGuid(), "New Default", secondClientLoad[0].Id, secondClientLoad[0].FullName, secondServiceLoad[0].Id, secondServiceLoad[0].Name, 90, 50m, true, true, 0, 50m),
+                new(Guid.NewGuid(), "New Spec", secondClientLoad[1].Id, secondClientLoad[1].FullName, secondServiceLoad[1].Id, secondServiceLoad[1].Name, 90, 50m, true, true, 0, 50m)
             };
 
-            _mockStudentRepo.SetupSequence(r => r.GetStudentOptionsAsync())
-             .ReturnsAsync(firstStudentLoad)
-             .ReturnsAsync(secondStudentLoad);
+            _mockClientRepo.SetupSequence(r => r.GetClientOptionsAsync())
+             .ReturnsAsync(firstClientLoad)
+             .ReturnsAsync(secondClientLoad);
 
             _mockServiceRepo.SetupSequence(r => r.GetServicesAsync())
              .ReturnsAsync(firstServiceLoad)
@@ -345,16 +345,16 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.LoadAsync();
 
             // 1. Verify repository was called with correct data
-            _mockStudentRepo.Verify(r => r.GetStudentOptionsAsync(), Times.Exactly(2));
+            _mockClientRepo.Verify(r => r.GetClientOptionsAsync(), Times.Exactly(2));
             _mockServiceRepo.Verify(r => r.GetServicesAsync(), Times.Exactly(2));
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Exactly(2));
 
             // 2. Verify the UI collection was updated correctly
-            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 2, studentsCount: 2, servicesCount: 2);
-            var addedStudent = _viewModel.Students.First();
+            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 2, clientsCount: 2, servicesCount: 2);
+            var addedClient = _viewModel.Clients.First();
             var addedService = _viewModel.Services.First();
             var addedSpecification = _viewModel.Specifications.First();
-            Assert.AreEqual("New Man", addedStudent.FullName);
+            Assert.AreEqual("New Man", addedClient.FullName);
             Assert.AreEqual("New Service", addedService.Name);
             Assert.AreEqual("New Default", addedSpecification.Name);
         }
@@ -362,7 +362,7 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public async Task LoadAsync_EmptyRepository_ResultingCollectionIsEmpty()
         {
-            _mockStudentRepo.SetupSequence(r => r.GetStudentOptionsAsync())
+            _mockClientRepo.SetupSequence(r => r.GetClientOptionsAsync())
                 .ReturnsAsync([]);
             _mockServiceRepo.SetupSequence(r => r.GetServicesAsync())
                 .ReturnsAsync([]);
@@ -371,11 +371,11 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.LoadAsync();
 
-            _mockStudentRepo.Verify(r => r.GetStudentOptionsAsync(), Times.Once);
+            _mockClientRepo.Verify(r => r.GetClientOptionsAsync(), Times.Once);
             _mockServiceRepo.Verify(r => r.GetServicesAsync(), Times.Once);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Once);
 
-            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 0, studentsCount: 0, servicesCount: 0);
+            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0);
         }
 
         // --- Refresh specifications Tests ---
@@ -387,7 +387,7 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.RefreshSpecifications();
 
-            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, studentsCount: 0, servicesCount: 0, isBusy: true);
+            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0, isBusy: true);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Never);
         }
 
@@ -396,8 +396,8 @@ namespace Apolo.Tests.ViewModels
         {
             var firstSpecificationLoad = new List<SpecificationSummary>
             {
-                new(Guid.NewGuid(), "Spec 1", Guid.NewGuid(), "Student 1", Guid.NewGuid(), "Service 1", 60, null, false, false, 1, 30m),
-                new(Guid.NewGuid(), "Spec 2", Guid.NewGuid(), "Student 2", Guid.NewGuid(), "Service 2", 60, null, false, false, 3, 30m)
+                new(Guid.NewGuid(), "Spec 1", Guid.NewGuid(), "Client 1", Guid.NewGuid(), "Service 1", 60, null, false, false, 1, 30m),
+                new(Guid.NewGuid(), "Spec 2", Guid.NewGuid(), "Client 2", Guid.NewGuid(), "Service 2", 60, null, false, false, 3, 30m)
             };
 
             _mockSpecificationRepo.SetupSequence(r => r.GetSpecificationsAsync())
@@ -405,15 +405,15 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.RefreshSpecifications();
 
-            VerifyAction(InfoBarType.Success, isOpen: false, specCount: 2, studentsCount: 0, servicesCount: 0);
+            VerifyAction(InfoBarType.Success, isOpen: false, specCount: 2, clientsCount: 0, servicesCount: 0);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Once);
         }
 
         // --- AddSpecificationAsync Tests ---
 
-        private SpecificationViewModel CreateTestSpecVm(Guid studentId, Guid serviceId, string name = "Specification", int duration = 60, decimal? price = null)
+        private SpecificationViewModel CreateTestSpecVm(Guid clientId, Guid serviceId, string name = "Specification", int duration = 60, decimal? price = null)
         {
-            var summary = new SpecificationSummary(Guid.NewGuid(), name, studentId, "Old Man", serviceId, "New Service", duration, price, false, false, 0, 50m);
+            var summary = new SpecificationSummary(Guid.NewGuid(), name, clientId, "Old Man", serviceId, "New Service", duration, price, false, false, 0, 50m);
             return new SpecificationViewModel(summary, TestProfile);
         }
 
@@ -425,7 +425,7 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.AddSpecificationAsync(specVm);
 
-            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, studentsCount: 0, servicesCount: 0, isBusy: true);
+            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0, isBusy: true);
             _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Never);
         }
 
@@ -433,17 +433,17 @@ namespace Apolo.Tests.ViewModels
         public async Task AddSpecificationAsync_WhenSpecificationRepositoryThrows()
         {
             var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50m);
-            var student = new StudentOption(Guid.NewGuid(), "Old Man");
+            var client = new ClientOption(Guid.NewGuid(), "Old Man");
             _viewModel.Services.Add(service);
-            _viewModel.Students.Add(student);
-            var specVm = CreateTestSpecVm(student.Id, service.Id);
+            _viewModel.Clients.Add(client);
+            var specVm = CreateTestSpecVm(client.Id, service.Id);
 
             _mockSpecificationRepo.Setup(r => r.AddSpecificationAsync(It.IsAny<Specification>()))
                      .ThrowsAsync(new DbUpdateException("Database connection lost."));
 
             await _viewModel.AddSpecificationAsync(specVm);
 
-            VerifyAction(InfoBarType.Error, isOpen: true, specCount: 0, studentsCount: 1, servicesCount: 1);
+            VerifyAction(InfoBarType.Error, isOpen: true, specCount: 0, clientsCount: 1, servicesCount: 1);
             _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Once);
         }
 
@@ -451,20 +451,20 @@ namespace Apolo.Tests.ViewModels
         public async Task AddSpecificationAsync_ValidInput()
         {
             var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50m);
-            var student = new StudentOption(Guid.NewGuid(), "Old Man");
+            var client = new ClientOption(Guid.NewGuid(), "Old Man");
             _viewModel.Services.Add(service);
-            _viewModel.Students.Add(student);
-            var specVm = CreateTestSpecVm(student.Id, service.Id);
+            _viewModel.Clients.Add(client);
+            var specVm = CreateTestSpecVm(client.Id, service.Id);
 
             await _viewModel.AddSpecificationAsync(specVm);
 
-            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 1, studentsCount: 1, servicesCount: 1);
+            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 1, clientsCount: 1, servicesCount: 1);
             _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Once);
 
             var addedSpecification = _viewModel.Specifications.First();
             Assert.AreEqual("Specification", addedSpecification.Name);
-            Assert.AreEqual(student.Id, addedSpecification.StudentId);
-            Assert.AreEqual(student.FullName, addedSpecification.StudentName);
+            Assert.AreEqual(client.Id, addedSpecification.ClientId);
+            Assert.AreEqual(client.FullName, addedSpecification.ClientName);
             Assert.AreEqual(service.Id, addedSpecification.ServiceId);
             Assert.AreEqual(service.Name, addedSpecification.ServiceName);
             Assert.AreEqual(60, addedSpecification.DurationMinutes);
@@ -480,19 +480,19 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
-            var student = new StudentOption(Guid.NewGuid(), "Student");
-            var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", student.Id,
-                student.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
+            var client = new ClientOption(Guid.NewGuid(), "Client");
+            var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", client.Id,
+                client.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
             _viewModel.IsBusy = true;
             _viewModel.Services.Add(service);
-            _viewModel.Students.Add(student);
+            _viewModel.Clients.Add(client);
             _viewModel.Specifications.Add(new SpecificationViewModel(itemToDelete, TestProfile));
 
             // Act
             await _viewModel.DeleteSpecificationAsync(itemToDelete.Id);
 
             // Assert
-            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
+            VerifyAction(InfoBarType.Warning, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
             _mockSpecificationRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
         }
 
@@ -501,12 +501,12 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
-            var student = new StudentOption(Guid.NewGuid(), "Student");
-            var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", student.Id,
-                student.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
+            var client = new ClientOption(Guid.NewGuid(), "Client");
+            var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", client.Id,
+                client.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
 
             _viewModel.Services.Add(service);
-            _viewModel.Students.Add(student);
+            _viewModel.Clients.Add(client);
             _viewModel.Specifications.Add(new SpecificationViewModel(itemToDelete, TestProfile));
 
             _mockSpecificationRepo.Setup(r => r.DeleteAsync(itemToDelete.Id))
@@ -516,7 +516,7 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.DeleteSpecificationAsync(itemToDelete.Id);
 
             // Assert
-            VerifyAction(InfoBarType.Error, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
+            VerifyAction(InfoBarType.Error, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
             _mockSpecificationRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Once);
         }
 
@@ -525,14 +525,14 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
-            var student = new StudentOption(Guid.NewGuid(), "Student");
-            var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", student.Id,
-                student.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
-            var itemToKeep = new SpecificationSummary(Guid.NewGuid(), "Spec to keep", student.Id,
-                student.FullName, service.Id, service.Name, 90, 35m, true, true, 0, 50m);
+            var client = new ClientOption(Guid.NewGuid(), "Client");
+            var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", client.Id,
+                client.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
+            var itemToKeep = new SpecificationSummary(Guid.NewGuid(), "Spec to keep", client.Id,
+                client.FullName, service.Id, service.Name, 90, 35m, true, true, 0, 50m);
 
             _viewModel.Services.Add(service);
-            _viewModel.Students.Add(student);
+            _viewModel.Clients.Add(client);
             _viewModel.Specifications.Add(new SpecificationViewModel(itemToDelete, TestProfile));
             _viewModel.Specifications.Add(new SpecificationViewModel(itemToKeep, TestProfile));
 
@@ -540,7 +540,7 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.DeleteSpecificationAsync(itemToDelete.Id);
 
             // Assert
-            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
+            VerifyAction(InfoBarType.Success, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
             _mockSpecificationRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Once);
             Assert.AreEqual("Spec to keep", _viewModel.Specifications[0].Name);
         }
@@ -551,13 +551,13 @@ namespace Apolo.Tests.ViewModels
         {
             var service1 = new ServiceSummary(Guid.NewGuid(), "Service1", true, 50m);
             var service2 = new ServiceSummary(service2Id, "Service2", false, 90m);
-            var student = new StudentOption(Guid.NewGuid(), "Student");
-            var originalItem = new SpecificationSummary(targetId, "Spec", student.Id,
-                student.FullName, service1.Id, service1.Name, 60, null, false, false, 0, 50m);
-            var unrelatedItem = new SpecificationSummary(Guid.NewGuid(), "Keep Specification", student.Id,
-                student.FullName, service1.Id, service1.Name, 60, null, false, false, 0, 50m);
+            var client = new ClientOption(Guid.NewGuid(), "Client");
+            var originalItem = new SpecificationSummary(targetId, "Spec", client.Id,
+                client.FullName, service1.Id, service1.Name, 60, null, false, false, 0, 50m);
+            var unrelatedItem = new SpecificationSummary(Guid.NewGuid(), "Keep Specification", client.Id,
+                client.FullName, service1.Id, service1.Name, 60, null, false, false, 0, 50m);
 
-            _viewModel.Students.Add(student);
+            _viewModel.Clients.Add(client);
             _viewModel.Services.Add(service1);
             _viewModel.Services.Add(service2);
             _viewModel.Specifications.Add(new SpecificationViewModel(originalItem, TestProfile));
@@ -575,7 +575,7 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.UpdateSpecificationAsync(spec);
 
-            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2, isBusy: true);
+            VerifyAction(InfoBarType.Warning, isOpen: true, clientsCount: 1, servicesCount: 2, specCount: 2, isBusy: true);
             _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.IsAny<Specification>()), Times.Never);
         }
 
@@ -593,7 +593,7 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.UpdateSpecificationAsync(spec);
 
-            VerifyAction(InfoBarType.Error, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2);
+            VerifyAction(InfoBarType.Error, isOpen: true, clientsCount: 1, servicesCount: 2, specCount: 2);
             _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.IsAny<Specification>()), Times.Once);
         }
 
@@ -608,7 +608,7 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.UpdateSpecificationAsync(spec);
 
-            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2);
+            VerifyAction(InfoBarType.Success, isOpen: true, clientsCount: 1, servicesCount: 2, specCount: 2);
             _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.Is<Specification>(s => s.Id == targetId && s.Name == "Updated Name")), Times.Once);
             Assert.AreEqual("Updated Name", _viewModel.Specifications[0].Name);
             Assert.AreEqual("Keep Specification", _viewModel.Specifications[1].Name);
@@ -616,15 +616,15 @@ namespace Apolo.Tests.ViewModels
 
         // --- CreateSessionFromSpecificationAsync Tests ---
 
-        private void ArrangeForCreateSessionTests(Guid targetId, Guid studentId, bool hasPrice = false)
+        private void ArrangeForCreateSessionTests(Guid targetId, Guid clientId, bool hasPrice = false)
         {
             var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
-            var student = new StudentOption(studentId, "Student");
-            var spec = new SpecificationSummary(targetId, "Spec", student.Id,
-                student.FullName, service.Id, service.Name,
+            var client = new ClientOption(clientId, "Client");
+            var spec = new SpecificationSummary(targetId, "Spec", client.Id,
+                client.FullName, service.Id, service.Name,
                 60, hasPrice ? 60m : null, false, false, 0, 50m);
 
-            _viewModel.Students.Add(student);
+            _viewModel.Clients.Add(client);
             _viewModel.Services.Add(service);
             _viewModel.Specifications.Add(new SpecificationViewModel(spec, TestProfile));
         }
@@ -633,15 +633,15 @@ namespace Apolo.Tests.ViewModels
         public async Task CreateSessionFromSpecificationAsync_WhenAlreadyBusy()
         {
             var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            ArrangeForCreateSessionTests(targetId, studentId);
+            var clientId = Guid.NewGuid();
+            ArrangeForCreateSessionTests(targetId, clientId);
             var spec = _viewModel.Specifications[0];
 
             _viewModel.IsBusy = true;
 
             await _viewModel.CreateSessionFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
-            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
+            VerifyAction(InfoBarType.Warning, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
             _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Never);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
@@ -650,8 +650,8 @@ namespace Apolo.Tests.ViewModels
         public async Task CreateSessionFromSpecificationAsync_WhenDatabaseFails_CatchesExceptionAndLeavesListIntact()
         {
             var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            ArrangeForCreateSessionTests(targetId, studentId);
+            var clientId = Guid.NewGuid();
+            ArrangeForCreateSessionTests(targetId, clientId);
             var spec = _viewModel.Specifications[0];
 
             _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
@@ -659,7 +659,7 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.CreateSessionFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
-            VerifyAction(InfoBarType.Error, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
+            VerifyAction(InfoBarType.Error, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
             _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
@@ -668,15 +668,15 @@ namespace Apolo.Tests.ViewModels
         public async Task CreateSessionFromSpecificationAsync_ValidPath_NoSpecPrice()
         {
             var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            ArrangeForCreateSessionTests(targetId, studentId, hasPrice: false);
+            var clientId = Guid.NewGuid();
+            ArrangeForCreateSessionTests(targetId, clientId, hasPrice: false);
             var spec = _viewModel.Specifications[0];
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
 
             await _viewModel.CreateSessionFromSpecificationAsync(spec, date, "notes");
 
-            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 50m)), Times.Once);
+            VerifyAction(InfoBarType.Success, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.ClientId == clientId && l.Date == date && l.BasePrice == 50m)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
 
@@ -684,15 +684,15 @@ namespace Apolo.Tests.ViewModels
         public async Task CreateSessionFromSpecificationAsync_ValidPath_SpecPrice()
         {
             var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            ArrangeForCreateSessionTests(targetId, studentId, hasPrice: true);
+            var clientId = Guid.NewGuid();
+            ArrangeForCreateSessionTests(targetId, clientId, hasPrice: true);
             var spec = _viewModel.Specifications[0];
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
 
             await _viewModel.CreateSessionFromSpecificationAsync(spec, date, "notes");
 
-            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
-            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 60m)), Times.Once);
+            VerifyAction(InfoBarType.Success, isOpen: true, clientsCount: 1, servicesCount: 1, specCount: 1);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.ClientId == clientId && l.Date == date && l.BasePrice == 60m)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
     }

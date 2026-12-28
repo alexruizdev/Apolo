@@ -160,10 +160,10 @@ namespace Apolo.Tests.ViewModels
             var result = invoiceLine.ToSessionLine();
 
             Assert.AreEqual(original.Id, result.Id);
-            Assert.AreEqual(original.StudentId, result.StudentId);
+            Assert.AreEqual(original.ClientId, result.ClientId);
             Assert.AreEqual(original.Date, result.Date);
             Assert.AreEqual(original.Name, result.Name);
-            Assert.AreEqual(original.StudentName, result.StudentName);
+            Assert.AreEqual(original.ClientName, result.ClientName);
             Assert.AreEqual(original.FinalPrice, result.FinalPrice);
             Assert.IsTrue(result.IsPaid);
             Assert.AreEqual(original.DurationMinutes, result.DurationMinutes);

@@ -80,7 +80,7 @@ namespace Apolo
 
                 // Repositories
                 builder.AddTransient<IPayerRepository, PayerRepository>();
-                builder.AddTransient<IStudentRepository, StudentRepository>();
+                builder.AddTransient<IClientRepository, ClientRepository>();
                 builder.AddTransient<IServiceRepository, ServiceRepository>();
                 builder.AddTransient<ISpecificationRepository, SpecificationRepository>();
                 builder.AddTransient<ISessionRepository, SessionRepository>();
@@ -96,7 +96,7 @@ namespace Apolo
 
                 // ViewModels
                 builder.AddTransient<PayersViewModel>();
-                builder.AddTransient<StudentsViewModel>();
+                builder.AddTransient<ClientsViewModel>();
                 builder.AddTransient<ServicesViewModel>();
                 builder.AddTransient<SpecificationsViewModel>();
                 builder.AddTransient<SessionsViewModel>();

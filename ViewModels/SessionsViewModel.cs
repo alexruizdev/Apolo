@@ -15,7 +15,7 @@ namespace Apolo.ViewModels
         public ObservableCollection<SessionViewModel> Sessions { get; } = [];
 
         // Filter
-        [ObservableProperty] private string _filterStudentName = string.Empty;
+        [ObservableProperty] private string _filterClientName = string.Empty;
         [ObservableProperty] private string _filterPayerName = string.Empty;
         [ObservableProperty] private int _selectedPaymentStatusIndex = 0; // 0 = All, 1 = Paid, 2 = Unpaid
         [ObservableProperty] private DateTimeOffset? _filterStartDate;
@@ -23,16 +23,16 @@ namespace Apolo.ViewModels
         [ObservableProperty] private bool _areFiltersActive;
         [ObservableProperty] private bool _isFilterPanelOpen;
         public bool CheckFilters =>
-            !string.IsNullOrWhiteSpace(FilterStudentName) ||
+            !string.IsNullOrWhiteSpace(FilterClientName) ||
             !string.IsNullOrWhiteSpace(FilterPayerName) ||
             SelectedPaymentStatusIndex != 0 ||
             FilterStartDate.HasValue ||
             FilterEndDate.HasValue;
 
-        public SessionsViewModel(ISessionRepository sessionRepository, IStudentRepository studentRepository, 
+        public SessionsViewModel(ISessionRepository sessionRepository, IClientRepository clientRepository, 
             IServiceRepository serviceRepository, ISpecificationRepository specificationRepository, IUserProfileService userProfile,
             IStringLocalizer stringLocalizer)
-            : base(sessionRepository, studentRepository, serviceRepository, stringLocalizer, userProfile)
+            : base(sessionRepository, clientRepository, serviceRepository, stringLocalizer, userProfile)
         {
             _specificationRepository = specificationRepository;
             FilterStartDate = DateTimeOffset.Now.AddMonths(-2);
@@ -65,7 +65,7 @@ namespace Apolo.ViewModels
                 : null;
 
             var items = await _sessionRepository.GetSessionsAsync(
-                FilterStudentName,
+                FilterClientName,
                 FilterPayerName,
                 repoIsPaid,
                 repoStartDate,
@@ -127,7 +127,7 @@ namespace Apolo.ViewModels
             {
                 await _sessionRepository.DeleteAsync(id);
                 Sessions.Remove(oldItem);
-                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.DeleteSuccess, oldItem.Name, oldItem.StudentName)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.DeleteSuccess, oldItem.Name, oldItem.ClientName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -175,9 +175,9 @@ namespace Apolo.ViewModels
             }
         }
 
-        public override async Task<IEnumerable<SpecificationOption>> GetSpecificationOptionsAsync(List<Guid> studentsIds)
+        public override async Task<IEnumerable<SpecificationOption>> GetSpecificationOptionsAsync(List<Guid> clientsIds)
         {
-            return await _specificationRepository.GetSpecificationsForStudentAsync(studentsIds);
+            return await _specificationRepository.GetSpecificationsForClientAsync(clientsIds);
         }
 
         [RelayCommand]
@@ -185,7 +185,7 @@ namespace Apolo.ViewModels
         {
             if (!SetEnterFunction(ResourceKeys.Sessions.ClearFiltersError)) return;
 
-            FilterStudentName = string.Empty;
+            FilterClientName = string.Empty;
             FilterPayerName = string.Empty;
             SelectedPaymentStatusIndex = 0;
             FilterStartDate = null;

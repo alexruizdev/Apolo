@@ -5,7 +5,7 @@ using ViewModels;
 namespace Apolo.Tests.ViewModels
 {
     [TestClass]
-    public class StudentFormViewModelTests
+    public class ClientFormViewModelTests
     {
         private Mock<IUserProfileService> _mockUserProfileService = null!;
         private Mock<IStringLocalizer> _localizerMock = null!;
@@ -29,29 +29,29 @@ namespace Apolo.Tests.ViewModels
         public void CreateMode_AllowsNullPayerAndSupportsSelectingAndClearingPayer()
         {
             var payerOption = new PayerOption(Guid.NewGuid(), "Alice Smith");
-            var form = new StudentFormViewModel(
+            var form = new ClientFormViewModel(
                 [payerOption],
                 _localizerMock.Object,
                 _mockUserProfileService.Object);
 
             Assert.IsFalse(form.IsEditMode);
             Assert.IsTrue(form.IsCreateMode);
-            Assert.AreEqual(ResourceKeys.Students.NewTitle, form.DialogTitle);
+            Assert.AreEqual(ResourceKeys.Clients.NewTitle, form.DialogTitle);
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
 
-            form.Student.FirstName = "Bob";
+            form.Client.FirstName = "Bob";
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
-            Assert.AreEqual(Guid.Empty, form.Student.PayerId);
+            Assert.AreEqual(Guid.Empty, form.Client.PayerId);
 
             form.SelectedPayer = payerOption;
-            Assert.AreEqual(payerOption.Id, form.Student.PayerId);
-            Assert.AreEqual("Alice Smith", form.Student.PayerName);
+            Assert.AreEqual(payerOption.Id, form.Client.PayerId);
+            Assert.AreEqual("Alice Smith", form.Client.PayerName);
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
 
             form.ClearPayerCommand.Execute(null);
             Assert.IsNull(form.SelectedPayer);
-            Assert.AreEqual(Guid.Empty, form.Student.PayerId);
-            Assert.AreEqual(string.Empty, form.Student.PayerName);
+            Assert.AreEqual(Guid.Empty, form.Client.PayerId);
+            Assert.AreEqual(string.Empty, form.Client.PayerName);
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
         }
 
@@ -60,14 +60,14 @@ namespace Apolo.Tests.ViewModels
         {
             var p1 = new PayerOption(Guid.NewGuid(), "Payer One");
             var p2 = new PayerOption(Guid.NewGuid(), "Payer Two");
-            var original = new StudentViewModel(new StudentSummary(
+            var original = new ClientViewModel(new ClientSummary(
                 Guid.NewGuid(),
                 "Bob",
                 "Jones",
                 p1.Id,
                 p1.FullName));
 
-            var form = new StudentFormViewModel(
+            var form = new ClientFormViewModel(
                 [p1, p2],
                 original,
                 _localizerMock.Object,
@@ -75,19 +75,19 @@ namespace Apolo.Tests.ViewModels
 
             Assert.IsTrue(form.IsEditMode);
             Assert.IsFalse(form.IsCreateMode);
-            Assert.AreEqual(ResourceKeys.Students.EditTitle, form.DialogTitle);
+            Assert.AreEqual(ResourceKeys.Clients.EditTitle, form.DialogTitle);
             Assert.AreSame(p1, form.SelectedPayer);
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
 
             form.ClearPayerCommand.Execute(null);
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
             Assert.IsTrue(form.OpenInfoBar);
-            Assert.Contains(ResourceKeys.Students.SelectPayerValidation, form.InfoMessage!);
+            Assert.Contains(ResourceKeys.Clients.SelectPayerValidation, form.InfoMessage!);
 
             form.SelectedPayer = p2;
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
             Assert.IsFalse(form.OpenInfoBar);
-            Assert.AreEqual(p2.Id, form.Student.PayerId);
+            Assert.AreEqual(p2.Id, form.Client.PayerId);
             Assert.AreEqual("Bob", original.FirstName);
         }
     }

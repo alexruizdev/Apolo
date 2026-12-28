@@ -18,7 +18,7 @@
   <a href="https://github.com/alexruizdev/Apolo/releases/">Release notes</a>
 </h3>
 
-Apolo is a comprehensive session and billing management system designed for tutors, instructors, and service providers. It helps you manage students, schedule sessions, track services, and handle billing all in one place (as an alternative to use Excel).
+Apolo is a comprehensive session and billing management system designed for tutors, instructors, and service providers. It helps you manage clients, schedule sessions, track services, and handle billing all in one place (as an alternative to use Excel).
 
 <p align="center">
   <img src="https://img.shields.io/badge/Windows-10%2B-blue" alt="Windows 10+" />
@@ -37,7 +37,7 @@ Apolo is a comprehensive session and billing management system designed for tuto
 
 ## Features
 
-- **Student Management** - Add, edit, and manage student information
+- **Client Management** - Add, edit, and manage client information
 - **Session Tracking** - Easy record (using specifications) and track sessions 
 - **Billing & Invoicing** - Generate and manage billing documents and invoices
 - **Service Management** - Define and manage various services

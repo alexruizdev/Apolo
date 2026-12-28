@@ -29,8 +29,8 @@ namespace Apolo.Tests.Data
             Assert.AreEqual(_data.Sessions[19].Id, results[idx].Id);
             Assert.AreEqual(_data.Sessions[19].Date, results[idx].Date);
             Assert.AreEqual(_data.Sessions[19].Name, results[idx].Name);
-            Assert.AreEqual(_data.Students[4].Id, results[idx].StudentId);
-            Assert.AreEqual(_data.Students[4].FullName, results[idx].StudentName);
+            Assert.AreEqual(_data.Clients[4].Id, results[idx].ClientId);
+            Assert.AreEqual(_data.Clients[4].FullName, results[idx].ClientName);
         }
 
         [TestMethod]
@@ -47,7 +47,7 @@ namespace Apolo.Tests.Data
         public async Task CreateInvoiceAsync()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             var entity = await _repository.CreateBillAsync(_data.Payers[7].Id, sessionIds, DocumentType.Invoice, 
@@ -76,7 +76,7 @@ namespace Apolo.Tests.Data
         public async Task CreateBillAsync_CustomSequenceNumber_UsesProvidedSequence()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             var entity = await _repository.CreateBillAsync(
@@ -95,7 +95,7 @@ namespace Apolo.Tests.Data
         public async Task CreateBillAsync_DuplicateSequenceNumber_ThrowsWithNextSequence()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             var ex = await Assert.ThrowsAsync<ArgumentException>(async () =>
@@ -116,7 +116,7 @@ namespace Apolo.Tests.Data
         public async Task CreateBillAsync_NonPositiveSequenceNumber_ThrowsArgumentException()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             await Assert.ThrowsAsync<ArgumentException>(async () =>
@@ -150,7 +150,7 @@ namespace Apolo.Tests.Data
         public async Task CreateBillAsync_NegativeTip_ThrowsArgumentException()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             await Assert.ThrowsAsync<ArgumentException>(async () =>
@@ -233,7 +233,7 @@ namespace Apolo.Tests.Data
         public async Task CreateBillAsync_PersistsIrpfAndIvaPercent()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             var entity = await _repository.CreateBillAsync(
@@ -294,7 +294,7 @@ namespace Apolo.Tests.Data
         public async Task CreateTicketAsync()
         {
             var sessionIds = _data.Sessions
-                .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
+                .Where(l => l.BillingDocumentId == null && l.ClientId == _data.Clients[9].Id)
                 .Select(l => l.Id).ToList();
 
             var entity = await _repository.CreateBillAsync(_data.Payers[2].Id, sessionIds, DocumentType.Ticket, 

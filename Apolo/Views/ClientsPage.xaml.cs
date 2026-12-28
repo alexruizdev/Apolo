@@ -10,45 +10,45 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public sealed partial class StudentsPage : Page
+    public sealed partial class ClientsPage : Page
     {
-        public StudentsViewModel ViewModel => (StudentsViewModel)DataContext;
-        public StudentsPage()
+        public ClientsViewModel ViewModel => (ClientsViewModel)DataContext;
+        public ClientsPage()
         {
             InitializeComponent();
-            DataContext = Ioc.Default.GetService<StudentsViewModel>();
+            DataContext = Ioc.Default.GetService<ClientsViewModel>();
         }
 
         private async void Page_Loaded(object sender, RoutedEventArgs e) =>
             await ViewModel.LoadAsync();
 
-        private async void DeleteStudent_Click(object sender, RoutedEventArgs e)
+        private async void DeleteClient_Click(object sender, RoutedEventArgs e)
         {
-            Guid? id = await ConfirmationDialog.ConfirmButtonItemAction(sender, Loc.Action_DeleteStudent);
+            Guid? id = await ConfirmationDialog.ConfirmButtonItemAction(sender, Loc.Action_DeleteClient);
             if (id is not null)
             {
-                await ViewModel.DeleteStudentAsync(id.Value);
+                await ViewModel.DeleteClientAsync(id.Value);
             }
         }
 
-        private async void NewStudent_Click(object sender, RoutedEventArgs e)
+        private async void NewClient_Click(object sender, RoutedEventArgs e)
         {
-            var formControl = new StudentFormDialog(ViewModel);
+            var formControl = new ClientFormDialog(ViewModel);
             if (await ShowFormDialogAsync(Loc.Buttons_Create, formControl, formControl.ViewModel))
             {
-                await ViewModel.AddStudentAsync(formControl.ViewModel.Student);
+                await ViewModel.AddClientAsync(formControl.ViewModel.Client);
             }
         }
 
-        private async void EditStudent_Click(object sender, RoutedEventArgs e)
+        private async void EditClient_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button btn || btn.DataContext is not StudentViewModel item)
+            if (sender is not Button btn || btn.DataContext is not ClientViewModel item)
                 return;
 
-            var formControl = new StudentFormDialog(ViewModel, item);
+            var formControl = new ClientFormDialog(ViewModel, item);
             if (await ShowFormDialogAsync(Loc.Buttons_Save, formControl, formControl.ViewModel))
             {
-                await ViewModel.UpdateStudentAsync(formControl.ViewModel.Student);
+                await ViewModel.UpdateClientAsync(formControl.ViewModel.Client);
             }
         }
 

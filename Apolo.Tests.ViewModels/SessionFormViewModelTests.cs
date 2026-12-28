@@ -9,7 +9,7 @@ namespace Apolo.Tests.ViewModels
     {
         private Mock<IUserProfileService> _mockUserProfileService = null!;
         private Mock<IStringLocalizer> _localizerMock = null!;
-        private List<StudentOption> _students = null!;
+        private List<ClientOption> _clients = null!;
         private List<ServiceSummary> _services = null!;
         private IEnumerable<SpecificationOption> _specificationsToReturn = [];
         private SessionFormViewModel _formViewModel = null!;
@@ -29,14 +29,14 @@ namespace Apolo.Tests.ViewModels
                 .Returns((string key, object[] args) => args.Length > 0 ? $"{key}:{string.Join("|", args)}" : key);
 
             var data = new DummyData();
-            _students = data.StudentOptions;
+            _clients = data.ClientOptions;
             _services = data.ServiceSummaries;
             _specificationsToReturn = [];
 
             _formViewModel = new SessionFormViewModel(
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
-                _students,
+                _clients,
                 _services,
                 _ => Task.FromResult(_specificationsToReturn));
         }
@@ -47,13 +47,13 @@ namespace Apolo.Tests.ViewModels
             // Mode
             Assert.IsFalse(_formViewModel.IsEditMode);
 
-            // Default student - empty (validation runs on construction)
+            // Default client - empty (validation runs on construction)
             Assert.IsTrue(_formViewModel.OpenInfoBar);
             Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
-            Assert.AreEqual(ResourceKeys.Common.SelectStudentValidation, _formViewModel.InfoMessage);
-            Assert.IsNull(_formViewModel.SelectedStudent);
+            Assert.AreEqual(ResourceKeys.Common.SelectClientValidation, _formViewModel.InfoMessage);
+            Assert.IsNull(_formViewModel.SelectedClient);
             Assert.IsNull(_formViewModel.SelectedSpecification);
-            Assert.HasCount(11, _formViewModel.FilteredStudents);
+            Assert.HasCount(11, _formViewModel.FilteredClients);
             Assert.IsFalse(_formViewModel.IsSpecificationEnabled);
             Assert.IsFalse(_formViewModel.IsPrimaryButtonEnabled);
 
@@ -72,10 +72,10 @@ namespace Apolo.Tests.ViewModels
                 _formViewModel.Services[5].Id, 150m, 90, true, true);
             _specificationsToReturn = [specification];
 
-            // Search student
-            _formViewModel.StudentSearchText = "doe";
-            Assert.HasCount(2, _formViewModel.FilteredStudents);
-            _formViewModel.SelectedStudent = _formViewModel.FilteredStudents[0];
+            // Search client
+            _formViewModel.ClientSearchText = "doe";
+            Assert.HasCount(2, _formViewModel.FilteredClients);
+            _formViewModel.SelectedClient = _formViewModel.FilteredClients[0];
             Assert.IsNull(_formViewModel.InfoMessage);
             Assert.AreEqual(InfoBarType.Success, _formViewModel.InfoBarType);
             Assert.IsFalse(_formViewModel.OpenInfoBar);
@@ -126,16 +126,16 @@ namespace Apolo.Tests.ViewModels
                 .Returns((string key, object[] args) => args.Length > 0 ? $"{key}:{string.Join("|", args)}" : key);
 
             var data = new DummyData();
-            var students = data.StudentOptions;
+            var clients = data.ClientOptions;
             var services = data.ServiceSummaries;
 
-            var session = new SessionSummary(Guid.NewGuid(), new DateOnly(2024, 6, 10), "Math Tutoring - Alice", 45m, false, students[0].Id,
+            var session = new SessionSummary(Guid.NewGuid(), new DateOnly(2024, 6, 10), "Math Tutoring - Alice", 45m, false, clients[0].Id,
                 "Alice Doe", null, string.Empty, true, 90, 30m, true, 5m, false, 10m, 0.5m, "Small note.");
 
             _formViewModel = new SessionFormViewModel(
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
-                students,
+                clients,
                 services,
                 session);
         }
@@ -146,13 +146,13 @@ namespace Apolo.Tests.ViewModels
             // Mode
             Assert.IsTrue(_formViewModel.IsEditMode);
 
-            // Default student - empty
+            // Default client - empty
             Assert.IsNull(_formViewModel.InfoMessage);
             Assert.AreEqual(InfoBarType.Success, _formViewModel.InfoBarType);
             Assert.IsFalse(_formViewModel.OpenInfoBar);
-            Assert.IsNull(_formViewModel.SelectedStudent);
+            Assert.IsNull(_formViewModel.SelectedClient);
             Assert.IsNull(_formViewModel.SelectedSpecification);
-            Assert.HasCount(0, _formViewModel.FilteredStudents);
+            Assert.HasCount(0, _formViewModel.FilteredClients);
             Assert.HasCount(0, _formViewModel.Specifications);
             Assert.IsFalse(_formViewModel.IsSpecificationEnabled);
             Assert.IsTrue(_formViewModel.IsPrimaryButtonEnabled);

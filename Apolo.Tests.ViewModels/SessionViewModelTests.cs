@@ -16,14 +16,14 @@ namespace Apolo.Tests.ViewModels
             var l = data.Sessions[0];
             var session = new SessionViewModel(data.SessionSummaries[0]);
             Assert.AreEqual(l.Id, session.Id);
-            Assert.AreEqual(l.StudentId, session.StudentId);
+            Assert.AreEqual(l.ClientId, session.ClientId);
             Assert.AreEqual(l.BillingDocumentId, session.BillingDocumentId);
             Assert.AreEqual(l.Notes, session.Notes);
             Assert.AreEqual(l.Date, session.Date);
             Assert.AreEqual(l.Name, session.Name);
             Assert.AreEqual(l.FinalPrice, session.FinalPrice);
             Assert.AreEqual(l.IsPaid, session.IsPaid);
-            Assert.AreEqual("Alice Doe", session.StudentName);
+            Assert.AreEqual("Alice Doe", session.ClientName);
             Assert.AreEqual("06-2024-4", session.BillingName);
             Assert.IsTrue(session.IsPricePerHour);
             Assert.AreEqual(l.DurationMinutes, session.DurationMinutes);
@@ -37,14 +37,14 @@ namespace Apolo.Tests.ViewModels
             l = data.Sessions[20];
             session = new SessionViewModel(data.SessionSummaries[20]);
             Assert.AreEqual(l.Id, session.Id);
-            Assert.AreEqual(l.StudentId, session.StudentId);
+            Assert.AreEqual(l.ClientId, session.ClientId);
             Assert.AreEqual(l.BillingDocumentId, session.BillingDocumentId);
             Assert.AreEqual(l.Notes, session.Notes);
             Assert.AreEqual(l.Date, session.Date);
             Assert.AreEqual(l.Name, session.Name);
             Assert.AreEqual(l.FinalPrice, session.FinalPrice);
             Assert.AreEqual(l.IsPaid, session.IsPaid);
-            Assert.AreEqual("Sofia Lopez", session.StudentName);
+            Assert.AreEqual("Sofia Lopez", session.ClientName);
             Assert.AreEqual("09-2024-7", session.BillingName);
             Assert.IsFalse(session.IsPricePerHour);
             Assert.AreEqual(0, session.DurationMinutes);
@@ -142,7 +142,7 @@ namespace Apolo.Tests.ViewModels
         private static SessionsBaseViewModel CreateSessionsBaseViewModel()
         {
             var sessionRepo = new Mock<ISessionRepository>();
-            var studentRepo = new Mock<IStudentRepository>();
+            var clientRepo = new Mock<IClientRepository>();
             var serviceRepo = new Mock<IServiceRepository>();
             var loc = new Mock<IStringLocalizer>();
             var profileService = new Mock<IUserProfileService>();
@@ -150,7 +150,7 @@ namespace Apolo.Tests.ViewModels
 
             return new SessionsBaseViewModel(
                 sessionRepo.Object,
-                studentRepo.Object,
+                clientRepo.Object,
                 serviceRepo.Object,
                 loc.Object,
                 profileService.Object);

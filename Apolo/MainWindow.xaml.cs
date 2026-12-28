@@ -21,7 +21,7 @@ namespace Apolo
         public const string Sessions = "sessions";
         public const string Invoicing = "invoicing";
         public const string Payers = "payers";
-        public const string Students = "students";
+        public const string Clients = "clients";
         public const string Services = "services";
         public const string Specifications = "specifications";
         public const string Dashboard = "dashboard";
@@ -192,8 +192,8 @@ namespace Apolo
                 case NavigationTags.Payers:
                     RootFrame.Navigate(typeof(PayersPage)); 
                     break;
-                case NavigationTags.Students:
-                    RootFrame.Navigate(typeof(StudentsPage));
+                case NavigationTags.Clients:
+                    RootFrame.Navigate(typeof(ClientsPage));
                     break;
                 case NavigationTags.Services:
                     RootFrame.Navigate(typeof(ServicesPage));

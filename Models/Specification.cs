@@ -11,8 +11,8 @@ namespace Models
     public sealed record SpecificationSummary(
         Guid Id,
         string Name,
-        Guid StudentId,
-        string StudentName,
+        Guid ClientId,
+        string ClientName,
         Guid ServiceId,
         string ServiceName,
         int DurationMinutes,
@@ -28,8 +28,8 @@ namespace Models
 
         public string Name { get; set; } = string.Empty; // human-friendly description
 
-        public Guid StudentId { get; set; }
-        public Student Student { get; set; } = null!;
+        public Guid ClientId { get; set; }
+        public Client Client { get; set; } = null!;
 
         public Guid ServiceId { get; set; }
         public Service Service { get; set; } = null!;

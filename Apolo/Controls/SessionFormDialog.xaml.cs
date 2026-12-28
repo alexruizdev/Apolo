@@ -18,7 +18,7 @@ namespace Apolo.Controls
             : this(new SessionFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
-                parentVM.Students,
+                parentVM.Clients,
                 parentVM.Services,
                 parentVM.GetSpecificationOptionsAsync))
         {
@@ -28,7 +28,7 @@ namespace Apolo.Controls
             : this(new SessionFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
-                parentVM.Students,
+                parentVM.Clients,
                 parentVM.Services,
                 session,
                 parentVM.GetSpecificationOptionsAsync))
@@ -39,23 +39,23 @@ namespace Apolo.Controls
             : this(new SessionFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
-                parentVM.Students,
+                parentVM.Clients,
                 parentVM.Services,
                 spec,
                 parentVM.GetSpecificationOptionsAsync))
         {
         }
 
-        private void StudentBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        private void ClientBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
         {
-            if (args.SelectedItem is StudentOption selectedStudent)
+            if (args.SelectedItem is ClientOption selectedClient)
             {
-                ViewModel.SelectedStudent = selectedStudent;
-                sender.Text = selectedStudent.FullName;
+                ViewModel.SelectedClient = selectedClient;
+                sender.Text = selectedClient.FullName;
             }
         }
 
-        private void StudentBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        private void ClientBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
         {
             // We only care about user input adjustments (Reason == UserInput)
             if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
@@ -63,7 +63,7 @@ namespace Apolo.Controls
                 // If they cleared the box completely, force-reset the viewmodel state
                 if (string.IsNullOrWhiteSpace(sender.Text))
                 {
-                    ViewModel.SelectedStudent = null;
+                    ViewModel.SelectedClient = null;
                 }
             }
         }

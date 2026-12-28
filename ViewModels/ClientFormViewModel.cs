@@ -6,11 +6,11 @@ using System.ComponentModel;
 
 namespace ViewModels
 {
-    public partial class StudentFormViewModel : BaseViewModel
+    public partial class ClientFormViewModel : BaseViewModel
     {
         private bool _isUpdating;
 
-        public StudentViewModel Student { get; }
+        public ClientViewModel Client { get; }
         public ObservableCollection<PayerOption> Payers { get; } = [];
 
         [ObservableProperty]
@@ -28,13 +28,13 @@ namespace ViewModels
         [ObservableProperty]
         private string _dialogTitle = string.Empty;
 
-        public StudentFormViewModel(
+        public ClientFormViewModel(
             IEnumerable<PayerOption> payers,
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService)
             : base(stringLocalizer, userProfileService)
         {
-            Student = new StudentViewModel(Helper.NewStudent());
+            Client = new ClientViewModel(Helper.NewClient());
             _isEditMode = false;
 
             foreach (var payer in payers)
@@ -42,18 +42,18 @@ namespace ViewModels
                 Payers.Add(payer);
             }
 
-            Student.PropertyChanged += OnStudentPropertyChanged;
+            Client.PropertyChanged += OnClientPropertyChanged;
             ValidateForm();
         }
 
-        public StudentFormViewModel(
+        public ClientFormViewModel(
             IEnumerable<PayerOption> payers,
-            StudentSummary student,
+            ClientSummary client,
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService)
             : base(stringLocalizer, userProfileService)
         {
-            Student = new StudentViewModel(student);
+            Client = new ClientViewModel(client);
             _isEditMode = true;
 
             foreach (var payer in payers)
@@ -64,11 +64,11 @@ namespace ViewModels
             _isUpdating = true;
             try
             {
-                SelectedPayer = Payers.FirstOrDefault(p => p.Id == student.PayerId);
+                SelectedPayer = Payers.FirstOrDefault(p => p.Id == client.PayerId);
                 if (SelectedPayer is not null)
                 {
-                    Student.PayerId = SelectedPayer.Id;
-                    Student.PayerName = SelectedPayer.FullName;
+                    Client.PayerId = SelectedPayer.Id;
+                    Client.PayerName = SelectedPayer.FullName;
                 }
             }
             finally
@@ -76,16 +76,16 @@ namespace ViewModels
                 _isUpdating = false;
             }
 
-            Student.PropertyChanged += OnStudentPropertyChanged;
+            Client.PropertyChanged += OnClientPropertyChanged;
             ValidateForm();
         }
 
-        public StudentFormViewModel(
+        public ClientFormViewModel(
             IEnumerable<PayerOption> payers,
-            StudentViewModel student,
+            ClientViewModel client,
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService)
-            : this(payers, student.ToSummary(), stringLocalizer, userProfileService)
+            : this(payers, client.ToSummary(), stringLocalizer, userProfileService)
         {
         }
 
@@ -97,8 +97,8 @@ namespace ViewModels
             _isUpdating = true;
             try
             {
-                Student.PayerId = value?.Id ?? Guid.Empty;
-                Student.PayerName = value?.FullName ?? string.Empty;
+                Client.PayerId = value?.Id ?? Guid.Empty;
+                Client.PayerName = value?.FullName ?? string.Empty;
             }
             finally
             {
@@ -114,7 +114,7 @@ namespace ViewModels
             SelectedPayer = null;
         }
 
-        private void OnStudentPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnClientPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (_isUpdating)
                 return;
@@ -124,7 +124,7 @@ namespace ViewModels
 
         public bool ValidateForm()
         {
-            var errors = Student.Validate(_loc, IsEditMode);
+            var errors = Client.Validate(_loc, IsEditMode);
 
             if (errors.Count > 0)
             {
@@ -139,8 +139,8 @@ namespace ViewModels
             }
 
             DialogTitle = IsEditMode
-                ? _loc.Get(ResourceKeys.Students.EditTitle)
-                : _loc.Get(ResourceKeys.Students.NewTitle);
+                ? _loc.Get(ResourceKeys.Clients.EditTitle)
+                : _loc.Get(ResourceKeys.Clients.NewTitle);
 
             IsPrimaryButtonEnabled = errors.Count == 0;
             return IsPrimaryButtonEnabled;

@@ -5,10 +5,10 @@ namespace Models
 {
     public sealed record SessionLine(
         Guid Id,
-        Guid StudentId,
+        Guid ClientId,
         DateOnly Date,
         string Name,
-        string StudentName,
+        string ClientName,
         decimal FinalPrice,
         bool IsPaid,
         int? DurationMinutes,
@@ -21,8 +21,8 @@ namespace Models
         string Name,
         decimal FinalPrice,
         bool IsPaid,
-        Guid StudentId,
-        string StudentName,
+        Guid ClientId,
+        string ClientName,
         Guid? BillingDocumentId,
         string BillingName,
         bool IsPricePerHour,
@@ -50,8 +50,8 @@ namespace Models
         public decimal FinalPrice { get; private set; }
         public bool IsPaid { get; set; }
         [Precision(18, 2)]
-        public Guid StudentId { get; set; }
-        public Student Student { get; set; } = null!;
+        public Guid ClientId { get; set; }
+        public Client Client { get; set; } = null!;
         public Guid? BillingDocumentId { get; set; }
         public BillingDocument? BillingDocument { get; set; }
         public int? DurationMinutes { get; private set; }
@@ -65,14 +65,14 @@ namespace Models
         public string? Notes { get; set; }
         public bool IsLateCancellation { get; private set; }
 
-        public Session(DateOnly date, string name, bool isPaid, Guid studentId, Guid? billingDocumentId, 
+        public Session(DateOnly date, string name, bool isPaid, Guid clientId, Guid? billingDocumentId, 
             int? durationMinutes, decimal basePrice, 
             bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal priceRounding, string? notes, bool isLateCancellation = false)
         {
             Date = date;
             Name = name;
             IsPaid = isPaid;
-            StudentId = studentId;
+            ClientId = clientId;
             BillingDocumentId = billingDocumentId;
             DurationMinutes = durationMinutes;
             BasePrice = basePrice;

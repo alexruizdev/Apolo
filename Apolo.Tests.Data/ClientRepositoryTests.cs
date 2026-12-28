@@ -4,21 +4,21 @@ using Repository;
 namespace Apolo.Tests.Data
 {
     [TestClass]
-    public class StudentRepositoryTests : RepositoryTests
+    public class ClientRepositoryTests : RepositoryTests
     {
-        private StudentRepository _repository = null!;
+        private ClientRepository _repository = null!;
 
         [TestInitialize]
         public override void Setup()
         {
             base.Setup();
-            _repository = new StudentRepository(_context);
+            _repository = new ClientRepository(_context);
         }
 
-        // --- GetStudentsAsync Tests ---
+        // --- GetClientsAsync Tests ---
 
         [TestMethod]
-        public async Task GetStudentsAsync_IncludesPayerFullName()
+        public async Task GetClientsAsync_IncludesPayerFullName()
         {
             // Act
             var results = (await _repository.GetSudentsAsync()).ToList();
@@ -37,44 +37,44 @@ namespace Apolo.Tests.Data
         public async Task AddAsync_ShouldActuallyBeAdd_GivenCurrentImplementation()
         {
 
-            var student = new Student { FirstName = "New", LastName = "Student", PayerId = _data.Payers[0].Id };
+            var client = new Client { FirstName = "New", LastName = "Client", PayerId = _data.Payers[0].Id };
 
-            await _repository.AddAsync(student);
+            await _repository.AddAsync(client);
 
-            Assert.HasCount(12, _context.Students);
+            Assert.HasCount(12, _context.Clients);
         }
 
         [TestMethod]
         public async Task AddAsync_WithoutValidPayer_ThrowsInvalidOperationException()
         {
-            var orphanStudent = new Student { FirstName = "New", LastName = "Student", PayerId = Guid.NewGuid() };
+            var orphanClient = new Client { FirstName = "New", LastName = "Client", PayerId = Guid.NewGuid() };
 
             var ex = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             {
-                await _repository.AddAsync(orphanStudent);
+                await _repository.AddAsync(orphanClient);
             });
 
             StringAssert.Contains(ex.Message, "Payer with ID");
         }
 
         [TestMethod]
-        public async Task AddAsync_ExistingStudent_UpdatesExistingRecord()
+        public async Task AddAsync_ExistingClient_UpdatesExistingRecord()
         {
 
-            var student = _data.Students[0];
-            student.PayerId = _data.Payers[1].Id; // Change Payer to test update behavior
+            var client = _data.Clients[0];
+            client.PayerId = _data.Payers[1].Id; // Change Payer to test update behavior
 
             var ex = await Assert.ThrowsAsync<InvalidDataException>(async () =>
             {
-                await _repository.AddAsync(student);
+                await _repository.AddAsync(client);
             });
 
-            StringAssert.Contains(ex.Message, "This student already exists");
+            StringAssert.Contains(ex.Message, "This client already exists");
 
-            var studentInDb = await _context.Students.FindAsync(student.Id);
+            var clientInDb = await _context.Clients.FindAsync(client.Id);
 
-            Assert.HasCount(11, _context.Students);
-            Assert.IsNotNull(studentInDb);
+            Assert.HasCount(11, _context.Clients);
+            Assert.IsNotNull(clientInDb);
         }
 
         // --- DeleteAsync Tests ---
@@ -89,18 +89,18 @@ namespace Apolo.Tests.Data
             });
 
             // Verify the message contains the specific text we expect
-            StringAssert.Contains(exception.Message, "Student not found");
+            StringAssert.Contains(exception.Message, "Client not found");
         }
 
         [TestMethod]
         public async Task DeleteAsync()
         {
-            var id = _data.Students[10].Id;
+            var id = _data.Clients[10].Id;
             // Act
             await _repository.DeleteAsync(id);
 
             // Assert
-            Assert.HasCount(10, _context.Students);
+            Assert.HasCount(10, _context.Clients);
         }
 
         // --- UpdateAsync Tests ---
@@ -108,11 +108,11 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task UpdateAsync_ChangesPayerLink()
         {
-            // Act: Move student to Payer Two
-            await _repository.UpdateAsync(_data.Students[0].Id, _data.Payers[1].Id, "Kid", "NewLastName");
+            // Act: Move client to Payer Two
+            await _repository.UpdateAsync(_data.Clients[0].Id, _data.Payers[1].Id, "Kid", "NewLastName");
 
             // Assert
-            var updated = _context.Students.Find(_data.Students[0].Id);
+            var updated = _context.Clients.Find(_data.Clients[0].Id);
             Assert.AreEqual(_data.Payers[1].Id, updated!.PayerId);
             Assert.AreEqual("NewLastName", updated.LastName);
         }
@@ -134,17 +134,17 @@ namespace Apolo.Tests.Data
             // This usually throws a DbUpdateException because of the Foreign Key constraint
             await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(async () =>
             {
-                await _repository.UpdateAsync(_data.Students[0].Id, Guid.NewGuid(), "Kid", "NewName");
+                await _repository.UpdateAsync(_data.Clients[0].Id, Guid.NewGuid(), "Kid", "NewName");
             });
         }
 
 
-        // --- GetStudentOptionsAsync Tests ---
+        // --- GetClientOptionsAsync Tests ---
 
         [TestMethod]
-        public async Task GetStudentOptionsAsync_ReturnsAllStudents_InAlphabeticalOrder()
+        public async Task GetClientOptionsAsync_ReturnsAllClients_InAlphabeticalOrder()
         {
-            var results = (await _repository.GetStudentOptionsAsync()).ToList();
+            var results = (await _repository.GetClientOptionsAsync()).ToList();
 
             Assert.HasCount(11, results);
 

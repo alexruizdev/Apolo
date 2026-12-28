@@ -8,12 +8,12 @@ using ViewModels;
 namespace Apolo.ViewModels
 {
     public partial class SpecificationsViewModel(ISpecificationRepository specificationRepository,
-        IStudentRepository studentRepository,
+        IClientRepository clientRepository,
         IServiceRepository serviceRepository,
         ISessionRepository sessionRepository,
         IUserProfileService userProfileService,
         IStringLocalizer stringLocalizer) 
-        : SessionsBaseViewModel(sessionRepository, studentRepository, serviceRepository, stringLocalizer, userProfileService)
+        : SessionsBaseViewModel(sessionRepository, clientRepository, serviceRepository, stringLocalizer, userProfileService)
     {
         readonly ISpecificationRepository _specificationRepository = specificationRepository;
 
@@ -68,7 +68,7 @@ namespace Apolo.ViewModels
 
                 Specifications.Insert(0, s);
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.AddSpecSuccess, s.Name, s.StudentName)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.AddSpecSuccess, s.Name, s.ClientName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -88,7 +88,7 @@ namespace Apolo.ViewModels
                 await _specificationRepository.DeleteAsync(id);
 
                 Specifications.Remove(value);
-                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.DeleteSuccess, value.Name, value.StudentName)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.DeleteSuccess, value.Name, value.ClientName)}.",
                     InfoBarType.Success);
             }
             catch (DbUpdateException ex)
@@ -111,7 +111,7 @@ namespace Apolo.ViewModels
                 if (!ReferenceEquals(spec, s))
                     spec.UpdateFrom(s);
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.EditSuccess, s.Name, s.StudentName)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.EditSuccess, s.Name, s.ClientName)}.",
                     InfoBarType.Success);
             }
             catch (DbUpdateException ex)
@@ -130,7 +130,7 @@ namespace Apolo.ViewModels
 
                 await _specificationRepository.IncrementUsageAsync(s.Id);
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.CreateSessionSuccess, s.ServiceName, s.StudentName)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.CreateSessionSuccess, s.ServiceName, s.ClientName)}.",
                     InfoBarType.Success); 
             }
             catch (DbUpdateException ex)

@@ -3,22 +3,22 @@ using Models;
 
 namespace Repository
 {
-    public sealed class StudentRepository : IStudentRepository
+    public sealed class ClientRepository : IClientRepository
     {
         private readonly ApoloContext _context;
 
-        public StudentRepository(ApoloContext context)
+        public ClientRepository(ApoloContext context)
         {
             _context = context;
         }
 
-        public async Task<IEnumerable<StudentSummary>> GetSudentsAsync()
+        public async Task<IEnumerable<ClientSummary>> GetSudentsAsync()
         {
-            return await _context.Students
+            return await _context.Clients
                 .AsNoTracking()
                 .OrderBy(s => s.FirstName)
                 .ThenBy(s => s.LastName)
-                .Select(s => new StudentSummary(
+                .Select(s => new ClientSummary(
                     s.Id,
                     s.FirstName,
                     s.LastName,
@@ -27,47 +27,47 @@ namespace Repository
                 .ToListAsync();
         }
 
-        public async Task AddAsync(Student student)
+        public async Task AddAsync(Client client)
         {
-            // A student must have a valid Payer
-            var payerExists = await _context.Payers.AnyAsync(p => p.Id == student.PayerId);
+            // A client must have a valid Payer
+            var payerExists = await _context.Payers.AnyAsync(p => p.Id == client.PayerId);
             if (!payerExists)
             {
-                throw new InvalidOperationException($"Cannot save student: Payer with ID {student.PayerId} does not exist.");
+                throw new InvalidOperationException($"Cannot save client: Payer with ID {client.PayerId} does not exist.");
             }
 
             try
             {
-                _context.Students.Add(student);
+                _context.Clients.Add(client);
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException ex)
             {
                 // SQLite Error 19 is "Constraint Violation"
-                throw new InvalidDataException($"This student already exists: {student.FullName}.", ex);
+                throw new InvalidDataException($"This client already exists: {client.FullName}.", ex);
             }
         }
 
         public async Task DeleteAsync(Guid id)
         {
-            var entity = await _context.Students.FirstOrDefaultAsync(s => s.Id == id);
+            var entity = await _context.Clients.FirstOrDefaultAsync(s => s.Id == id);
 
             if (entity is null)
             {
-                throw new ArgumentNullException("Student not found.");
+                throw new ArgumentNullException("Client not found.");
             }
 
-            _context.Students.Remove(entity);
+            _context.Clients.Remove(entity);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Guid studentId, Guid payerId, string firstName, string lastName)
+        public async Task UpdateAsync(Guid clientId, Guid payerId, string firstName, string lastName)
         {
-            var entity = await _context.Students.FirstOrDefaultAsync(s => s.Id == studentId);
+            var entity = await _context.Clients.FirstOrDefaultAsync(s => s.Id == clientId);
 
             if (entity is null)
             {
-                throw new ArgumentNullException("Student not found.");
+                throw new ArgumentNullException("Client not found.");
             }
 
             entity.FirstName = firstName;
@@ -77,13 +77,13 @@ namespace Repository
             await _context.SaveChangesAsync();
         }
 
-        public async Task<IEnumerable<StudentOption>> GetStudentOptionsAsync()
+        public async Task<IEnumerable<ClientOption>> GetClientOptionsAsync()
         {
-            return await _context.Students
+            return await _context.Clients
                  .AsNoTracking()
                  .OrderBy(s => s.FirstName)
                  .ThenBy(s => s.LastName)
-                 .Select(p => new StudentOption(
+                 .Select(p => new ClientOption(
                      p.Id,
                      p.FullName))
                  .ToListAsync();

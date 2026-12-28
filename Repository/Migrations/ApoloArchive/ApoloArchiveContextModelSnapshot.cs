@@ -60,6 +60,30 @@ namespace Repository.Migrations.ApoloArchive
                     b.ToTable("BillingDocuments");
                 });
 
+            modelBuilder.Entity("Models.Client", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("PayerId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PayerId");
+
+                    b.ToTable("Clients");
+                });
+
             modelBuilder.Entity("Models.Payer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -126,6 +150,10 @@ namespace Repository.Migrations.ApoloArchive
                     b.Property<Guid?>("BillingDocumentId")
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid>("ClientId")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<DateOnly>("Date")
                         .HasColumnType("TEXT");
 
@@ -157,10 +185,6 @@ namespace Repository.Migrations.ApoloArchive
                     b.Property<decimal>("PriceRounding")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("StudentId")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
                     b.Property<decimal>("TravelAllowance")
                         .HasColumnType("TEXT");
 
@@ -171,7 +195,7 @@ namespace Repository.Migrations.ApoloArchive
 
                     b.HasIndex("BillingDocumentId");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("ClientId");
 
                     b.ToTable("Sessions");
                 });
@@ -180,6 +204,9 @@ namespace Repository.Migrations.ApoloArchive
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ClientId")
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("DurationMinutes")
@@ -201,49 +228,33 @@ namespace Repository.Migrations.ApoloArchive
                     b.Property<Guid>("ServiceId")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("UsageCount")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClientId");
+
                     b.HasIndex("ServiceId");
 
-                    b.HasIndex("StudentId");
-
                     b.ToTable("Specification");
-                });
-
-            modelBuilder.Entity("Models.Student", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("PayerId")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PayerId");
-
-                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Models.BillingDocument", b =>
                 {
                     b.HasOne("Models.Payer", "Payer")
                         .WithMany()
+                        .HasForeignKey("PayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payer");
+                });
+
+            modelBuilder.Entity("Models.Client", b =>
+                {
+                    b.HasOne("Models.Payer", "Payer")
+                        .WithMany("Clients")
                         .HasForeignKey("PayerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -258,45 +269,34 @@ namespace Repository.Migrations.ApoloArchive
                         .HasForeignKey("BillingDocumentId")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Models.Student", "Student")
+                    b.HasOne("Models.Client", "Client")
                         .WithMany("Sessions")
-                        .HasForeignKey("StudentId")
+                        .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("BillingDocument");
 
-                    b.Navigation("Student");
+                    b.Navigation("Client");
                 });
 
             modelBuilder.Entity("Models.Specification", b =>
                 {
+                    b.HasOne("Models.Client", "Client")
+                        .WithMany("Specifications")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Models.Service", "Service")
                         .WithMany("Specifications")
                         .HasForeignKey("ServiceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Models.Student", "Student")
-                        .WithMany("Specifications")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Client");
 
                     b.Navigation("Service");
-
-                    b.Navigation("Student");
-                });
-
-            modelBuilder.Entity("Models.Student", b =>
-                {
-                    b.HasOne("Models.Payer", "Payer")
-                        .WithMany("Students")
-                        .HasForeignKey("PayerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Payer");
                 });
 
             modelBuilder.Entity("Models.BillingDocument", b =>
@@ -304,20 +304,20 @@ namespace Repository.Migrations.ApoloArchive
                     b.Navigation("Lines");
                 });
 
+            modelBuilder.Entity("Models.Client", b =>
+                {
+                    b.Navigation("Sessions");
+
+                    b.Navigation("Specifications");
+                });
+
             modelBuilder.Entity("Models.Payer", b =>
                 {
-                    b.Navigation("Students");
+                    b.Navigation("Clients");
                 });
 
             modelBuilder.Entity("Models.Service", b =>
                 {
-                    b.Navigation("Specifications");
-                });
-
-            modelBuilder.Entity("Models.Student", b =>
-                {
-                    b.Navigation("Sessions");
-
                     b.Navigation("Specifications");
                 });
 #pragma warning restore 612, 618

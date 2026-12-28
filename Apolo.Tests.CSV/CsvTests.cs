@@ -14,7 +14,7 @@ namespace Apolo.Tests.CSV
             var data = (
                 dummy.Services,
                 dummy.Payers,
-                dummy.Students,
+                dummy.Clients,
                 dummy.Specifications,
                 dummy.Sessions,
                 dummy.Bills
@@ -39,7 +39,7 @@ namespace Apolo.Tests.CSV
 
             reader.Services.Should().BeEquivalentTo(dummy.Services);
             reader.Payers.Should().BeEquivalentTo(dummy.Payers);
-            reader.Students.Should().BeEquivalentTo(dummy.Students);
+            reader.Clients.Should().BeEquivalentTo(dummy.Clients);
             reader.Specifications.Should().BeEquivalentTo(dummy.Specifications);
             reader.Sessions.Should().BeEquivalentTo(dummy.Sessions);
             reader.Bills.Should().BeEquivalentTo(dummy.Bills);
@@ -54,7 +54,7 @@ namespace Apolo.Tests.CSV
             var data = (
                 new List<Service>(), 
                 dummy.ArchivePayers,
-                dummy.ArchiveStudents,
+                dummy.ArchiveClients,
                 new List<Specification>(),
                 dummy.ArchiveSessions,
                 dummy.ArchiveBills
@@ -79,7 +79,7 @@ namespace Apolo.Tests.CSV
 
             reader.Services.Should().BeEmpty();
             reader.Payers.Should().BeEquivalentTo(dummy.ArchivePayers);
-            reader.Students.Should().BeEquivalentTo(dummy.ArchiveStudents);
+            reader.Clients.Should().BeEquivalentTo(dummy.ArchiveClients);
             reader.Specifications.Should().BeEmpty();
             reader.Sessions.Should().BeEquivalentTo(dummy.ArchiveSessions);
             reader.Bills.Should().BeEquivalentTo(dummy.ArchiveBills);
@@ -96,18 +96,18 @@ namespace Apolo.Tests.CSV
             // Create minimal required files for archive read
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Services.csv"), "Id,Name,Price,IsPricePerHour\n");
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Payers.csv"), "Id,FirstName,LastName,Address,ZipCode,City,TaxId\n");
-            await File.WriteAllTextAsync(Path.Combine(tempPath, "Students.csv"), "Id,FirstName,LastName,PayerId\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Clients.csv"), "Id,FirstName,LastName,PayerId\n");
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Bills.csv"), "Id,DocumentNumber,Type,CreatedUTC,PayerId,SequenceNumber\n");
 
-            var studentId = Guid.NewGuid();
+            var clientId = Guid.NewGuid();
             var session1Id = Guid.NewGuid();
             var session2Id = Guid.NewGuid();
 
             // Older CSV header containing IsPricePerHour
             var sessionsCsvContent =
-                "Id,Date,Name,StudentName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,StudentId,BillId\n" +
-                $"{session1Id},10-06-2024,Session Per Hour,,40.00,True,,,True,60,40.00,True,0,False,0,0,{studentId},\n" +
-                $"{session2Id},11-06-2024,Session Flat Rate,,50.00,True,,,False,60,50.00,True,0,False,0,0,{studentId},\n";
+                "Id,Date,Name,ClientName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,ClientId,BillId\n" +
+                $"{session1Id},10-06-2024,Session Per Hour,,40.00,True,,,True,60,40.00,True,0,False,0,0,{clientId},\n" +
+                $"{session2Id},11-06-2024,Session Flat Rate,,50.00,True,,,False,60,50.00,True,0,False,0,0,{clientId},\n";
 
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Sessions.csv"), sessionsCsvContent);
 
@@ -133,7 +133,7 @@ namespace Apolo.Tests.CSV
 
             var billId = Guid.NewGuid();
             var payerId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
+            var clientId = Guid.NewGuid();
             var session1Id = Guid.NewGuid();
             var session2Id = Guid.NewGuid();
             var sessionNoBillId = Guid.NewGuid();
@@ -141,7 +141,7 @@ namespace Apolo.Tests.CSV
             // Minimal required CSVs
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Services.csv"), "Id,Name,Price,IsPricePerHour\n");
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Payers.csv"), $"Id,FirstName,LastName,Address,ZipCode,City,TaxId\n{payerId},Test,Payer,,,,\n");
-            await File.WriteAllTextAsync(Path.Combine(tempPath, "Students.csv"), $"Id,FirstName,LastName,PayerId\n{studentId},Test,Student,{payerId}\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Clients.csv"), $"Id,FirstName,LastName,PayerId\n{clientId},Test,Client,{payerId}\n");
             // Older Bills CSV without Tip or IrpfPercent
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Bills.csv"),
                 "Id,DocumentNumber,Type,CreatedUTC,PayerId,SequenceNumber\n" +
@@ -149,10 +149,10 @@ namespace Apolo.Tests.CSV
 
             // Older Sessions CSV with Tips: session 1 has 5.50 tip, session 2 has 4.50 tip (both on billId), session 3 has 10 tip (no bill)
             var sessionsCsvContent =
-                "Id,Date,Name,StudentName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,StudentId,BillId\n" +
-                $"{session1Id},10-06-2024,Session 1,,40.00,True,,,True,60,40.00,True,0,False,0,5.50,{studentId},{billId}\n" +
-                $"{session2Id},11-06-2024,Session 2,,50.00,True,,,True,60,50.00,True,0,False,0,4.50,{studentId},{billId}\n" +
-                $"{sessionNoBillId},12-06-2024,Session Unbilled,,30.00,False,,,True,60,30.00,True,0,False,0,10.00,{studentId},\n";
+                "Id,Date,Name,ClientName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,ClientId,BillId\n" +
+                $"{session1Id},10-06-2024,Session 1,,40.00,True,,,True,60,40.00,True,0,False,0,5.50,{clientId},{billId}\n" +
+                $"{session2Id},11-06-2024,Session 2,,50.00,True,,,True,60,50.00,True,0,False,0,4.50,{clientId},{billId}\n" +
+                $"{sessionNoBillId},12-06-2024,Session Unbilled,,30.00,False,,,True,60,30.00,True,0,False,0,10.00,{clientId},\n";
 
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Sessions.csv"), sessionsCsvContent);
 

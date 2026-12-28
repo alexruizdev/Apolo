@@ -66,7 +66,7 @@
     <data name="Menu/Specifications" xml:space="preserve">
         <value>Especificaciones</value>
     </data>
-    <data name="Menu/Students" xml:space="preserve">
+    <data name="Menu/Clients" xml:space="preserve">
         <value>Clientes</value>
     </data>
     <data name="Menu/Settings" xml:space="preserve">
@@ -154,10 +154,10 @@
     </data>
 
     <!-- Forms -->
-    <data name="Search_Student.Header" xml:space="preserve">
+    <data name="Search_Client.Header" xml:space="preserve">
         <value>Nombre del Cliente</value>
     </data>
-    <data name="Search_Student.PlaceholderText" xml:space="preserve">
+    <data name="Search_Client.PlaceholderText" xml:space="preserve">
         <value>Buscar cliente...</value>
     </data>
     <data name="Search_Payer.Header" xml:space="preserve">
@@ -237,8 +237,8 @@
     <data name="Messages/PricePerHour" xml:space="preserve">
         <value>Precio/Hora:</value>
     </data>
-    <data name="Messages/Student_Not_Loaded" xml:space="preserve">
-        <value>Estudiante '{0}' no cargado.</value>
+    <data name="Messages/Client_Not_Loaded" xml:space="preserve">
+        <value>Cliente '{0}' no cargado.</value>
     </data>
     <data name="Messages/Service_Not_Loaded" xml:space="preserve">
         <value>Servicio '{0}' no cargado.</value>
@@ -279,8 +279,8 @@
     <data name="Messages/Price_Validation" xml:space="preserve">
         <value>• Introduce un valor no negativo para el precio base (ej., 42.5).</value>
     </data>
-    <data name="Messages/Student_Selection_Validation" xml:space="preserve">
-        <value>• Selecciona un estudiante.</value>
+    <data name="Messages/Client_Selection_Validation" xml:space="preserve">
+        <value>• Selecciona un cliente.</value>
     </data>
     <data name="Messages/Service_Selection_Validation" xml:space="preserve">
         <value>• Seleccion un servicio.</value>
@@ -335,7 +335,7 @@
     <data name="Messages/Delete_Payer_Error" xml:space="preserve">
         <value>No se puede borrar pagador</value>
     </data>
-    <data name="Messages/Associated_Student_Reason" xml:space="preserve">
+    <data name="Messages/Associated_Client_Reason" xml:space="preserve">
         <value>el pagador tiene asociado algún cliente ({0})</value>
     </data>
     <data name="Messages/Delete_Payer_Success" xml:space="preserve">
@@ -537,7 +537,7 @@
         <value>Editar especificación — Total: {0}</value>
     </data>
     <data name="Message/Save_Specification_Error" xml:space="preserve">
-        <value>El estudiante o servicio tiene valor nulo</value>
+        <value>El cliente o servicio tiene valor nulo</value>
     </data>
     <data name="Message/Edit_Specification_Error" xml:space="preserve">
         <value>La especificación no tiene identificador</value>
@@ -546,32 +546,32 @@
         <value>No hay un servicio seleccionado para editar la especificación</value>
     </data>
 
-    <!-- Messages - Students -->
-    <data name="Messages/Load_Students_Error" xml:space="preserve">
+    <!-- Messages - Clients -->
+    <data name="Messages/Load_Clients_Error" xml:space="preserve">
         <value>No se puede cargar la ventana de Clientes</value>
     </data>
-    <data name="Messages/Load_Students_Success" xml:space="preserve">
+    <data name="Messages/Load_Clients_Success" xml:space="preserve">
         <value>{0} cliente(s) cargado(s)</value>
     </data>
-    <data name="Messages/Add_Student_Error" xml:space="preserve">
+    <data name="Messages/Add_Client_Error" xml:space="preserve">
         <value>No se puede añadir cliente</value>
     </data>
-    <data name="Messages/Add_Student_Success" xml:space="preserve">
+    <data name="Messages/Add_Client_Success" xml:space="preserve">
         <value>Cliente '{0}' añadido correctamente</value>
     </data>
-    <data name="Messages/Add_Student_Extra" xml:space="preserve">
+    <data name="Messages/Add_Client_Extra" xml:space="preserve">
         <value>Creado un pagador con el mismo nombre</value>
     </data>
-    <data name="Messages/Delete_Student_Error" xml:space="preserve">
+    <data name="Messages/Delete_Client_Error" xml:space="preserve">
         <value>No se puede borrar al cliente</value>
     </data>
-    <data name="Messages/Delete_Student_Success" xml:space="preserve">
+    <data name="Messages/Delete_Client_Success" xml:space="preserve">
         <value>Cliente '{0}' borrado correctamente</value>
     </data>
-    <data name="Messages/Edit_Student_Error" xml:space="preserve">
+    <data name="Messages/Edit_Client_Error" xml:space="preserve">
         <value>No se puede editar al cliente</value>
     </data>
-    <data name="Messages/Edit_Student_Success" xml:space="preserve">
+    <data name="Messages/Edit_Client_Success" xml:space="preserve">
         <value>Cliente '{0}' actualizado correctamente</value>
     </data>
 
@@ -693,7 +693,7 @@
     <data name="Messages/Settings_Export_Payers" xml:space="preserve">
         <value>Pagadores Importados</value>
     </data>
-    <data name="Messages/Settings_Export_Students" xml:space="preserve">
+    <data name="Messages/Settings_Export_Clients" xml:space="preserve">
         <value>Clientes Importados</value>
     </data>
     <data name="Messages/Settings_Export_Specifications" xml:space="preserve">
@@ -849,10 +849,10 @@
     <data name="Common/EditService" xml:space="preserve">
         <value>Editar servicio</value>
     </data>
-    <data name="Common/CreateStudent" xml:space="preserve">
+    <data name="Common/CreateClient" xml:space="preserve">
         <value>Crear cliente</value>
     </data>
-    <data name="Common/EditStudent" xml:space="preserve">
+    <data name="Common/EditClient" xml:space="preserve">
         <value>Editar cliente</value>
     </data>
     <data name="Common/CreateSpecification" xml:space="preserve">
@@ -1142,18 +1142,18 @@
         <value>Incluir escenarios operativos alternativos</value>
     </data>
 
-    <!-- Students -->
-    <data name="Students/Title.Text" xml:space="preserve">
+    <!-- Clients -->
+    <data name="Clients/Title.Text" xml:space="preserve">
         <value>Clientes</value>
     </data>
-    <data name="Students/Payer.Text" xml:space="preserve">
+    <data name="Clients/Payer.Text" xml:space="preserve">
         <value>Pagador</value>
     </data>
-    <data name="Students/DeleteStudent.ToolTipService.ToolTip" xml:space="preserve">
-        <value>Borrar estudiante</value>
+    <data name="Clients/DeleteClient.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Borrar cliente</value>
     </data>
-    <data name="Students/EditStudent.ToolTipService.ToolTip" xml:space="preserve">
-        <value>Editar estudiante</value>
+    <data name="Clients/EditClient.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Editar cliente</value>
     </data>
 
     <!-- Specifications -->
@@ -1249,7 +1249,7 @@
     <data name="Actions/DeleteService" xml:space="preserve">
         <value>borrar servicio</value>
     </data>
-    <data name="Actions/DeleteStudent" xml:space="preserve">
+    <data name="Actions/DeleteClient" xml:space="preserve">
         <value>borrar cliente</value>
     </data>
     <data name="Actions/DeleteSpecification" xml:space="preserve">
@@ -1296,13 +1296,13 @@
     <data name="Settings/CustomSessionTerm.PlaceholderText" xml:space="preserve">
         <value>Por defecto: Concepto</value>
     </data>
-    <data name="Settings/CustomStudentTerm.Header" xml:space="preserve">
+    <data name="Settings/CustomClientTerm.Header" xml:space="preserve">
         <value>Término personalizado 'Cliente'</value>
     </data>
-    <data name="Settings/CustomStudentTerm.PlaceholderText" xml:space="preserve">
+    <data name="Settings/CustomClientTerm.PlaceholderText" xml:space="preserve">
         <value>Por defecto: Cliente</value>
     </data>
-    <data name="Settings/HideStudentColumn.Content" xml:space="preserve">
+    <data name="Settings/HideClientColumn.Content" xml:space="preserve">
         <value>Ocultar columna 'Cliente' en el PDF</value>
     </data>
     <data name="Invoice/Date" xml:space="preserve">
@@ -1311,7 +1311,7 @@
     <data name="Invoice/Session" xml:space="preserve">
         <value>Concepto</value>
     </data>
-    <data name="Invoice/Student" xml:space="preserve">
+    <data name="Invoice/Client" xml:space="preserve">
         <value>Cliente</value>
     </data>
     <data name="Invoice/Duration" xml:space="preserve">
@@ -1579,22 +1579,22 @@
     <data name="PayerForm/LastName.Header" xml:space="preserve">
         <value>Apellidos</value>
     </data>
-    <data name="StudentForm/DetailsHeader.Text" xml:space="preserve">
+    <data name="ClientForm/DetailsHeader.Text" xml:space="preserve">
         <value>Detalles del Cliente</value>
     </data>
-    <data name="StudentForm/FirstName.Header" xml:space="preserve">
+    <data name="ClientForm/FirstName.Header" xml:space="preserve">
         <value>Nombre</value>
     </data>
-    <data name="StudentForm/LastName.Header" xml:space="preserve">
+    <data name="ClientForm/LastName.Header" xml:space="preserve">
         <value>Apellidos</value>
     </data>
-    <data name="StudentForm/PayerCombo.Header" xml:space="preserve">
+    <data name="ClientForm/PayerCombo.Header" xml:space="preserve">
         <value>Pagador</value>
     </data>
-    <data name="StudentForm/PayerCombo.PlaceholderText" xml:space="preserve">
+    <data name="ClientForm/PayerCombo.PlaceholderText" xml:space="preserve">
         <value>Selecciona uno o déjalo vacío para crearlo automáticamente</value>
     </data>
-    <data name="StudentForm/ClearPayerButton.Content" xml:space="preserve">
+    <data name="ClientForm/ClearPayerButton.Content" xml:space="preserve">
         <value>Limpiar</value>
     </data>
     <data name="ServiceForm/DetailsHeader.Text" xml:space="preserve">

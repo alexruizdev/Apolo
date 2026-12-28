@@ -49,7 +49,7 @@ namespace Apolo.Tests.ViewModels
             var payer = new PayerSummary(Guid.NewGuid(), "Jane", "Doe", 0, "Main St 1", "28001", "Madrid", "12345678Z");
             var sessions = new List<SessionLine>
             {
-                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Student 1", 100m, false, 60)
+                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Client 1", 100m, false, 60)
             };
 
             var filePath = GetTempPdfPath();
@@ -69,8 +69,8 @@ namespace Apolo.Tests.ViewModels
             var payer = new PayerSummary(Guid.NewGuid(), "Jane", "Doe", 0, "Main St 1", "28001", "Madrid", "12345678Z");
             var sessions = new List<SessionLine>
             {
-                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Student 1", 100m, false, 60),
-                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 8), "Science Tutoring", "Student 1", 50m, false, 60)
+                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Client 1", 100m, false, 60),
+                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 8), "Science Tutoring", "Client 1", 50m, false, 60)
             };
 
             var filePath = GetTempPdfPath();
@@ -108,7 +108,7 @@ namespace Apolo.Tests.ViewModels
             var payer = new PayerSummary(Guid.NewGuid(), "Jane", "Doe", 0, "Main St 1", "28001", "Madrid", "12345678Z");
             var sessions = new List<SessionLine>
             {
-                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Student 1", 40m, false, 60, IsLateCancellation: true)
+                new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Client 1", 40m, false, 60, IsLateCancellation: true)
             };
 
             var invoicePath = GetTempPdfPath();

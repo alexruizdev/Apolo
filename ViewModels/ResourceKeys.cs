@@ -5,14 +5,14 @@ namespace ViewModels
         public static class Common
         {
             public const string ReasonBusy = "Messages/Reason_Busy";
-            public const string StudentNotLoaded = "Messages/Student_Not_Loaded";
+            public const string ClientNotLoaded = "Messages/Client_Not_Loaded";
             public const string ServiceNotLoaded = "Messages/Service_Not_Loaded";
             public const string PayerNotLoaded = "Messages/Payer_Not_Loaded";
             public const string SessionNotLoaded = "Messages/Session_Not_Loaded";
             public const string BillNotLoaded = "Messages/Bill_Not_Loaded";
             public const string SpecificationNotLoaded = "Messages/Specification_Not_Loaded";
             public const string TipValidation = "Messages/Tip_Validation";
-            public const string SelectStudentValidation = "Messages/Student_Selection_Validation";
+            public const string SelectClientValidation = "Messages/Client_Selection_Validation";
             public const string SelectServiceValidation = "Messages/Service_Selection_Validation";
             public const string SessionNameValidation = "Messages/Session_Name_Validation";
             public const string ServiceNameValidation = "Messages/Service_Name_Validation";
@@ -108,7 +108,7 @@ namespace ViewModels
             public const string AddError = "Messages/Add_Payer_Error";
             public const string AddSuccess = "Messages/Add_Payer_Success";
             public const string DeleteError = "Messages/Delete_Payer_Error";
-            public const string AssociatedStudentReason = "Messages/Associated_Student_Reason";
+            public const string AssociatedClientReason = "Messages/Associated_Client_Reason";
             public const string DeleteSuccess = "Messages/Delete_Payer_Success";
             public const string EditError = "Messages/Edit_Payer_Error";
             public const string EditSuccess = "Messages/Edit_Payer_Success";
@@ -171,7 +171,7 @@ namespace ViewModels
             public const string ExportResults = "Messages/Settings_Export_Results";
             public const string ExportServices = "Messages/Settings_Export_Services";
             public const string ExportPayers = "Messages/Settings_Export_Payers";
-            public const string ExportStudents = "Messages/Settings_Export_Students";
+            public const string ExportClients = "Messages/Settings_Export_Clients";
             public const string ExportSpecifications = "Messages/Settings_Export_Specifications";
             public const string ExportSessions = "Messages/Settings_Export_Sessions";
             public const string ExportInvoices = "Messages/Settings_Export_Invoices";
@@ -202,19 +202,19 @@ namespace ViewModels
             public const string CreateSessionSuccess = "Message/Create_Session_Specification_Success";
         }
 
-        public static class Students
+        public static class Clients
         {
-            public const string LoadError = "Messages/Load_Students_Error";
-            public const string LoadSuccess = "Messages/Load_Students_Success";
-            public const string AddError = "Messages/Add_Student_Error";
-            public const string AddSuccess = "Messages/Add_Student_Success";
-            public const string AddExtra = "Messages/Add_Student_Extra";
-            public const string DeleteError = "Messages/Delete_Student_Error";
-            public const string DeleteSuccess = "Messages/Delete_Student_Success";
-            public const string EditError = "Messages/Edit_Student_Error";
-            public const string EditSuccess = "Messages/Edit_Student_Success";
-            public const string NewTitle = "Common/CreateStudent";
-            public const string EditTitle = "Common/EditStudent";
+            public const string LoadError = "Messages/Load_Clients_Error";
+            public const string LoadSuccess = "Messages/Load_Clients_Success";
+            public const string AddError = "Messages/Add_Client_Error";
+            public const string AddSuccess = "Messages/Add_Client_Success";
+            public const string AddExtra = "Messages/Add_Client_Extra";
+            public const string DeleteError = "Messages/Delete_Client_Error";
+            public const string DeleteSuccess = "Messages/Delete_Client_Success";
+            public const string EditError = "Messages/Edit_Client_Error";
+            public const string EditSuccess = "Messages/Edit_Client_Success";
+            public const string NewTitle = "Common/CreateClient";
+            public const string EditTitle = "Common/EditClient";
             public const string SelectPayerValidation = "Messages/Payer_Selection_Reason";
         }
     }

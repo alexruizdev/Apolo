@@ -13,9 +13,9 @@ namespace Repository
             // 1. Fetch only the raw 'ingredients' from SQL
             return await _context.Sessions
                 .AsNoTracking()
-                .Where(l => l.Student.PayerId == payerId && l.BillingDocumentId == null && !l.IsPaid)
+                .Where(l => l.Client.PayerId == payerId && l.BillingDocumentId == null && !l.IsPaid)
                 .OrderBy(l => l.Date)
-                .Select(l => new SessionLine(l.Id, l.StudentId, l.Date, l.Name, l.Student.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
+                .Select(l => new SessionLine(l.Id, l.ClientId, l.Date, l.Name, l.Client.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
                 .ToListAsync();
         }
 
@@ -26,7 +26,7 @@ namespace Repository
                 .AsNoTracking()
                 .Where(l => l.BillingDocumentId == billId)
                 .OrderBy(l => l.Date)
-                .Select(l => new SessionLine(l.Id, l.StudentId, l.Date, l.Name, l.Student.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
+                .Select(l => new SessionLine(l.Id, l.ClientId, l.Date, l.Name, l.Client.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
                 .ToListAsync();
         }
 

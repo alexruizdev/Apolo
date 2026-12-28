@@ -3,7 +3,7 @@ using Models;
 
 namespace ViewModels
 {
-    public partial class StudentViewModel : ObservableObject, ISummary
+    public partial class ClientViewModel : ObservableObject, ISummary
     {
         public Guid Id { get; set; }
 
@@ -23,12 +23,12 @@ namespace ViewModels
         [ObservableProperty]
         private string _payerName = string.Empty;
 
-        public StudentViewModel(StudentSummary s)
+        public ClientViewModel(ClientSummary s)
         {
             ApplySummary(s);
         }
 
-        public void ApplySummary(StudentSummary s)
+        public void ApplySummary(ClientSummary s)
         {
             Id = s.Id;
             FirstName = s.FirstName ?? string.Empty;
@@ -52,12 +52,12 @@ namespace ViewModels
             }
             if (isEditMode && PayerId == Guid.Empty)
             {
-                errors.Add(loc.Get(ResourceKeys.Students.SelectPayerValidation));
+                errors.Add(loc.Get(ResourceKeys.Clients.SelectPayerValidation));
             }
             return errors;
         }
 
-        public void UpdateFrom(StudentViewModel other)
+        public void UpdateFrom(ClientViewModel other)
         {
             FirstName = other.FirstName;
             LastName = other.LastName;
@@ -65,12 +65,12 @@ namespace ViewModels
             PayerName = other.PayerName;
         }
 
-        public StudentSummary ToSummary() => new(Id, FirstName, LastName, PayerId, PayerName);
+        public ClientSummary ToSummary() => new(Id, FirstName, LastName, PayerId, PayerName);
 
-        public Student ToEntity()
+        public Client ToEntity()
         {
             TrimFields();
-            return new Student
+            return new Client
             {
                 Id = Id == Guid.Empty ? Guid.NewGuid() : Id,
                 FirstName = FirstName,

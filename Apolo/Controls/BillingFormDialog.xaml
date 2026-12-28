@@ -250,7 +250,7 @@
                                                 <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
                                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind StudentName}"
+                                                <TextBlock Text="{x:Bind ClientName}"
                                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                            TextTrimming="CharacterEllipsis" />
@@ -348,7 +348,7 @@
                                                 <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
                                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind StudentName}"
+                                                <TextBlock Text="{x:Bind ClientName}"
                                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                            TextTrimming="CharacterEllipsis" />

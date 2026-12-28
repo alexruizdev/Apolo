@@ -26,7 +26,7 @@ namespace Repository
                     p.Id,
                     p.FirstName,
                     p.LastName,
-                    Outstanding = p.Students
+                    Outstanding = p.Clients
                         .SelectMany(s => s.Sessions)
                         .Where(l => !l.IsPaid)
                         .Sum(l => (decimal?)l.FinalPrice) ?? 0m,
@@ -70,7 +70,7 @@ namespace Repository
                  .Select(p => new
                  {
                      Payer = p,
-                     UnbilledCount = p.Students
+                     UnbilledCount = p.Clients
                          .SelectMany(s => s.Sessions)
                          .Count(l => l.BillingDocumentId == null && !l.IsPaid)
                  })
@@ -96,12 +96,12 @@ namespace Repository
 
         public async Task DeleteAsync(Guid id)
         {
-            // Check for existence and relations without loading all student objects
-            var students = await _context.Students.Where(s => s.PayerId == id).Select(s => s.FullName).ToListAsync();
+            // Check for existence and relations without loading all client objects
+            var clients = await _context.Clients.Where(s => s.PayerId == id).Select(s => s.FullName).ToListAsync();
 
-            if (students.Count > 0)
+            if (clients.Count > 0)
             {
-                throw new InvalidOperationException(string.Join(", ", students));
+                throw new InvalidOperationException(string.Join(", ", clients));
             }
 
             var entity = await _context.Payers.FindAsync(id)

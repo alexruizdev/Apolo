@@ -26,28 +26,28 @@ namespace Apolo.Tests.Models
             Assert.IsNull(payer.ZipCode);
             Assert.IsNull(payer.City);
             Assert.IsNull(payer.TaxId);
-            Assert.IsEmpty(payer.Students);
+            Assert.IsEmpty(payer.Clients);
         }
 
         [TestMethod]
-        public void TestStudentSummaryFullName()
+        public void TestClientSummaryFullName()
         {
-            var student = new StudentSummary(new System.Guid(), "First", "Name", new System.Guid(), "Payer Name");
-            Assert.AreEqual("First Name", student.Name);
+            var client = new ClientSummary(new System.Guid(), "First", "Name", new System.Guid(), "Payer Name");
+            Assert.AreEqual("First Name", client.Name);
         }
 
         [TestMethod]
-        public void TestStudentFullName()
+        public void TestClientFullName()
         {
-            var student = new Student()
+            var client = new Client()
             {
                 FirstName = "First",
                 LastName = "Name",
                 PayerId = new System.Guid()
             };
-            Assert.AreEqual("First Name", student.FullName);
-            Assert.IsEmpty(student.Sessions);
-            Assert.IsEmpty(student.Specifications);
+            Assert.AreEqual("First Name", client.FullName);
+            Assert.IsEmpty(client.Sessions);
+            Assert.IsEmpty(client.Specifications);
         }
 
         [TestMethod]
@@ -56,7 +56,7 @@ namespace Apolo.Tests.Models
             var longNote = "This is a long note, more than 70 characters, enough to test the functionality.";
             var shortNote = "This is a long note, more than 70 characters, enough to test the funct...";
             var session = new SessionSummary(Id: Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Session",
-                FinalPrice: 65, IsPaid: true, StudentId: Guid.NewGuid(), "Student", BillingDocumentId: Guid.NewGuid(),
+                FinalPrice: 65, IsPaid: true, ClientId: Guid.NewGuid(), "Client", BillingDocumentId: Guid.NewGuid(),
                 "09-2025-0001", false, DurationMinutes: 60, BasePrice: 30, IsOnline: false, TravelAllowance: 5,
                 IsWeekendOrHoliday: false, WeekendFee: 5, PriceRounding: 0.5m, longNote);
 
@@ -67,11 +67,11 @@ namespace Apolo.Tests.Models
         public void TestSession()
         {
             var date = new DateOnly(2025, 11, 12);
-            var studentId = Guid.NewGuid();
+            var clientId = Guid.NewGuid();
             var billingDocumentId = Guid.NewGuid();
 
             var shortNote = "This is a short note.";
-            var session = new Session(date, "Session", isPaid: false, studentId, null,
+            var session = new Session(date, "Session", isPaid: false, clientId, null,
                 durationMinutes: null, basePrice: 90, isOnline: true, travelAllowance: 5, isWeekendOrHoliday: true, weekendFee: 5, priceRounding: 0.5m,
                 shortNote);
             Assert.AreEqual(95, session.FinalPrice);
@@ -201,23 +201,23 @@ namespace Apolo.Tests.Models
                 Assert.HasCount(5, data.ArchivePayers);
             }
 
-            // Students
+            // Clients
             {
-                Assert.HasCount(11, data.Students);
-                var studentOption = data.StudentOptions.First();
-                var studentSummary = data.StudentSummaries.Last();
-                Assert.AreEqual("Alice Doe", studentOption.FullName);
-                Assert.AreEqual("Lucia", studentSummary.FirstName);
-                Assert.AreEqual("Garcia", studentSummary.LastName);
-                Assert.AreEqual("David Garcia", studentSummary.PayerName);
+                Assert.HasCount(11, data.Clients);
+                var clientOption = data.ClientOptions.First();
+                var clientSummary = data.ClientSummaries.Last();
+                Assert.AreEqual("Alice Doe", clientOption.FullName);
+                Assert.AreEqual("Lucia", clientSummary.FirstName);
+                Assert.AreEqual("Garcia", clientSummary.LastName);
+                Assert.AreEqual("David Garcia", clientSummary.PayerName);
 
-                Assert.HasCount(8, data.ArchiveStudents);
-                var archiveStudentOption = data.ArchiveStudentOptions.First();
-                var archiveStudentSummary = data.ArchiveStudentSummaries.Last();
-                Assert.AreEqual("Ethan Clark", archiveStudentOption.FullName);
-                Assert.AreEqual("Layla", archiveStudentSummary.FirstName);
-                Assert.AreEqual("Al-Farsi", archiveStudentSummary.LastName);
-                Assert.AreEqual("Fatima Al-Farsi", archiveStudentSummary.PayerName);
+                Assert.HasCount(8, data.ArchiveClients);
+                var archiveClientOption = data.ArchiveClientOptions.First();
+                var archiveClientSummary = data.ArchiveClientSummaries.Last();
+                Assert.AreEqual("Ethan Clark", archiveClientOption.FullName);
+                Assert.AreEqual("Layla", archiveClientSummary.FirstName);
+                Assert.AreEqual("Al-Farsi", archiveClientSummary.LastName);
+                Assert.AreEqual("Fatima Al-Farsi", archiveClientSummary.PayerName);
             }
 
             // Specifications
@@ -232,7 +232,7 @@ namespace Apolo.Tests.Models
 
                 var specSummary = data.SpecificationSummaries[1];
                 Assert.AreEqual("Science Tutoring - Bob", specSummary.Name);
-                Assert.AreEqual("Bob Doe", specSummary.StudentName);
+                Assert.AreEqual("Bob Doe", specSummary.ClientName);
                 Assert.AreEqual("Science Tutoring", specSummary.ServiceName);
                 Assert.AreEqual(90, specSummary.DurationMinutes);
                 Assert.IsNotNull(specSummary.Price);
@@ -310,7 +310,7 @@ namespace Apolo.Tests.Models
                 Assert.HasCount(8, sessionsByPayer);
                 Assert.AreEqual(new DateOnly(2024, 06, 10), sessionsByPayer[0].Date);
                 Assert.AreEqual("Math Tutoring - Alice", sessionsByPayer[0].Name);
-                Assert.AreEqual("Alice Doe", sessionsByPayer[0].StudentName);
+                Assert.AreEqual("Alice Doe", sessionsByPayer[0].ClientName);
                 Assert.AreEqual(40, sessionsByPayer[0].FinalPrice);
                 Assert.IsTrue(sessionsByPayer[0].IsPaid);
 
@@ -318,7 +318,7 @@ namespace Apolo.Tests.Models
                 Assert.HasCount(4, sessionsByBill);
                 Assert.AreEqual(new DateOnly(2025, 03, 05), sessionsByBill[0].Date);
                 Assert.AreEqual("Math Tutoring - Alice", sessionsByBill[0].Name);
-                Assert.AreEqual("Alice Doe", sessionsByBill[0].StudentName);
+                Assert.AreEqual("Alice Doe", sessionsByBill[0].ClientName);
                 Assert.AreEqual(60, sessionsByBill[0].FinalPrice);
                 Assert.IsTrue(sessionsByBill[0].IsPaid);
 
@@ -537,21 +537,21 @@ namespace Apolo.Tests.Models
         public void TestConvertToSessionSummary_SplitDurationAndPricePerHour()
         {
             var date = new DateOnly(2025, 11, 12);
-            var studentId = Guid.NewGuid();
+            var clientId = Guid.NewGuid();
 
             // Null duration -> IsPricePerHour = false, DurationMinutes = 0
-            var sessionNullDuration = new Session(date, "Session Flat", isPaid: false, studentId, null,
+            var sessionNullDuration = new Session(date, "Session Flat", isPaid: false, clientId, null,
                 durationMinutes: null, basePrice: 50, isOnline: true, travelAllowance: 0,
                 isWeekendOrHoliday: false, weekendFee: 0, priceRounding: 0.5m, null);
-            var summaryNull = Helper.ConvertToSessionSummary(sessionNullDuration, "Student Name", "DOC-001");
+            var summaryNull = Helper.ConvertToSessionSummary(sessionNullDuration, "Client Name", "DOC-001");
             Assert.IsFalse(summaryNull.IsPricePerHour);
             Assert.AreEqual(0, summaryNull.DurationMinutes);
 
             // Non-null duration -> IsPricePerHour = true, DurationMinutes = duration
-            var sessionWithDuration = new Session(date, "Session Hourly", isPaid: false, studentId, null,
+            var sessionWithDuration = new Session(date, "Session Hourly", isPaid: false, clientId, null,
                 durationMinutes: 45, basePrice: 40, isOnline: true, travelAllowance: 0,
                 isWeekendOrHoliday: false, weekendFee: 0, priceRounding: 0.5m, null);
-            var summaryWithDuration = Helper.ConvertToSessionSummary(sessionWithDuration, "Student Name", "DOC-001");
+            var summaryWithDuration = Helper.ConvertToSessionSummary(sessionWithDuration, "Client Name", "DOC-001");
             Assert.IsTrue(summaryWithDuration.IsPricePerHour);
             Assert.AreEqual(45, summaryWithDuration.DurationMinutes);
         }

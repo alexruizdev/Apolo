@@ -6,7 +6,7 @@ namespace ViewModels
     public partial class SpecificationViewModel(SpecificationSummary s, UserSetting u) : ObservableObject, ISummary
     {
         public Guid Id { get; } = s.Id;
-        public Guid StudentId { get; set; } = s.StudentId;
+        public Guid ClientId { get; set; } = s.ClientId;
         public Guid ServiceId { get; set; } = s.ServiceId;
         public int UsageCount { get; set; } = s.UsageCount;
         public decimal TravelAllowance { get; } = u.TravelAllowance;
@@ -14,7 +14,7 @@ namespace ViewModels
         public decimal PriceRounding { get; } = u.PriceRounding;
 
         [ObservableProperty] private string _name = s.Name;
-        [ObservableProperty] private string _studentName = s.StudentName;
+        [ObservableProperty] private string _clientName = s.ClientName;
         [ObservableProperty] private string _serviceName = s.ServiceName;
         [ObservableProperty] private int _durationMinutes = s.DurationMinutes;
         [ObservableProperty] private bool _isPricePerHour = s.DurationMinutes > 0;
@@ -75,8 +75,8 @@ namespace ViewModels
         public void UpdateFrom(SpecificationViewModel other)
         {
             Name = other.Name;
-            StudentId = other.StudentId;
-            StudentName = other.StudentName;
+            ClientId = other.ClientId;
+            ClientName = other.ClientName;
             ServiceId = other.ServiceId;
             ServiceName = other.ServiceName;
             ServicePrice = other.ServicePrice;
@@ -94,7 +94,7 @@ namespace ViewModels
             {
                 Id = Id,
                 Name = Name,
-                StudentId = StudentId,
+                ClientId = ClientId,
                 ServiceId = ServiceId,
                 DurationMinutes = IsPricePerHour ? DurationMinutes : null,
                 Price = Price,
@@ -103,12 +103,12 @@ namespace ViewModels
                 UsageCount = UsageCount
             };
 
-        public SpecificationSummary ToSummary() => new(Id, Name, StudentId, StudentName, ServiceId, ServiceName,
+        public SpecificationSummary ToSummary() => new(Id, Name, ClientId, ClientName, ServiceId, ServiceName,
             IsPricePerHour ? DurationMinutes : 0, Price, IsOnline, IsWeekendOrHoliday, UsageCount, ServicePrice);
 
         public decimal BasePrice() => Price ?? ServicePrice;
 
-        public Session GetSession(DateOnly date, string? notes) => new(date, Name, false, StudentId, null, IsPricePerHour ? DurationMinutes : null, BasePrice(), IsOnline,
+        public Session GetSession(DateOnly date, string? notes) => new(date, Name, false, ClientId, null, IsPricePerHour ? DurationMinutes : null, BasePrice(), IsOnline,
             TravelAllowance, IsWeekendOrHoliday, WeekendFee, PriceRounding, notes);
     }
 }

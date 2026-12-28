@@ -168,8 +168,8 @@ namespace Apolo.ViewModels
 
             DummyData data = new();
 
-            await _repository.ImportAllDataAsync(data.Services, data.Payers, data.Students, data.Specifications, data.Sessions, data.Bills);
-            await _repository.ImportArchiveAsync(data.ArchivePayers, data.ArchiveStudents, data.ArchiveSessions, data.ArchiveBills);
+            await _repository.ImportAllDataAsync(data.Services, data.Payers, data.Clients, data.Specifications, data.Sessions, data.Bills);
+            await _repository.ImportArchiveAsync(data.ArchivePayers, data.ArchiveClients, data.ArchiveSessions, data.ArchiveBills);
 
             SetExitFunction($"{_loc.Get(ResourceKeys.Settings.AddDummyDataSuccess)}.", InfoBarType.Success);
         }
@@ -194,7 +194,7 @@ namespace Apolo.ViewModels
 
         public async Task<string> GenerateExportSummary(string folderPath,
             int serviceCount, int payerCount,
-            int studentCount, int specificationCount,
+            int clientCount, int specificationCount,
             int sessionCount, int invoiceCount)
         {
             // 1. Create a descriptive filename with a timestamp
@@ -211,7 +211,7 @@ namespace Apolo.ViewModels
             sb.AppendLine($"{_loc.Get(ResourceKeys.Settings.ExportResults)}:");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportServices)}: {serviceCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportPayers)}: {payerCount}");
-            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportStudents)}: {studentCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportClients)}: {clientCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportSpecifications)}: {specificationCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportSessions)}: {sessionCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportInvoices)}: {invoiceCount}");
@@ -251,7 +251,7 @@ namespace Apolo.ViewModels
                 await _repository.ImportAllDataAsync(
                     _CSVReader.Services,
                     _CSVReader.Payers,
-                    _CSVReader.Students,
+                    _CSVReader.Clients,
                     _CSVReader.Specifications,
                     _CSVReader.Sessions,
                     _CSVReader.Bills);
@@ -259,7 +259,7 @@ namespace Apolo.ViewModels
                 string path = await GenerateExportSummary(root,
                     _CSVReader.Services.Count,
                     _CSVReader.Payers.Count,
-                    _CSVReader.Students.Count,
+                    _CSVReader.Clients.Count,
                     _CSVReader.Specifications.Count,
                     _CSVReader.Sessions.Count,
                     _CSVReader.Bills.Count);
@@ -311,14 +311,14 @@ namespace Apolo.ViewModels
                 // Insert data into database
                 await _repository.ImportArchiveAsync(
                     _CSVReader.Payers,
-                    _CSVReader.Students,
+                    _CSVReader.Clients,
                     _CSVReader.Sessions,
                     _CSVReader.Bills);
 
                 string path = await GenerateExportSummary(root,
                     _CSVReader.Services.Count,
                     _CSVReader.Payers.Count,
-                    _CSVReader.Students.Count,
+                    _CSVReader.Clients.Count,
                     _CSVReader.Specifications.Count,
                     _CSVReader.Sessions.Count,
                     _CSVReader.Bills.Count);

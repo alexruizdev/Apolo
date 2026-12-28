@@ -1,14 +1,14 @@
 ﻿namespace Models
 {
-    public sealed record StudentOption(Guid Id, string FullName);
+    public sealed record ClientOption(Guid Id, string FullName);
 
-    public sealed record StudentSummary(Guid Id, string FirstName, string LastName,
+    public sealed record ClientSummary(Guid Id, string FirstName, string LastName,
         Guid PayerId, string PayerName) : ISummary
     {
         public string Name => Helper.GetFullName(FirstName, LastName);
     }
 
-    public sealed class Student
+    public sealed class Client
     {
         public Guid Id { get; set; }  = Guid.NewGuid();
 

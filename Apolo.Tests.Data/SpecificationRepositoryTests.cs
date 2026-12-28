@@ -25,7 +25,7 @@ namespace Apolo.Tests.Data
             Assert.HasCount(10, results);
 
             Assert.AreEqual("Spanish Practice - Sofia", results[0].Name);
-            Assert.AreEqual("Sofia Lopez", results[0].StudentName);
+            Assert.AreEqual("Sofia Lopez", results[0].ClientName);
             Assert.AreEqual("Math Tutoring", results[0].ServiceName);
             Assert.AreEqual(45, results[0].DurationMinutes);
             Assert.AreEqual(35, results[0].Price);
@@ -35,10 +35,10 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task GetSpecificationsForStudentAsync()
+        public async Task GetSpecificationsForClientAsync()
         {
             // Act
-            var results = (await _repository.GetSpecificationsForStudentAsync([_data.Students[9].Id])).ToList();
+            var results = (await _repository.GetSpecificationsForClientAsync([_data.Clients[9].Id])).ToList();
 
             // Assert
             Assert.HasCount(1, results);
@@ -147,9 +147,9 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task AddSpecificationAsync()
         {
-            var studentId = _data.Students[1].Id;
+            var clientId = _data.Clients[1].Id;
             var serviceId = _data.Services[1].Id;
-            var spec = new Specification { Name = "Test", StudentId = studentId, ServiceId = serviceId, DurationMinutes = 60, Price = null, IsOnline = true, IsWeekendOrHoliday = false, UsageCount = 5 };
+            var spec = new Specification { Name = "Test", ClientId = clientId, ServiceId = serviceId, DurationMinutes = 60, Price = null, IsOnline = true, IsWeekendOrHoliday = false, UsageCount = 5 };
             // Act
             await _repository.AddSpecificationAsync(spec);
 

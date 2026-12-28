@@ -30,7 +30,7 @@ namespace Apolo.Tests.ViewModels
             _formViewModel = new SpecificationFormViewModel(
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
-                data.StudentOptions,
+                data.ClientOptions,
                 data.ServiceSummaries);
         }
         
@@ -47,10 +47,10 @@ namespace Apolo.Tests.ViewModels
 
             Assert.IsTrue(string.IsNullOrWhiteSpace(_formViewModel.Specification.Name));
             Assert.IsNull(_formViewModel.SelectedService);
-            Assert.IsNull(_formViewModel.SelectedStudent);
-            Assert.IsTrue(string.IsNullOrWhiteSpace(_formViewModel.StudentSearchText));
-            Assert.HasCount(11, _formViewModel.FilteredStudents);
-            Assert.HasCount(11, _formViewModel.Students);
+            Assert.IsNull(_formViewModel.SelectedClient);
+            Assert.IsTrue(string.IsNullOrWhiteSpace(_formViewModel.ClientSearchText));
+            Assert.HasCount(11, _formViewModel.FilteredClients);
+            Assert.HasCount(11, _formViewModel.Clients);
             Assert.HasCount(6, _formViewModel.Services);
 
             Assert.IsNull(_formViewModel.Specification.Price);
@@ -66,7 +66,7 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual("Math Tutoring", _formViewModel.Specification.Name);
             Assert.AreEqual(60, _formViewModel.Specification.DurationMinutes);
 
-            _formViewModel.SelectedStudent = _formViewModel.Students[0];
+            _formViewModel.SelectedClient = _formViewModel.Clients[0];
             Assert.IsNull(_formViewModel.InfoMessage);
             Assert.IsFalse(_formViewModel.OpenInfoBar);
 
@@ -86,7 +86,7 @@ namespace Apolo.Tests.ViewModels
     {
         private Mock<IUserProfileService> _mockUserProfileService = null!;
         private Mock<IStringLocalizer> _localizerMock = null!;
-        private List<StudentOption> _students = null!;
+        private List<ClientOption> _clients = null!;
         private List<ServiceSummary> _services = null!;
         private SpecificationFormViewModel _formViewModel = null!;
 
@@ -105,17 +105,17 @@ namespace Apolo.Tests.ViewModels
                 .Returns((string key, object[] args) => args.Length > 0 ? $"{key}:{string.Join("|", args)}" : key);
 
             var data = new DummyData();
-            _students = data.StudentOptions;
+            _clients = data.ClientOptions;
             _services = data.ServiceSummaries;
 
             var specification = new SpecificationSummary(Guid.NewGuid(), "Test Specification",
-                _students[0].Id, _students[0].FullName, _services[0].Id,
+                _clients[0].Id, _clients[0].FullName, _services[0].Id,
                 _services[0].Name, 90, null, true, true, 9, _services[0].Price);
 
             _formViewModel = new SpecificationFormViewModel(
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
-                _students,
+                _clients,
                 _services,
                 specification);
         }
@@ -133,10 +133,10 @@ namespace Apolo.Tests.ViewModels
 
             Assert.AreEqual("Test Specification", _formViewModel.Specification.Name);
             Assert.IsNotNull(_formViewModel.SelectedService);
-            Assert.IsNotNull(_formViewModel.SelectedStudent);
-            Assert.AreEqual(_students[0].FullName, _formViewModel.StudentSearchText);
-            Assert.HasCount(1, _formViewModel.FilteredStudents);
-            Assert.HasCount(11, _formViewModel.Students);
+            Assert.IsNotNull(_formViewModel.SelectedClient);
+            Assert.AreEqual(_clients[0].FullName, _formViewModel.ClientSearchText);
+            Assert.HasCount(1, _formViewModel.FilteredClients);
+            Assert.HasCount(11, _formViewModel.Clients);
             Assert.HasCount(6, _formViewModel.Services);
 
             Assert.IsNull(_formViewModel.Specification.Price);

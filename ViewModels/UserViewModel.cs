@@ -33,19 +33,19 @@ namespace ViewModels
         [ObservableProperty] decimal priceRounding = 0.5m;
         [ObservableProperty] string currency = CurrencyHelper.DefaultCurrencyCode;
         [ObservableProperty] string sessionTerm = string.Empty;
-        [ObservableProperty] string studentTerm = string.Empty;
+        [ObservableProperty] string clientTerm = string.Empty;
 
         // Invoice Columns
         [ObservableProperty] bool showInvoiceDateColumn = true;
         [ObservableProperty] bool showInvoiceConceptColumn = true;
-        [ObservableProperty] bool showInvoiceStudentColumn = true;
+        [ObservableProperty] bool showInvoiceClientColumn = true;
         [ObservableProperty] bool showInvoiceDurationColumn = true;
         [ObservableProperty] bool showInvoicePriceColumn = true;
 
         // Ticket Columns
         [ObservableProperty] bool showTicketDateColumn = true;
         [ObservableProperty] bool showTicketConceptColumn = true;
-        [ObservableProperty] bool showTicketStudentColumn = true;
+        [ObservableProperty] bool showTicketClientColumn = true;
         [ObservableProperty] bool showTicketDurationColumn = true;
         [ObservableProperty] bool showTicketPriceColumn = true;
 
@@ -71,15 +71,15 @@ namespace ViewModels
             ShowIvaDisclaimer = p.ShowIvaDisclaimer;
             GenerateTicketWithInvoice = p.GenerateTicketWithInvoice;
             SessionTerm = p.SessionTerm;
-            StudentTerm = p.StudentTerm;
+            ClientTerm = p.ClientTerm;
             ShowInvoiceDateColumn = p.ShowInvoiceDateColumn;
             ShowInvoiceConceptColumn = p.ShowInvoiceConceptColumn;
-            ShowInvoiceStudentColumn = p.ShowInvoiceStudentColumn;
+            ShowInvoiceClientColumn = p.ShowInvoiceClientColumn;
             ShowInvoiceDurationColumn = p.ShowInvoiceDurationColumn;
             ShowInvoicePriceColumn = p.ShowInvoicePriceColumn;
             ShowTicketDateColumn = p.ShowTicketDateColumn;
             ShowTicketConceptColumn = p.ShowTicketConceptColumn;
-            ShowTicketStudentColumn = p.ShowTicketStudentColumn;
+            ShowTicketClientColumn = p.ShowTicketClientColumn;
             ShowTicketDurationColumn = p.ShowTicketDurationColumn;
             ShowTicketPriceColumn = p.ShowTicketPriceColumn;
 
@@ -128,15 +128,15 @@ namespace ViewModels
                 ShowIvaDisclaimer = ShowIvaDisclaimer,
                 GenerateTicketWithInvoice = GenerateTicketWithInvoice,
                 SessionTerm = SessionTerm,
-                StudentTerm = StudentTerm,
+                ClientTerm = ClientTerm,
                 ShowInvoiceDateColumn = ShowInvoiceDateColumn,
                 ShowInvoiceConceptColumn = ShowInvoiceConceptColumn,
-                ShowInvoiceStudentColumn = ShowInvoiceStudentColumn,
+                ShowInvoiceClientColumn = ShowInvoiceClientColumn,
                 ShowInvoiceDurationColumn = ShowInvoiceDurationColumn,
                 ShowInvoicePriceColumn = ShowInvoicePriceColumn,
                 ShowTicketDateColumn = ShowTicketDateColumn,
                 ShowTicketConceptColumn = ShowTicketConceptColumn,
-                ShowTicketStudentColumn = ShowTicketStudentColumn,
+                ShowTicketClientColumn = ShowTicketClientColumn,
                 ShowTicketDurationColumn = ShowTicketDurationColumn,
                 ShowTicketPriceColumn = ShowTicketPriceColumn,
 

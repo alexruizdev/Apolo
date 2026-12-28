@@ -8,17 +8,17 @@ namespace ViewModels
     public partial class BaseFormViewModel : BaseViewModel
     {
         // Dropdown Items Sources
-        public ObservableCollection<StudentOption> Students { get; } = [];
+        public ObservableCollection<ClientOption> Clients { get; } = [];
         public ObservableCollection<ServiceSummary> Services { get; } = [];
-        public ObservableCollection<StudentOption> FilteredStudents { get; } = [];
+        public ObservableCollection<ClientOption> FilteredClients { get; } = [];
 
         // Form Fields
-        [ObservableProperty] protected StudentOption? _selectedStudent;
+        [ObservableProperty] protected ClientOption? _selectedClient;
         [ObservableProperty] protected ServiceSummary? _selectedService;
 
         // Dynamic UI Configurations
         [ObservableProperty] private string _priceHeader = string.Empty;
-        [ObservableProperty] protected string _studentSearchText = string.Empty;
+        [ObservableProperty] protected string _clientSearchText = string.Empty;
         [ObservableProperty] private bool _isPrimaryButtonEnabled;
         [ObservableProperty] private bool _isEditMode = false;
 
@@ -30,19 +30,19 @@ namespace ViewModels
         public BaseFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
-            IEnumerable<StudentOption> students,
+            IEnumerable<ClientOption> clients,
             IEnumerable<ServiceSummary> services,
             bool editMode = false)
             : base(stringLocalizer, userProfileService)
         {
             IsEditMode = editMode;
 
-            foreach (var student in students) Students.Add(student);
+            foreach (var client in clients) Clients.Add(client);
             foreach (var service in services) Services.Add(service);
 
             if (!editMode)
             {
-                foreach (var student in Students) FilteredStudents.Add(student);
+                foreach (var client in Clients) FilteredClients.Add(client);
             }
         }
 
@@ -74,8 +74,8 @@ namespace ViewModels
 
             if (!IsEditMode)
             {
-                if (SelectedStudent == null)
-                    errors.Add(_loc.Get(ResourceKeys.Common.SelectStudentValidation));
+                if (SelectedClient == null)
+                    errors.Add(_loc.Get(ResourceKeys.Common.SelectClientValidation));
 
                 if (SelectedService == null)
                     errors.Add(_loc.Get(ResourceKeys.Common.SelectServiceValidation));
@@ -100,28 +100,28 @@ namespace ViewModels
             return isValid;
         }
 
-        partial void OnStudentSearchTextChanged(string value)
+        partial void OnClientSearchTextChanged(string value)
         {
-            FilteredStudents.Clear();
+            FilteredClients.Clear();
 
             if (string.IsNullOrWhiteSpace(value))
             {
-                SelectedStudent = null;
+                SelectedClient = null;
 
-                foreach (var student in Students) FilteredStudents.Add(student);
+                foreach (var client in Clients) FilteredClients.Add(client);
                 return;
             }
 
             // Perform case-insensitive containment filter
-            var matches = Students.Where(s => s.FullName.Contains(value, StringComparison.OrdinalIgnoreCase));
-            foreach (var student in matches)
+            var matches = Clients.Where(s => s.FullName.Contains(value, StringComparison.OrdinalIgnoreCase));
+            foreach (var client in matches)
             {
-                FilteredStudents.Add(student);
+                FilteredClients.Add(client);
             }
 
-            if (SelectedStudent != null && !string.Equals(SelectedStudent.FullName, value, StringComparison.OrdinalIgnoreCase))
+            if (SelectedClient != null && !string.Equals(SelectedClient.FullName, value, StringComparison.OrdinalIgnoreCase))
             {
-                SelectedStudent = null;
+                SelectedClient = null;
             }
         }
 
@@ -144,12 +144,12 @@ namespace ViewModels
             ValidateForm();
         }
 
-        async partial void OnSelectedStudentChanged(StudentOption? value)
+        async partial void OnSelectedClientChanged(ClientOption? value)
         {
-            await OnStudentChangedAsync(value);
+            await OnClientChangedAsync(value);
         }
 
-        protected virtual async Task OnStudentChangedAsync(StudentOption? value)
+        protected virtual async Task OnClientChangedAsync(ClientOption? value)
         { }
 
         protected virtual void OnServiceChangedCore(ServiceSummary? value) { }

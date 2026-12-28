@@ -22,7 +22,7 @@ namespace Apolo.Tests.Data
         public async Task GetSessionsAsync_FilterByUnpaid_ReturnsCorrectSessions()
         {
             // Filter
-            var studentName = "alice";
+            var clientName = "alice";
             var payerName = "doe";
             var isPaid = true;
             var startDate = new DateOnly(2024, 1, 1);
@@ -30,7 +30,7 @@ namespace Apolo.Tests.Data
 
             // Act
             var results = (await _repository.GetSessionsAsync(
-                studentName, payerName, isPaid, startDate, endDate)).ToList();
+                clientName, payerName, isPaid, startDate, endDate)).ToList();
 
             // Assert
             Assert.HasCount(2, results);
@@ -52,7 +52,7 @@ namespace Apolo.Tests.Data
         public async Task AddSessionAsync_CreatesSessionAndSessions()
         {
             // Act
-            var session = new Session(new DateOnly(2024, 06, 10), "Guitar Class", isPaid: false, _data.Students[0].Id, null,
+            var session = new Session(new DateOnly(2024, 06, 10), "Guitar Class", isPaid: false, _data.Clients[0].Id, null,
                 60, 25.0m, false, 0, false, 0, 0.5m, "Note");
             await _repository.AddSessionAsync(session);
             var dbSession = await _context.Sessions.FirstAsync(l => l.Id == session.Id, TestContext.CancellationToken);
@@ -68,7 +68,7 @@ namespace Apolo.Tests.Data
             Assert.AreEqual(0, dbSession.WeekendFee);
             Assert.AreEqual(0.5m, dbSession.PriceRounding);
             Assert.AreEqual("Note", dbSession.Notes);
-            Assert.AreEqual(_data.Students[0].Id, dbSession.StudentId);
+            Assert.AreEqual(_data.Clients[0].Id, dbSession.ClientId);
         }
 
         // --- UPDATE TESTS ---
@@ -79,7 +79,7 @@ namespace Apolo.Tests.Data
             // Arrange
             await Assert.ThrowsAsync<InvalidDataException>(async () =>
             {
-                var l = new Session(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", false, _data.Students[0].Id, null,
+                var l = new Session(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", false, _data.Clients[0].Id, null,
                     60, 25.0m, false, 0, false, 0, 0.5m, "Note")
                 {
                     Id = Guid.NewGuid()
@@ -92,7 +92,7 @@ namespace Apolo.Tests.Data
         public async Task UpdateSessionAsync()
         {
             var targetSession = _data.Sessions[19];
-            var l = new Session(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", false, targetSession.StudentId, null,
+            var l = new Session(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", false, targetSession.ClientId, null,
                 60, 25.0m, false, 0, false, 0, 0.5m, "Updated note")
             {
                 Id = targetSession.Id
@@ -114,7 +114,7 @@ namespace Apolo.Tests.Data
         public async Task UpdateSessionsAsync()
         {
             var sessionIds = _data.Sessions.
-                Where(l => l.StudentId == _data.Students[9].Id).
+                Where(l => l.ClientId == _data.Clients[9].Id).
                 Select(l => l.Id).ToList();
 
             Assert.AreEqual(34, _context.Sessions.Count(a => a.IsPaid));
@@ -150,12 +150,12 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task AddAndUpdateSession_PreservesIsLateCancellation()
         {
-            var studentId = _data.Students[0].Id;
+            var clientId = _data.Clients[0].Id;
             var session = new Session(
                 new DateOnly(2026, 5, 1),
                 "Late Cancel Test",
                 false,
-                studentId,
+                clientId,
                 null,
                 60,
                 40m,
@@ -178,7 +178,7 @@ namespace Apolo.Tests.Data
                 session.Date,
                 session.Name,
                 false,
-                studentId,
+                clientId,
                 null,
                 60,
                 40m,

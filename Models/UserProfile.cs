@@ -38,19 +38,19 @@ namespace Models
         public bool ShowIvaDisclaimer { get; set; } = false;
         public bool GenerateTicketWithInvoice { get; set; } = false;
         public string SessionTerm { get; set; } = string.Empty;
-        public string StudentTerm { get; set; } = string.Empty;
+        public string ClientTerm { get; set; } = string.Empty;
 
         // Invoice Columns
         public bool ShowInvoiceDateColumn { get; set; } = true;
         public bool ShowInvoiceConceptColumn { get; set; } = true;
-        public bool ShowInvoiceStudentColumn { get; set; } = true;
+        public bool ShowInvoiceClientColumn { get; set; } = true;
         public bool ShowInvoiceDurationColumn { get; set; } = true;
         public bool ShowInvoicePriceColumn { get; set; } = true;
 
         // Ticket Columns
         public bool ShowTicketDateColumn { get; set; } = true;
         public bool ShowTicketConceptColumn { get; set; } = true;
-        public bool ShowTicketStudentColumn { get; set; } = true;
+        public bool ShowTicketClientColumn { get; set; } = true;
         public bool ShowTicketDurationColumn { get; set; } = true;
         public bool ShowTicketPriceColumn { get; set; } = true;
 

@@ -22,20 +22,20 @@ namespace Repository
             string address, string zipCode, string city, string taxId);
     }
 
-    public interface IStudentRepository
+    public interface IClientRepository
     {
-        Task<IEnumerable<StudentSummary>> GetSudentsAsync();
-        Task AddAsync(Student student);
+        Task<IEnumerable<ClientSummary>> GetSudentsAsync();
+        Task AddAsync(Client client);
         Task DeleteAsync(Guid id);
-        Task UpdateAsync(Guid studentId, Guid payerId, string firstName, string lastName);
-        Task<IEnumerable<StudentOption>> GetStudentOptionsAsync();
+        Task UpdateAsync(Guid clientId, Guid payerId, string firstName, string lastName);
+        Task<IEnumerable<ClientOption>> GetClientOptionsAsync();
     }
 
     public interface ISpecificationRepository
     {
         Task AddSpecificationAsync(Specification specification);
         Task<IEnumerable<SpecificationSummary>> GetSpecificationsAsync();
-        Task<IEnumerable<SpecificationOption>> GetSpecificationsForStudentAsync(IEnumerable<Guid> studentsIds);
+        Task<IEnumerable<SpecificationOption>> GetSpecificationsForClientAsync(IEnumerable<Guid> clientsIds);
         Task DeleteAsync(Guid id);
         Task UpdateAsync(Specification s);
         Task IncrementUsageAsync(Guid id);
@@ -43,7 +43,7 @@ namespace Repository
 
     public interface ISessionRepository
     {
-        Task<IEnumerable<SessionSummary>> GetSessionsAsync(string studentName,
+        Task<IEnumerable<SessionSummary>> GetSessionsAsync(string clientName,
             string payerName,
             bool? isPaid, 
             DateOnly? startDate,
@@ -90,20 +90,20 @@ namespace Repository
         Task ImportAllDataAsync(
             List<Service> services,
             List<Payer> payers,
-            List<Student> students,
+            List<Client> clients,
             List<Specification> specifications,
             List<Session> sessions,
             List<BillingDocument> invoices);
 
         Task ImportArchiveAsync(
             List<Payer> payers,
-            List<Student> students,
+            List<Client> clients,
             List<Session> sessions,
             List<BillingDocument> invoices);
 
-        Task<(List<Service> Services, List<Payer> Payers, List<Student> Students,
+        Task<(List<Service> Services, List<Payer> Payers, List<Client> Clients,
             List<Specification> Specifications, List<Session> Sessions, List<BillingDocument> Invoices)> GetAllDataAsync();
-        Task<(List<Service> Services, List<Payer> Payers, List<Student> Students,
+        Task<(List<Service> Services, List<Payer> Payers, List<Client> Clients,
             List<Specification> Specifications, List<Session> Sessions, List<BillingDocument> Invoices)> ExportArchiveAsync();
         Task<List<PayerActivityInfo>> GetPayersWithActivityAsync();
         Task ArchiveOldDataAsync(List<Guid> payerIds);

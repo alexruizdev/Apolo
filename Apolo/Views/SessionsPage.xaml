@@ -129,7 +129,7 @@
 
                                     <StackPanel Grid.Column="1"
                                                 VerticalAlignment="Top">
-                                        <TextBlock Text="{x:Bind StudentName, Mode=OneWay}"
+                                        <TextBlock Text="{x:Bind ClientName, Mode=OneWay}"
                                                     Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                     TextWrapping="NoWrap"
                                                     TextTrimming="CharacterEllipsis" />
@@ -257,8 +257,8 @@
                             <TextBlock x:Uid="Common/FilterResults"
                                         Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
-                            <AutoSuggestBox x:Uid="Search_Student"
-                                            Text="{x:Bind ViewModel.FilterStudentName, Mode=TwoWay}"
+                            <AutoSuggestBox x:Uid="Search_Client"
+                                            Text="{x:Bind ViewModel.FilterClientName, Mode=TwoWay}"
                                             QueryIcon="Find" />
                             <AutoSuggestBox x:Uid="Search_Payer"
                                             Text="{x:Bind ViewModel.FilterPayerName, Mode=TwoWay}"

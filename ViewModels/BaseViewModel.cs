@@ -118,22 +118,22 @@ namespace ViewModels
 
     }
 
-    public partial class SessionsBaseViewModel(ISessionRepository sessionRepository, IStudentRepository studentRepository, IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) :
+    public partial class SessionsBaseViewModel(ISessionRepository sessionRepository, IClientRepository clientRepository, IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) :
         BaseViewModel(stringLocalizer, userProfileService)
     {
-        readonly IStudentRepository _studentRepository = studentRepository;
+        readonly IClientRepository _clientRepository = clientRepository;
         readonly IServiceRepository _serviceRepository = serviceRepository;
         protected readonly ISessionRepository _sessionRepository = sessionRepository;
-        public ObservableCollection<StudentOption> Students { get; } = [];
+        public ObservableCollection<ClientOption> Clients { get; } = [];
         public ObservableCollection<ServiceSummary> Services { get; } = [];
 
 
         public virtual async Task LoadAsync()
         {
-            var studentItems = await _studentRepository.GetStudentOptionsAsync();
+            var clientItems = await _clientRepository.GetClientOptionsAsync();
 
-            Students.Clear();
-            foreach (var s in studentItems) Students.Add(s);
+            Clients.Clear();
+            foreach (var s in clientItems) Clients.Add(s);
 
             var serviceItems = await _serviceRepository.GetServicesAsync();
 
@@ -152,7 +152,7 @@ namespace ViewModels
             return (service, Services.IndexOf(service));
         }
 
-        public virtual async Task<IEnumerable<SpecificationOption>> GetSpecificationOptionsAsync(List<Guid> studentsIds) => [];
+        public virtual async Task<IEnumerable<SpecificationOption>> GetSpecificationOptionsAsync(List<Guid> clientsIds) => [];
 
         public virtual async Task AddSessionAsync(SessionViewModel l)
         {

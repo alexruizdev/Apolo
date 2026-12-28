@@ -47,10 +47,10 @@
                 <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Payers}"
                                        Icon="ContactInfo"
                                        Tag="payers" />
-                <!--Students-->
-                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Students}"
+                <!--Clients-->
+                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Clients}"
                                        Icon="Contact"
-                                       Tag="students" />
+                                       Tag="clients" />
                 <!--Service-->
                 <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Services}"
                                        Tag="services">

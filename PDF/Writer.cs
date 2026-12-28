@@ -371,7 +371,7 @@ namespace PDF
                         col.Item().Height(15);
 
                         // Sessions table
-                        if (user.ShowInvoiceDateColumn || user.ShowInvoiceConceptColumn || user.ShowInvoiceStudentColumn || user.ShowInvoiceDurationColumn || user.ShowInvoicePriceColumn)
+                        if (user.ShowInvoiceDateColumn || user.ShowInvoiceConceptColumn || user.ShowInvoiceClientColumn || user.ShowInvoiceDurationColumn || user.ShowInvoicePriceColumn)
                         {
                             col.Item().Table(t =>
                             {
@@ -379,19 +379,19 @@ namespace PDF
                                 {
                                     if (user.ShowInvoiceDateColumn) c.ConstantColumn(85); // Date
                                     if (user.ShowInvoiceConceptColumn) c.RelativeColumn(); // Session
-                                    if (user.ShowInvoiceStudentColumn) c.RelativeColumn(); // Student
+                                    if (user.ShowInvoiceClientColumn) c.RelativeColumn(); // Client
                                     if (user.ShowInvoiceDurationColumn) c.ConstantColumn(70); // Duration
                                     if (user.ShowInvoicePriceColumn) c.ConstantColumn(95); // Price
                                 });
 
                                 string sessionHeader = string.IsNullOrWhiteSpace(user.SessionTerm) ? loc.Get("Invoice/Session") : user.SessionTerm;
-                                string studentHeader = string.IsNullOrWhiteSpace(user.StudentTerm) ? loc.Get("Invoice/Student") : user.StudentTerm;
+                                string clientHeader = string.IsNullOrWhiteSpace(user.ClientTerm) ? loc.Get("Invoice/Client") : user.ClientTerm;
 
                                 t.Header(h =>
                                 {
                                     if (user.ShowInvoiceDateColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Date")).SemiBold();
                                     if (user.ShowInvoiceConceptColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(sessionHeader).SemiBold();
-                                    if (user.ShowInvoiceStudentColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(studentHeader).SemiBold();
+                                    if (user.ShowInvoiceClientColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(clientHeader).SemiBold();
                                     if (user.ShowInvoiceDurationColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Duration")).SemiBold();
                                     if (user.ShowInvoicePriceColumn) h.Cell().AlignRight().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Price")).SemiBold();
                                 });
@@ -408,7 +408,7 @@ namespace PDF
                                                 c.Item().Text(loc.Get("Invoice/LateCancellation")).FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
                                         });
                                     }
-                                    if (user.ShowInvoiceStudentColumn) t.Cell().PaddingVertical(4).Text(l.StudentName);
+                                    if (user.ShowInvoiceClientColumn) t.Cell().PaddingVertical(4).Text(l.ClientName);
                                     if (user.ShowInvoiceDurationColumn) t.Cell().PaddingVertical(4).Text(l.DurationMinutes.HasValue ? $"{l.DurationMinutes.Value} min" : "-");
                                     if (user.ShowInvoicePriceColumn) t.Cell().PaddingVertical(4).AlignRight().Text(l.FinalPrice.ToString("C", culture));
                                 }
@@ -514,7 +514,7 @@ namespace PDF
                         col.Item().Height(15);
 
                         // Sessions table
-                        if (user.ShowTicketDateColumn || user.ShowTicketConceptColumn || user.ShowTicketStudentColumn || user.ShowTicketDurationColumn || user.ShowTicketPriceColumn)
+                        if (user.ShowTicketDateColumn || user.ShowTicketConceptColumn || user.ShowTicketClientColumn || user.ShowTicketDurationColumn || user.ShowTicketPriceColumn)
                         {
                             col.Item().Table(t =>
                             {
@@ -522,19 +522,19 @@ namespace PDF
                                 {
                                     if (user.ShowTicketDateColumn) c.ConstantColumn(90); // Date
                                     if (user.ShowTicketConceptColumn) c.RelativeColumn(2); // Session - more space
-                                    if (user.ShowTicketStudentColumn) c.RelativeColumn(1.5f); // Student - good space
+                                    if (user.ShowTicketClientColumn) c.RelativeColumn(1.5f); // Client - good space
                                     if (user.ShowTicketDurationColumn) c.ConstantColumn(70); // Duration
                                     if (user.ShowTicketPriceColumn) c.ConstantColumn(85); // Price
                                 });
 
                                 string sessionHeader = string.IsNullOrWhiteSpace(user.SessionTerm) ? loc.Get("Invoice/Session") : user.SessionTerm;
-                                string studentHeader = string.IsNullOrWhiteSpace(user.StudentTerm) ? loc.Get("Invoice/Student") : user.StudentTerm;
+                                string clientHeader = string.IsNullOrWhiteSpace(user.ClientTerm) ? loc.Get("Invoice/Client") : user.ClientTerm;
 
                                 t.Header(h =>
                                 {
                                     if (user.ShowTicketDateColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Date")).SemiBold();
                                     if (user.ShowTicketConceptColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(sessionHeader).SemiBold();
-                                    if (user.ShowTicketStudentColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(studentHeader).SemiBold();
+                                    if (user.ShowTicketClientColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(clientHeader).SemiBold();
                                     if (user.ShowTicketDurationColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Duration")).SemiBold();
                                     if (user.ShowTicketPriceColumn) h.Cell().AlignRight().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Price")).SemiBold();
                                 });
@@ -551,7 +551,7 @@ namespace PDF
                                                 c.Item().Text(loc.Get("Invoice/LateCancellation")).FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
                                         });
                                     }
-                                    if (user.ShowTicketStudentColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.StudentName);
+                                    if (user.ShowTicketClientColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.ClientName);
                                     if (user.ShowTicketDurationColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.DurationMinutes.HasValue ? $"{l.DurationMinutes.Value} min" : "-");
                                     if (user.ShowTicketPriceColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).AlignRight().Text(l.FinalPrice.ToString("C", culture));
                                 }

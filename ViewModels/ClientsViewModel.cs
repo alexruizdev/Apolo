@@ -7,29 +7,29 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class StudentsViewModel(IStudentRepository studentRepository, IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) : BaseViewModel(stringLocalizer, userProfileService)
+    public partial class ClientsViewModel(IClientRepository clientRepository, IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) : BaseViewModel(stringLocalizer, userProfileService)
     {
-        readonly IStudentRepository _studentRepository = studentRepository;
+        readonly IClientRepository _clientRepository = clientRepository;
         readonly IPayerRepository _payerRepository = payerRepository;
 
-        public ObservableCollection<StudentViewModel> Students { get; } = [];
+        public ObservableCollection<ClientViewModel> Clients { get; } = [];
         public ObservableCollection<PayerOption> Payers { get; } = [];
 
-        public (StudentViewModel value, int index) GetStudent(Guid id)
+        public (ClientViewModel value, int index) GetClient(Guid id)
         {
-            var student = Students.FirstOrDefault(s => s.Id == id);
-            if (student is null)
+            var client = Clients.FirstOrDefault(s => s.Id == id);
+            if (client is null)
             {
                 SetExitFunction();
-                throw new InvalidDataException("Student not loaded.");
+                throw new InvalidDataException("Client not loaded.");
             }
-            return (student, Students.IndexOf(student));
+            return (client, Clients.IndexOf(client));
         }
 
         [RelayCommand]
         public async Task LoadAsync()
         {
-            if (!SetEnterFunction(ResourceKeys.Students.LoadError)) return;
+            if (!SetEnterFunction(ResourceKeys.Clients.LoadError)) return;
 
             // Payer options
             var payerItems = await _payerRepository.GetPayerOptionsAsync();
@@ -37,17 +37,17 @@ namespace Apolo.ViewModels
             Payers.Clear();
             foreach (var p in payerItems) Payers.Add(p);
 
-            // Students
-            var studentItems = await _studentRepository.GetSudentsAsync();
-            Students.Clear();
-            foreach (var s in studentItems) Students.Add(new StudentViewModel(s));
+            // Clients
+            var clientItems = await _clientRepository.GetSudentsAsync();
+            Clients.Clear();
+            foreach (var s in clientItems) Clients.Add(new ClientViewModel(s));
 
-            SetExitFunction($"{_loc.Get(ResourceKeys.Students.LoadSuccess, Students.Count)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Clients.LoadSuccess, Clients.Count)}.", InfoBarType.Success);
         }
 
-        public async Task AddStudentAsync(StudentViewModel s)
+        public async Task AddClientAsync(ClientViewModel s)
         {
-            if (!SetEnterFunction(ResourceKeys.Students.AddError)) return;
+            if (!SetEnterFunction(ResourceKeys.Clients.AddError)) return;
 
             var errors = s.Validate(_loc);
             if (errors.Count > 0)
@@ -73,17 +73,17 @@ namespace Apolo.ViewModels
                     await _payerRepository.AddAsync(payer);
                     Payers.Add(Helper.ConvertToPayerOption(payer));
                     s.PayerId = payer.Id;
-                    additionalMessage = $" {_loc.Get(ResourceKeys.Students.AddExtra)}.";
+                    additionalMessage = $" {_loc.Get(ResourceKeys.Clients.AddExtra)}.";
                 }
 
-                // Create student
+                // Create client
                 var entity = s.ToEntity();
-                await _studentRepository.AddAsync(entity);
+                await _clientRepository.AddAsync(entity);
 
                 s.Id = entity.Id;
                 s.PayerName = Payers.First(p => p.Id == s.PayerId).FullName;
-                Students.Add(s);
-                SetExitFunction($"{_loc.Get(ResourceKeys.Students.AddSuccess, entity.FullName)}.{additionalMessage}", InfoBarType.Success);
+                Clients.Add(s);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Clients.AddSuccess, entity.FullName)}.{additionalMessage}", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -92,18 +92,18 @@ namespace Apolo.ViewModels
         }
 
         [RelayCommand]
-        public async Task DeleteStudentAsync(Guid id)
+        public async Task DeleteClientAsync(Guid id)
         {
-            if (!SetEnterFunction(ResourceKeys.Students.DeleteError)) return;
+            if (!SetEnterFunction(ResourceKeys.Clients.DeleteError)) return;
 
-            var (oldStudent, _) = GetStudent(id);
+            var (oldClient, _) = GetClient(id);
 
             try
             {
-                await _studentRepository.DeleteAsync(id);
+                await _clientRepository.DeleteAsync(id);
 
-                Students.Remove(oldStudent);
-                SetExitFunction($"{_loc.Get(ResourceKeys.Students.DeleteSuccess, oldStudent.Name)}.", InfoBarType.Success);
+                Clients.Remove(oldClient);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Clients.DeleteSuccess, oldClient.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -111,9 +111,9 @@ namespace Apolo.ViewModels
             }
         }
 
-        public async Task UpdateStudentAsync(StudentViewModel s)
+        public async Task UpdateClientAsync(ClientViewModel s)
         {
-            if (!SetEnterFunction(ResourceKeys.Students.EditError)) return;
+            if (!SetEnterFunction(ResourceKeys.Clients.EditError)) return;
 
             var errors = s.Validate(_loc, isEditMode: true);
             if (errors.Count > 0)
@@ -123,16 +123,16 @@ namespace Apolo.ViewModels
             }
 
             s.TrimFields();
-            var (oldStudent, _) = GetStudent(s.Id);
-            var oldName = oldStudent.Name;
+            var (oldClient, _) = GetClient(s.Id);
+            var oldName = oldClient.Name;
 
             try
             {
-                await _studentRepository.UpdateAsync(s.Id, s.PayerId, s.FirstName, s.LastName);
+                await _clientRepository.UpdateAsync(s.Id, s.PayerId, s.FirstName, s.LastName);
 
                 s.PayerName = Payers.First(p => p.Id == s.PayerId).FullName;
-                oldStudent.UpdateFrom(s);
-                SetExitFunction($"{_loc.Get(ResourceKeys.Students.EditSuccess, oldName)}.", InfoBarType.Success);
+                oldClient.UpdateFrom(s);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Clients.EditSuccess, oldName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {

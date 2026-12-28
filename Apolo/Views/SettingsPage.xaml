@@ -88,7 +88,7 @@
                         <TextBlock x:Uid="Settings/CustomTerms" Style="{StaticResource BodyStrongTextBlockStyle}" />
                         <Grid ColumnDefinitions="*, *" ColumnSpacing="12">
                             <TextBox Grid.Column="0" x:Uid="Settings/CustomSessionTerm" Text="{x:Bind ViewModel.Profile.SessionTerm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,4,0"/>
-                            <TextBox Grid.Column="1" x:Uid="Settings/CustomStudentTerm" Text="{x:Bind ViewModel.Profile.StudentTerm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="4,0,0,0"/>
+                            <TextBox Grid.Column="1" x:Uid="Settings/CustomClientTerm" Text="{x:Bind ViewModel.Profile.ClientTerm, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="4,0,0,0"/>
                         </Grid>
                     </StackPanel>
 
@@ -101,7 +101,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ToggleButton x:Uid="Settings/ColumnDate" IsChecked="{x:Bind ViewModel.Profile.ShowInvoiceDateColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <ToggleButton x:Uid="Settings/ColumnConcept" IsChecked="{x:Bind ViewModel.Profile.ShowInvoiceConceptColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <ToggleButton x:Uid="Settings/ColumnClient" IsChecked="{x:Bind ViewModel.Profile.ShowInvoiceStudentColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <ToggleButton x:Uid="Settings/ColumnClient" IsChecked="{x:Bind ViewModel.Profile.ShowInvoiceClientColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <ToggleButton x:Uid="Settings/ColumnDuration" IsChecked="{x:Bind ViewModel.Profile.ShowInvoiceDurationColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <ToggleButton x:Uid="Settings/ColumnPrice" IsChecked="{x:Bind ViewModel.Profile.ShowInvoicePriceColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
@@ -117,7 +117,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ToggleButton x:Uid="Settings/ColumnDate" IsChecked="{x:Bind ViewModel.Profile.ShowTicketDateColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <ToggleButton x:Uid="Settings/ColumnConcept" IsChecked="{x:Bind ViewModel.Profile.ShowTicketConceptColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                                <ToggleButton x:Uid="Settings/ColumnClient" IsChecked="{x:Bind ViewModel.Profile.ShowTicketStudentColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <ToggleButton x:Uid="Settings/ColumnClient" IsChecked="{x:Bind ViewModel.Profile.ShowTicketClientColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <ToggleButton x:Uid="Settings/ColumnDuration" IsChecked="{x:Bind ViewModel.Profile.ShowTicketDurationColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <ToggleButton x:Uid="Settings/ColumnPrice" IsChecked="{x:Bind ViewModel.Profile.ShowTicketPriceColumn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>

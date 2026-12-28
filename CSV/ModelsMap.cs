@@ -28,9 +28,9 @@ namespace CSV
         }
     }
 
-    public class StudentMap : ClassMap<Student>
+    public class ClientMap : ClassMap<Client>
     {
-        public StudentMap()
+        public ClientMap()
         {
             Map(x => x.Id).Name("Id");
             Map(x => x.FirstName).Name("FirstName");
@@ -50,7 +50,7 @@ namespace CSV
             Map(x => x.IsOnline).Name("IsOnline");
             Map(x => x.IsWeekendOrHoliday).Name("IsWeekendOrHoliday");
             Map(x => x.UsageCount).Name("UsageCount");
-            Map(x => x.StudentId).Name("StudentId");
+            Map(x => x.ClientId).Name("ClientId");
             Map(x => x.ServiceId).Name("ServiceId");
         }
     }
@@ -63,7 +63,7 @@ namespace CSV
         public string Name { get; set; } = string.Empty;
         public decimal FinalPrice { get; set; }
         public bool IsPaid { get; set; }
-        public Guid StudentId { get; set; }
+        public Guid ClientId { get; set; }
         public Guid? BillingDocumentId { get; set; }
         public bool? IsPricePerHour { get; set; }
         public int? DurationMinutes { get; set; }
@@ -97,7 +97,7 @@ namespace CSV
             Map(x => x.WeekendFee).Name("WeekendFee");
             Map(x => x.PriceRounding).Name("PriceRounding").Default(0.5m);
             Map(x => x.Tip).Name("Tip").Optional();
-            Map(x => x.StudentId).Name("StudentId");
+            Map(x => x.ClientId).Name("ClientId");
             Map(x => x.BillingDocumentId).Name("BillId");
             Map(x => x.IsLateCancellation).Name("IsLateCancellation").Optional().Default(false);
         }

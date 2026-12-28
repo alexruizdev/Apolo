@@ -32,7 +32,7 @@
 		<None Remove="Controls\PayerFormDialog.xaml" />
 		<None Remove="Controls\ServiceFormDialog.xaml" />
 		<None Remove="Controls\SpecificationFormDialog.xaml" />
-		<None Remove="Controls\StudentFormDialog.xaml" />
+		<None Remove="Controls\ClientFormDialog.xaml" />
 		<None Remove="CurstomersPage.xaml" />
 		<None Remove="HomePage.xaml" />
 		<None Remove="Themes\Styles.xaml" />
@@ -130,7 +130,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Page Update="Controls\StudentFormDialog.xaml">
+	  <Page Update="Controls\ClientFormDialog.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </Page>
 	</ItemGroup>

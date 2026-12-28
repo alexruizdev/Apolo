@@ -60,19 +60,19 @@
                                   ItemsSource="{x:Bind ViewModel.Services, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" />
 
-                        <!-- Student -->
+                        <!-- Client -->
                         <AutoSuggestBox Grid.Column="1"
-                                        x:Uid="Search_Student"
+                                        x:Uid="Search_Client"
                                         IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                         Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
                                         QueryIcon="Find"
-                                        Text="{x:Bind ViewModel.StudentSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                        ItemsSource="{x:Bind ViewModel.FilteredStudents, Mode=OneWay}"
+                                        Text="{x:Bind ViewModel.ClientSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        ItemsSource="{x:Bind ViewModel.FilteredClients, Mode=OneWay}"
                                         DisplayMemberPath="FullName"
                                         TextMemberPath="FullName"
                                         UpdateTextOnSelect="True"
-                                        SuggestionChosen="StudentBox_SuggestionChosen"
-                                        TextChanged="StudentBox_TextChanged" />
+                                        SuggestionChosen="ClientBox_SuggestionChosen"
+                                        TextChanged="ClientBox_TextChanged" />
 
                     </Grid>
 
