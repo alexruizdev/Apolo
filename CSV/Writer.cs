@@ -7,7 +7,7 @@ namespace CSV
     public interface IWriter
     {
         void WriteCSV(in string folder, in (List<Service> services, List<Payer> payers,
-            List<Student> students, List<Specification> specifications, List<Lesson> lessons, 
+            List<Student> students, List<Specification> specifications, List<Session> sessions, 
             List<BillingDocument> bills) data, bool archive = false);
     }
 
@@ -15,7 +15,7 @@ namespace CSV
     {
         public void WriteCSV(in string folder, in (List<Service> services, 
             List<Payer> payers, List<Student> students, List<Specification> specifications,
-            List<Lesson> lessons, List<BillingDocument> bills) data, bool archive = false)
+            List<Session> sessions, List<BillingDocument> bills) data, bool archive = false)
         {
             string destinationFolder = Path.Combine(folder, $"Apolo_{(archive ? "Archive" : "Export")}_{DateTime.Now:yyyyMMdd_HHmmss}");
             
@@ -28,8 +28,8 @@ namespace CSV
                 WriteStudents(destinationFolder, data.students, data.payers);
                 if (!archive) 
                     WriteSpecifications(destinationFolder, data.specifications, data.students, data.services);
-                WriteLessons(destinationFolder, data.lessons, data.students, data.bills);
-                WriteInvoices(destinationFolder, data.bills, data.payers, data.lessons);
+                WriteSessions(destinationFolder, data.sessions, data.students, data.bills);
+                WriteInvoices(destinationFolder, data.bills, data.payers, data.sessions);
             }
             catch (Exception ex)
             {
@@ -94,41 +94,41 @@ namespace CSV
             csv.WriteRecords(exportData);
         }
 
-        private static void WriteLessons(string folder, List<Lesson> lessons, List<Student> students, List<BillingDocument> bills)
+        private static void WriteSessions(string folder, List<Session> sessions, List<Student> students, List<BillingDocument> bills)
         {
             var studentLookup = students.ToDictionary(s => s.Id, s => s);
             var billLookup = bills.ToDictionary(s => s.Id, b => b);
 
-            var exportData = lessons.Select(lesson => new
+            var exportData = sessions.Select(session => new
             {
-                lesson.Id,
-                Date = lesson.Date.ToString("dd-MM-yyyy"),
-                lesson.Name,
-                StudentName = studentLookup.TryGetValue(lesson.StudentId, out var stu) ? stu.FullName : "",
-                lesson.FinalPrice,
-                lesson.IsPaid,
-                Notes = lesson.Notes ?? string.Empty,
-                BillName = lesson.BillingDocumentId.HasValue && billLookup.TryGetValue(lesson.BillingDocumentId.Value, out var b) ? b.DocumentNumber : "",
-                lesson.DurationMinutes,
-                lesson.BasePrice,
-                lesson.IsOnline,
-                lesson.TravelAllowance,
-                lesson.IsWeekendOrHoliday,
-                lesson.WeekendFee,
-                lesson.PriceRounding,
-                lesson.IsLateCancellation,
-                lesson.StudentId,
-                BillId = lesson.BillingDocumentId
+                session.Id,
+                Date = session.Date.ToString("dd-MM-yyyy"),
+                session.Name,
+                StudentName = studentLookup.TryGetValue(session.StudentId, out var stu) ? stu.FullName : "",
+                session.FinalPrice,
+                session.IsPaid,
+                Notes = session.Notes ?? string.Empty,
+                BillName = session.BillingDocumentId.HasValue && billLookup.TryGetValue(session.BillingDocumentId.Value, out var b) ? b.DocumentNumber : "",
+                session.DurationMinutes,
+                session.BasePrice,
+                session.IsOnline,
+                session.TravelAllowance,
+                session.IsWeekendOrHoliday,
+                session.WeekendFee,
+                session.PriceRounding,
+                session.IsLateCancellation,
+                session.StudentId,
+                BillId = session.BillingDocumentId
             });
 
-            using var sw = new StreamWriter(Path.Combine(folder, "Lessons.csv"));
+            using var sw = new StreamWriter(Path.Combine(folder, "Sessions.csv"));
             using var csv = new CsvWriter(sw, CultureInfo.InvariantCulture);
             csv.WriteRecords(exportData);
         }
 
-        private static void WriteInvoices(string folder, List<BillingDocument> bills, List<Payer> payers, List<Lesson> lessons)
+        private static void WriteInvoices(string folder, List<BillingDocument> bills, List<Payer> payers, List<Session> sessions)
         {
-            var billLookup = lessons
+            var billLookup = sessions
                 .Where(l => l.BillingDocumentId.HasValue)
                 .GroupBy(l => l.BillingDocumentId!.Value)
                 .ToDictionary(group => group.Key, group => group.Sum(l => l.FinalPrice));

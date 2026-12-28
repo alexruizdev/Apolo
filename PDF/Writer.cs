@@ -12,9 +12,9 @@ namespace PDF
     }
     public interface IWriter
     {
-        public void GenerateInvoice(string invoiceName, PayerSummary payer, IEnumerable<LessonLine> lessons,
+        public void GenerateInvoice(string invoiceName, PayerSummary payer, IEnumerable<SessionLine> sessions,
             UserProfile user, string filename, string dateText, decimal irpfPercent = 0m, decimal? ivaPercent = null);
-        public void GenerateTicket(string ticketName, PayerSummary payer, IEnumerable<LessonLine> lessons,
+        public void GenerateTicket(string ticketName, PayerSummary payer, IEnumerable<SessionLine> sessions,
             UserProfile user, string filename, string dateText);
     }
 
@@ -303,14 +303,14 @@ namespace PDF
             return (subTotal, ivaAmount, irpfAmount, total);
         }
 
-        public void GenerateInvoice(string invoiceName, PayerSummary payer, IEnumerable<LessonLine> lessons, 
+        public void GenerateInvoice(string invoiceName, PayerSummary payer, IEnumerable<SessionLine> sessions, 
             UserProfile user, string filename, string dateText, decimal irpfPercent = 0m, decimal? ivaPercent = null)
         {
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
             var culture = CurrencyHelper.GetNumberFormat(user.Currency);
 
-            var list = lessons.ToArray();
+            var list = sessions.ToArray();
             decimal effectiveIvaPercent = ivaPercent ?? user.IvaPercent;
             var (subTotal, ivaAmount, irpfAmount, total) = CalculateInvoiceTotals(
                 list.Sum(l => l.FinalPrice),
@@ -370,7 +370,7 @@ namespace PDF
 
                         col.Item().Height(15);
 
-                        // Lessons table
+                        // Sessions table
                         if (user.ShowInvoiceDateColumn || user.ShowInvoiceConceptColumn || user.ShowInvoiceStudentColumn || user.ShowInvoiceDurationColumn || user.ShowInvoicePriceColumn)
                         {
                             col.Item().Table(t =>
@@ -378,19 +378,19 @@ namespace PDF
                                 t.ColumnsDefinition(c =>
                                 {
                                     if (user.ShowInvoiceDateColumn) c.ConstantColumn(85); // Date
-                                    if (user.ShowInvoiceConceptColumn) c.RelativeColumn(); // Lesson
+                                    if (user.ShowInvoiceConceptColumn) c.RelativeColumn(); // Session
                                     if (user.ShowInvoiceStudentColumn) c.RelativeColumn(); // Student
                                     if (user.ShowInvoiceDurationColumn) c.ConstantColumn(70); // Duration
                                     if (user.ShowInvoicePriceColumn) c.ConstantColumn(95); // Price
                                 });
 
-                                string lessonHeader = string.IsNullOrWhiteSpace(user.LessonTerm) ? loc.Get("Invoice/Lesson") : user.LessonTerm;
+                                string sessionHeader = string.IsNullOrWhiteSpace(user.SessionTerm) ? loc.Get("Invoice/Session") : user.SessionTerm;
                                 string studentHeader = string.IsNullOrWhiteSpace(user.StudentTerm) ? loc.Get("Invoice/Student") : user.StudentTerm;
 
                                 t.Header(h =>
                                 {
                                     if (user.ShowInvoiceDateColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Date")).SemiBold();
-                                    if (user.ShowInvoiceConceptColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(lessonHeader).SemiBold();
+                                    if (user.ShowInvoiceConceptColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(sessionHeader).SemiBold();
                                     if (user.ShowInvoiceStudentColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(studentHeader).SemiBold();
                                     if (user.ShowInvoiceDurationColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Duration")).SemiBold();
                                     if (user.ShowInvoicePriceColumn) h.Cell().AlignRight().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Price")).SemiBold();
@@ -477,14 +477,14 @@ namespace PDF
             doc.GeneratePdf(filename);
         }
 
-        public void GenerateTicket(string ticketName, PayerSummary payer, IEnumerable<LessonLine> lessons,
+        public void GenerateTicket(string ticketName, PayerSummary payer, IEnumerable<SessionLine> sessions,
             UserProfile user, string filename, string dateText)
         {
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
             var culture = CurrencyHelper.GetNumberFormat(user.Currency);
 
-            var list = lessons.ToArray();
+            var list = sessions.ToArray();
             decimal total = list.Sum(l => l.FinalPrice); // No taxes, just the direct sum
 
             var doc = Document.Create(container =>
@@ -513,7 +513,7 @@ namespace PDF
 
                         col.Item().Height(15);
 
-                        // Lessons table
+                        // Sessions table
                         if (user.ShowTicketDateColumn || user.ShowTicketConceptColumn || user.ShowTicketStudentColumn || user.ShowTicketDurationColumn || user.ShowTicketPriceColumn)
                         {
                             col.Item().Table(t =>
@@ -521,19 +521,19 @@ namespace PDF
                                 t.ColumnsDefinition(c =>
                                 {
                                     if (user.ShowTicketDateColumn) c.ConstantColumn(90); // Date
-                                    if (user.ShowTicketConceptColumn) c.RelativeColumn(2); // Lesson - more space
+                                    if (user.ShowTicketConceptColumn) c.RelativeColumn(2); // Session - more space
                                     if (user.ShowTicketStudentColumn) c.RelativeColumn(1.5f); // Student - good space
                                     if (user.ShowTicketDurationColumn) c.ConstantColumn(70); // Duration
                                     if (user.ShowTicketPriceColumn) c.ConstantColumn(85); // Price
                                 });
 
-                                string lessonHeader = string.IsNullOrWhiteSpace(user.LessonTerm) ? loc.Get("Invoice/Lesson") : user.LessonTerm;
+                                string sessionHeader = string.IsNullOrWhiteSpace(user.SessionTerm) ? loc.Get("Invoice/Session") : user.SessionTerm;
                                 string studentHeader = string.IsNullOrWhiteSpace(user.StudentTerm) ? loc.Get("Invoice/Student") : user.StudentTerm;
 
                                 t.Header(h =>
                                 {
                                     if (user.ShowTicketDateColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Date")).SemiBold();
-                                    if (user.ShowTicketConceptColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(lessonHeader).SemiBold();
+                                    if (user.ShowTicketConceptColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(sessionHeader).SemiBold();
                                     if (user.ShowTicketStudentColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(studentHeader).SemiBold();
                                     if (user.ShowTicketDurationColumn) h.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Duration")).SemiBold();
                                     if (user.ShowTicketPriceColumn) h.Cell().AlignRight().Background(Colors.Grey.Lighten3).Padding(5).Text(loc.Get("Invoice/Price")).SemiBold();

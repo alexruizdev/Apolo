@@ -3,18 +3,18 @@ using Models;
 
 namespace Repository
 {
-    public sealed class LessonRepository(ApoloContext context) : ILessonRepository
+    public sealed class SessionRepository(ApoloContext context) : ISessionRepository
     {
         private readonly ApoloContext _context = context;
 
-        public async Task<IEnumerable<LessonSummary>> GetLessonsAsync(string studentName,
+        public async Task<IEnumerable<SessionSummary>> GetSessionsAsync(string studentName,
             string payerName,
             bool? isPaid, // Null = All, True = Paid, False = Unpaid
             DateOnly? startDate,
             DateOnly? endDate)
         {
             // 1. Start the query with AsNoTracking for optimal read-only performance
-            var query = _context.Lessons.AsNoTracking();
+            var query = _context.Sessions.AsNoTracking();
 
             // 2. Filter by Student Name (case-insensitive text check)
             if (!string.IsNullOrWhiteSpace(studentName))
@@ -51,7 +51,7 @@ namespace Repository
 
             return await query
                 .OrderByDescending(l => l.Date)
-                .Select(l => new LessonSummary(
+                .Select(l => new SessionSummary(
                     l.Id,
                     l.Date,
                     l.Name,
@@ -74,16 +74,16 @@ namespace Repository
                 .ToListAsync();
         }
 
-        public async Task AddLessonAsync(Lesson l)
+        public async Task AddSessionAsync(Session l)
         {
-            _context.Lessons.Add(l);
+            _context.Sessions.Add(l);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateLesson(Lesson l)
+        public async Task UpdateSession(Session l)
         {
-            var entity = await _context.Lessons.FirstOrDefaultAsync(i => i.Id == l.Id) ?? 
-                throw new InvalidDataException("Lesson not found.");
+            var entity = await _context.Sessions.FirstOrDefaultAsync(i => i.Id == l.Id) ?? 
+                throw new InvalidDataException("Session not found.");
 
             entity.Date = l.Date;
             entity.Name = l.Name;
@@ -92,41 +92,41 @@ namespace Repository
             if (!canEdit)
             {
                 var reason = entity.IsPaid ? "is marked as paid." : "is assigned to a ticket/invoice.";
-                throw new InvalidDataException($"Lesson {entity.Name} can't be edited because {reason}");
+                throw new InvalidDataException($"Session {entity.Name} can't be edited because {reason}");
             }
             entity.Notes = l.Notes;
 
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateLessonsPayment(IEnumerable<Guid> lessonsIds, bool isPaid)
+        public async Task UpdateSessionsPayment(IEnumerable<Guid> sessionsIds, bool isPaid)
         {
-            if (!lessonsIds.Any()) return;
+            if (!sessionsIds.Any()) return;
 
-            await _context.Lessons
-                .Where(l => lessonsIds.Contains(l.Id))
+            await _context.Sessions
+                .Where(l => sessionsIds.Contains(l.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(l => l.IsPaid, isPaid));
         }
 
         public async Task DeleteAsync(Guid id)
         {
-            var entity = await _context.Lessons.FindAsync(id)
-                         ?? throw new ArgumentNullException("Lesson not found.");
+            var entity = await _context.Sessions.FindAsync(id)
+                         ?? throw new ArgumentNullException("Session not found.");
 
-            _context.Lessons.Remove(entity);
+            _context.Sessions.Remove(entity);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UnassignBillToLessons(IEnumerable<Guid> lessonsIds)
+        public async Task UnassignBillToSessions(IEnumerable<Guid> sessionsIds)
         {
-            if (!lessonsIds.Any()) return;
+            if (!sessionsIds.Any()) return;
 
-            var lesssons = await _context.Lessons
-                .Where(l => lessonsIds.Contains(l.Id))
+            var lesssons = await _context.Sessions
+                .Where(l => sessionsIds.Contains(l.Id))
                 .ToListAsync();
             
-            foreach(var lesson in lesssons)
-                lesson.BillingDocumentId = null;
+            foreach(var session in lesssons)
+                session.BillingDocumentId = null;
 
             await _context.SaveChangesAsync();
         }

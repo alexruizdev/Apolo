@@ -5,17 +5,17 @@ using System.ComponentModel;
 
 namespace ViewModels
 {
-    public partial class LessonFormViewModel : BaseFormViewModel
+    public partial class SessionFormViewModel : BaseFormViewModel
     {
         private readonly Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? _getSpecificationsAsync;
 
         public ObservableCollection<SpecificationOption> Specifications { get; } = [];
 
-        [ObservableProperty] private LessonViewModel _lesson;
+        [ObservableProperty] private SessionViewModel _session;
         [ObservableProperty] private SpecificationOption? _selectedSpecification;
         [ObservableProperty] private bool _isSpecificationEnabled;
 
-        public LessonFormViewModel(
+        public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
             IEnumerable<StudentOption> students,
@@ -24,10 +24,10 @@ namespace ViewModels
             : base(stringLocalizer, userProfileService, students, services, editMode: false)
         {
             _getSpecificationsAsync = getSpecificationsAsync;
-            _editTitle = ResourceKeys.Lessons.EditTitle;
-            _newTitle = ResourceKeys.Lessons.NewTitle;
+            _editTitle = ResourceKeys.Sessions.EditTitle;
+            _newTitle = ResourceKeys.Sessions.NewTitle;
 
-            Lesson = new LessonViewModel(Helper.NewLesson())
+            Session = new SessionViewModel(Helper.NewSession())
             {
                 TravelAllowance = Profile.TravelAllowance,
                 WeekendFee = Profile.WeekendFee,
@@ -52,36 +52,36 @@ namespace ViewModels
             ValidateForm();
         }
 
-        public LessonFormViewModel(
+        public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
             IEnumerable<StudentOption> students,
             IEnumerable<ServiceSummary> services,
-            LessonSummary lesson,
+            SessionSummary session,
             Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
             : base(stringLocalizer, userProfileService, students, services, editMode: true)
         {
             _getSpecificationsAsync = getSpecificationsAsync;
-            _editTitle = ResourceKeys.Lessons.EditTitle;
-            _newTitle = ResourceKeys.Lessons.NewTitle;
-            Lesson = new LessonViewModel(lesson);
+            _editTitle = ResourceKeys.Sessions.EditTitle;
+            _newTitle = ResourceKeys.Sessions.NewTitle;
+            Session = new SessionViewModel(session);
 
             UpdatePriceHeader();
             ValidateForm();
         }
 
-        public LessonFormViewModel(
+        public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
             IEnumerable<StudentOption> students,
             IEnumerable<ServiceSummary> services,
-            LessonViewModel lesson,
+            SessionViewModel session,
             Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
-            : this(stringLocalizer, userProfileService, students, services, lesson.ToSummary(), getSpecificationsAsync)
+            : this(stringLocalizer, userProfileService, students, services, session.ToSummary(), getSpecificationsAsync)
         {
         }
 
-        public LessonFormViewModel(
+        public SessionFormViewModel(
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
             IEnumerable<StudentOption> students,
@@ -91,10 +91,10 @@ namespace ViewModels
             : base(stringLocalizer, userProfileService, students, services, editMode: false)
         {
             _getSpecificationsAsync = getSpecificationsAsync;
-            _editTitle = ResourceKeys.Lessons.EditTitle;
-            _newTitle = ResourceKeys.Lessons.NewTitle;
+            _editTitle = ResourceKeys.Sessions.EditTitle;
+            _newTitle = ResourceKeys.Sessions.NewTitle;
 
-            Lesson = new LessonViewModel(Helper.NewLesson(spec))
+            Session = new SessionViewModel(Helper.NewSession(spec))
             {
                 TravelAllowance = Profile.TravelAllowance,
                 WeekendFee = Profile.WeekendFee,
@@ -109,8 +109,8 @@ namespace ViewModels
                 StudentSearchText = spec.StudentName;
                 if (SelectedStudent != null)
                 {
-                    Lesson.StudentId = SelectedStudent.Id;
-                    Lesson.StudentName = SelectedStudent.FullName;
+                    Session.StudentId = SelectedStudent.Id;
+                    Session.StudentName = SelectedStudent.FullName;
                 }
             }
             finally
@@ -124,35 +124,35 @@ namespace ViewModels
 
         // --- CASCADING LOGIC ---
 
-        partial void OnLessonChanged(LessonViewModel? oldValue, LessonViewModel newValue)
+        partial void OnSessionChanged(SessionViewModel? oldValue, SessionViewModel newValue)
         {
             if (oldValue != null)
-                oldValue.PropertyChanged -= OnLessonPropertyChanged;
+                oldValue.PropertyChanged -= OnSessionPropertyChanged;
             if (newValue != null)
             {
-                newValue.PropertyChanged += OnLessonPropertyChanged;
+                newValue.PropertyChanged += OnSessionPropertyChanged;
                 UpdatePriceHeader();
             }
         }
 
-        private void OnLessonPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (_isUpdating) return;
 
             switch (e.PropertyName)
             {
-                case nameof(LessonViewModel.IsPricePerHour):
+                case nameof(SessionViewModel.IsPricePerHour):
                     UpdatePriceHeader();
                     ValidateForm();
                     break;
 
-                case nameof(LessonViewModel.Name):
-                case nameof(LessonViewModel.BasePrice):
-                case nameof(LessonViewModel.DurationMinutes):
+                case nameof(SessionViewModel.Name):
+                case nameof(SessionViewModel.BasePrice):
+                case nameof(SessionViewModel.DurationMinutes):
                     ValidateForm();
                     break;
 
-                case nameof(LessonViewModel.FinalPrice):
+                case nameof(SessionViewModel.FinalPrice):
                     // Validity didn't change, but title price needs update
                     UpdateTitle(!IsPrimaryButtonEnabled);
                     break;
@@ -161,17 +161,17 @@ namespace ViewModels
 
         override public void ValidateItem(ref List<string> errors)
         {
-            if (Lesson != null)
+            if (Session != null)
             {
-                errors.AddRange(Lesson.Validate(_loc));
+                errors.AddRange(Session.Validate(_loc));
             }
         }
 
         override protected void UpdatePriceHeader()
         {
-            if (Lesson == null) return;
+            if (Session == null) return;
 
-            PriceHeader = Lesson.IsPricePerHour
+            PriceHeader = Session.IsPricePerHour
                 ? _loc.Get(ResourceKeys.Common.PricePerHour)
                 : _loc.Get(ResourceKeys.Common.Price);
         }
@@ -180,13 +180,13 @@ namespace ViewModels
         {
             if (value != null)
             {
-                Lesson.StudentId = value.Id;
-                Lesson.StudentName = value.FullName;
+                Session.StudentId = value.Id;
+                Session.StudentName = value.FullName;
             }
             else
             {
-                Lesson.StudentId = Guid.Empty;
-                Lesson.StudentName = string.Empty;
+                Session.StudentId = Guid.Empty;
+                Session.StudentName = string.Empty;
             }
 
             Specifications.Clear();
@@ -238,9 +238,9 @@ namespace ViewModels
             try
             {
                 SelectedService = Services.FirstOrDefault(x => x.Id == value.ServiceId);
-                Lesson.DurationMinutes = value.DurationMinutes ?? 0;
-                Lesson.IsOnline = value.IsOnline;
-                Lesson.IsWeekendOrHoliday = value.IsWeekend;
+                Session.DurationMinutes = value.DurationMinutes ?? 0;
+                Session.IsOnline = value.IsOnline;
+                Session.IsWeekendOrHoliday = value.IsWeekend;
                 UpdateServiceDerivedFields(value.Price);
             }
             finally
@@ -256,23 +256,23 @@ namespace ViewModels
         {
             if (SelectedService is ServiceSummary s)
             {
-                Lesson.Name = s.Name;
-                Lesson.BasePrice = forcedPrice ?? s.Price;
+                Session.Name = s.Name;
+                Session.BasePrice = forcedPrice ?? s.Price;
 
-                Lesson.IsPricePerHour = s.IsPricePerHour;
-                if (s.IsPricePerHour && Lesson.DurationMinutes <= 0)
+                Session.IsPricePerHour = s.IsPricePerHour;
+                if (s.IsPricePerHour && Session.DurationMinutes <= 0)
                 {
-                    Lesson.DurationMinutes = 60;
+                    Session.DurationMinutes = 60;
                 }
             }
             else
             {
-                Lesson.Name = string.Empty;
-                Lesson.BasePrice = 0;
-                Lesson.IsPricePerHour = false;
+                Session.Name = string.Empty;
+                Session.BasePrice = 0;
+                Session.IsPricePerHour = false;
             }
         }
 
-        override protected decimal GetFinalPrice() => Lesson?.FinalPrice ?? 0;
+        override protected decimal GetFinalPrice() => Session?.FinalPrice ?? 0;
     }
 }

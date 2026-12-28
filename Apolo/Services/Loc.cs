@@ -63,7 +63,7 @@ namespace Apolo.Services
 
         // Menu
         public static string Menu_Invoicing => S("Menu/Invoicing");
-        public static string Menu_Lessons => S("Menu/Lessons");
+        public static string Menu_Sessions => S("Menu/Sessions");
         public static string Menu_Payers => S("Menu/Payers");
         public static string Menu_Services => S("Menu/Services");
         public static string Menu_Settings => S("Menu/Settings");
@@ -113,13 +113,13 @@ namespace Apolo.Services
         // Action phrases
         public static string Action_DeleteDatabase => S("Actions/DeleteDatabase");
         public static string Action_DeleteArchive => S("Actions/DeleteArchive");
-        public static string Action_RemoveSelectedLessons => S("Actions/RemoveSelectedLessons");
+        public static string Action_RemoveSelectedSessions => S("Actions/RemoveSelectedSessions");
         public static string Action_DeleteBill => S("Actions/DeleteBill");
         public static string Action_DeletePayer => S("Actions/DeletePayer");
         public static string Action_DeleteService => S("Actions/DeleteService");
         public static string Action_DeleteStudent => S("Actions/DeleteStudent");
         public static string Action_DeleteSpecification => S("Actions/DeleteSpecification");
-        public static string Action_DeleteLesson => S("Actions/DeleteLesson");
+        public static string Action_DeleteSession => S("Actions/DeleteSession");
         public static string Action_AddDummyData => S("Actions/AddDummyData");
 
         // App / dialogs

@@ -27,7 +27,7 @@ namespace ViewModels
         [ObservableProperty] private decimal _currentMonthEarnings;
         [ObservableProperty] private decimal _previousMonthEarnings;
         [ObservableProperty] private decimal _totalUnpaidAmount;
-        [ObservableProperty] private int _lessonsThisMonth;
+        [ObservableProperty] private int _sessionsThisMonth;
         [ObservableProperty] private string _earningsTrend = string.Empty;
 
         // Charts
@@ -74,7 +74,7 @@ namespace ViewModels
 
             // Load KPIs
             TotalUnpaidAmount = await _dashboardRepository.GetTotalUnpaidAmountAsync();
-            LessonsThisMonth = await _dashboardRepository.GetMonthlyLessonCountAsync(year, month);
+            SessionsThisMonth = await _dashboardRepository.GetMonthlySessionCountAsync(year, month);
             CurrentMonthEarnings = await _dashboardRepository.GetMonthlyEarningsAsync(year, month);
             PreviousMonthEarnings = await _dashboardRepository.GetMonthlyEarningsAsync(prevPeriod.Year, prevPeriod.Month);
 

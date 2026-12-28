@@ -60,7 +60,64 @@ namespace Repository.Migrations
                     b.ToTable("BillingDocuments");
                 });
 
-            modelBuilder.Entity("Models.Lesson", b =>
+            modelBuilder.Entity("Models.Payer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("City")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TaxId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ZipCode")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Payers");
+                });
+
+            modelBuilder.Entity("Models.Service", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsPricePerHour")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Services");
+                });
+
+            modelBuilder.Entity("Models.Session", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -120,64 +177,7 @@ namespace Repository.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("Lessons");
-                });
-
-            modelBuilder.Entity("Models.Payer", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Address")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("City")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("TaxId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("ZipCode")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Payers");
-                });
-
-            modelBuilder.Entity("Models.Service", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("IsPricePerHour")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
-
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
-
-                    b.ToTable("Services");
+                    b.ToTable("Sessions");
                 });
 
             modelBuilder.Entity("Models.Specification", b =>
@@ -255,7 +255,7 @@ namespace Repository.Migrations
                     b.Navigation("Payer");
                 });
 
-            modelBuilder.Entity("Models.Lesson", b =>
+            modelBuilder.Entity("Models.Session", b =>
                 {
                     b.HasOne("Models.BillingDocument", "BillingDocument")
                         .WithMany("Lines")
@@ -263,7 +263,7 @@ namespace Repository.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Models.Student", "Student")
-                        .WithMany("Lessons")
+                        .WithMany("Sessions")
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -320,7 +320,7 @@ namespace Repository.Migrations
 
             modelBuilder.Entity("Models.Student", b =>
                 {
-                    b.Navigation("Lessons");
+                    b.Navigation("Sessions");
 
                     b.Navigation("Specifications");
                 });

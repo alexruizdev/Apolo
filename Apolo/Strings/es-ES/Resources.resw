@@ -51,7 +51,7 @@
     <data name="Menu/Proposal" xml:space="preserve">
         <value>Presupuesto</value>
     </data>
-    <data name="Menu/Lessons" xml:space="preserve">
+    <data name="Menu/Sessions" xml:space="preserve">
         <value>Sesiones</value>
     </data>
     <data name="Menu/Invoicing" xml:space="preserve">
@@ -120,13 +120,13 @@
     </data>
 
     <!-- Tool Tip-->
-    <data name="Edit_Lesson.ToolTipService.ToolTip" xml:space="preserve">
+    <data name="Edit_Session.ToolTipService.ToolTip" xml:space="preserve">
         <value>Editar sesión</value>
     </data>
     <data name="Change_Payment.ToolTipService.ToolTip" xml:space="preserve">
         <value>Cambiar estado de pago</value>
     </data>
-    <data name="Delete_Lesson.ToolTipService.ToolTip" xml:space="preserve">
+    <data name="Delete_Session.ToolTipService.ToolTip" xml:space="preserve">
         <value>Borrar sesión</value>
     </data>
     <data name="Billing_Document.ToolTipService.ToolTip" xml:space="preserve">
@@ -143,7 +143,7 @@
     <data name="Unpaid.Text" xml:space="preserve">
         <value>SIN PAGAR</value>
     </data>
-    <data name="Lesson_Details.Text" xml:space="preserve">
+    <data name="Session_Details.Text" xml:space="preserve">
         <value>Detalles de sesión</value>
     </data>
     <data name="Pricing_Details.Text" xml:space="preserve">
@@ -163,7 +163,7 @@
     <data name="Search_Payer.Header" xml:space="preserve">
         <value>Nombre del Pagador</value>
     </data>
-    <data name="Lesson_Name.Header" xml:space="preserve">
+    <data name="Session_Name.Header" xml:space="preserve">
         <value>Nombre de la sesión</value>
     </data>
     <data name="Search_Payer.PlaceholderText" xml:space="preserve">
@@ -246,7 +246,7 @@
     <data name="Messages/Payer_Not_Loaded" xml:space="preserve">
         <value>Pagador '{0}' no cargado.</value>
     </data>
-    <data name="Messages/Lesson_Not_Loaded" xml:space="preserve">
+    <data name="Messages/Session_Not_Loaded" xml:space="preserve">
         <value>Sesión '{0}' no cargada.</value>
     </data>
     <data name="Messages/Bill_Not_Loaded" xml:space="preserve">
@@ -255,7 +255,7 @@
     <data name="Message/Specification_Not_Loaded" xml:space="preserve">
         <value>Especificación '{0}' no cargada</value>
     </data>
-    <data name="Messages/Lesson_Name_Validation" xml:space="preserve">
+    <data name="Messages/Session_Name_Validation" xml:space="preserve">
         <value>• Es necesario rellenar el nombre de sesión.</value>
     </data>
     <data name="Messages/Service_Name_Validation" xml:space="preserve">
@@ -285,10 +285,10 @@
     <data name="Messages/Service_Selection_Validation" xml:space="preserve">
         <value>• Seleccion un servicio.</value>
     </data>
-    <data name="Messages/Lesson_Paid_Validation" xml:space="preserve">
+    <data name="Messages/Session_Paid_Validation" xml:space="preserve">
         <value>• No se puede editar una sesión si está marcada como pagada.</value>
     </data>
-    <data name="Messages/Lesson_Bill_Validation" xml:space="preserve">
+    <data name="Messages/Session_Bill_Validation" xml:space="preserve">
         <value>• No se puede editar una sesión si está asociada a una factura.</value>
     </data>
     <data name="Messages/Frequency_Validation" xml:space="preserve">
@@ -309,10 +309,10 @@
     <data name="Messages/Mark_Unpaid_Success" xml:space="preserve">
         <value>Sesión '{0}' marcada como sin pagar correctamente</value>
     </data>
-    <data name="Messages/Lessons_Mark_Paid_Success" xml:space="preserve">
+    <data name="Messages/Sessions_Mark_Paid_Success" xml:space="preserve">
         <value>{0} sesiones marcadas como pagadas correctamente</value>
     </data>
-    <data name="Messages/Lessons_Mark_Unpaid_Success" xml:space="preserve">
+    <data name="Messages/Sessions_Mark_Unpaid_Success" xml:space="preserve">
         <value>{0} sesiones marcadas como sin pagar correctamente</value>
     </data>
     <data name="Messages/Reason_Busy" xml:space="preserve">
@@ -348,32 +348,32 @@
         <value>Pagador '{0}' actualizado correctamente</value>
     </data>
 
-    <!-- Messages - Lessons -->
-    <data name="Messages/Load_Lesson_Error" xml:space="preserve">
+    <!-- Messages - Sessions -->
+    <data name="Messages/Load_Session_Error" xml:space="preserve">
         <value>No se puede cargar la ventana de Sesiones</value>
     </data>
-    <data name="Messages/Load_Lesson_Success" xml:space="preserve">
+    <data name="Messages/Load_Session_Success" xml:space="preserve">
         <value>{0} sesión(s) extraídas</value>
     </data>
-    <data name="Messages/Add_Lesson_Error" xml:space="preserve">
+    <data name="Messages/Add_Session_Error" xml:space="preserve">
         <value>No se puede añadir sesión</value>
     </data>
-    <data name="Messages/Add_Lesson_Success" xml:space="preserve">
+    <data name="Messages/Add_Session_Success" xml:space="preserve">
         <value>Sesión '{0}' añadida correctamente</value>
     </data>
-    <data name="Messages/Delete_Lesson_Error" xml:space="preserve">
+    <data name="Messages/Delete_Session_Error" xml:space="preserve">
         <value>No se puede borrar sesión</value>
     </data>
-    <data name="Messages/LessonIsAssigned" xml:space="preserve">
+    <data name="Messages/SessionIsAssigned" xml:space="preserve">
         <value>'{0}-{1}' está asociada a una factura '{2}'</value>
     </data>
-    <data name="Messages/Delete_Lesson_Success" xml:space="preserve">
+    <data name="Messages/Delete_Session_Success" xml:space="preserve">
         <value>Sesión '{0}' borrada correctamente para '{1}'</value>
     </data>
-    <data name="Messages/Edit_Lesson_Error" xml:space="preserve">
+    <data name="Messages/Edit_Session_Error" xml:space="preserve">
         <value>No se puede editar sesión</value>
     </data>
-    <data name="Messages/Edit_Lesson_Success" xml:space="preserve">
+    <data name="Messages/Edit_Session_Success" xml:space="preserve">
         <value>Sesión '{0}' actualizada correctamente</value>
     </data>
     <data name="Messages/Clear Filters_Error" xml:space="preserve">
@@ -396,31 +396,31 @@
     <data name="Messages/Load_Bill_Error" xml:space="preserve">
         <value>No se pueden cargar las sesiones para la factura</value>
     </data>
-    <data name="Messages/Load_Lessons_Error" xml:space="preserve">
+    <data name="Messages/Load_Sessions_Error" xml:space="preserve">
         <value>No se puede cargar las sesiones</value>
     </data>
     <data name="Messages/Payer_Selected_Reason" xml:space="preserve">
         <value>no se ha seleccionado a un pagador</value>
     </data>
-    <data name="Messages/Load_Lessons_Success" xml:space="preserve">
+    <data name="Messages/Load_Sessions_Success" xml:space="preserve">
         <value>{0} sesión(s) cargadas sin factura asociada ni pagadas</value>
     </data>
-    <data name="Messages/Load_Bill_Lessons_Error" xml:space="preserve">
+    <data name="Messages/Load_Bill_Sessions_Error" xml:space="preserve">
         <value>No se pueden carga la factura</value>
     </data>
     <data name="Messages/Bill_Selected_Reason" xml:space="preserve">
         <value>no se ha seleccionado una factura</value>
     </data>
-    <data name="Messages/Load_Bill_Lessons_Success" xml:space="preserve">
+    <data name="Messages/Load_Bill_Sessions_Success" xml:space="preserve">
         <value>'{0}' cargada ({1} sesión(s))</value>
     </data>
-    <data name="Messages/Remove_Bill_Lessons_Error" xml:space="preserve">
+    <data name="Messages/Remove_Bill_Sessions_Error" xml:space="preserve">
         <value>No se puede quitar la(s) sesión(s) seleccionada(s)</value>
     </data>
-    <data name="Messages/Lessons_Selected_Reason" xml:space="preserve">
+    <data name="Messages/Sessions_Selected_Reason" xml:space="preserve">
         <value>no se ha seleccionado ninguna sesión</value>
     </data>
-    <data name="Messages/Remove_Bill_Lessons_Success" xml:space="preserve">
+    <data name="Messages/Remove_Bill_Sessions_Success" xml:space="preserve">
         <value>{0} sesión(s) borrada(s) de {1}</value>
     </data>
     <data name="Messages/Delete_Bill_Error" xml:space="preserve">
@@ -462,11 +462,11 @@
         <value>Nuevo</value>
     </data>
 
-    <!-- Messages - LessonForm -->
-    <data name="Message/New_Lesson" xml:space="preserve">
+    <!-- Messages - SessionForm -->
+    <data name="Message/New_Session" xml:space="preserve">
         <value>Crear sesión — Total: {0}</value>
     </data>
-    <data name="Message/Edit_Lesson" xml:space="preserve">
+    <data name="Message/Edit_Session" xml:space="preserve">
         <value>Editar sesión — Total: {0}</value>
     </data>
 
@@ -522,10 +522,10 @@
     <data name="Message/Edit_Specification_Success" xml:space="preserve">
         <value>Especificación '{0}' actualizada para {1}</value>
     </data>
-    <data name="Message/Create_Lesson_Specification_Error" xml:space="preserve">
+    <data name="Message/Create_Session_Specification_Error" xml:space="preserve">
         <value>No se puede crear una sesión a partir de la especificación</value>
     </data>
-    <data name="Message/Create_Lesson_Specification_Success" xml:space="preserve">
+    <data name="Message/Create_Session_Specification_Success" xml:space="preserve">
         <value>Sesión '{0}' creada para {1}</value>
     </data>
 
@@ -699,7 +699,7 @@
     <data name="Messages/Settings_Export_Specifications" xml:space="preserve">
         <value>Especificaciones Importadas</value>
     </data>
-    <data name="Messages/Settings_Export_Lessons" xml:space="preserve">
+    <data name="Messages/Settings_Export_Sessions" xml:space="preserve">
         <value>Sesiones Importadas</value>
     </data>
     <data name="Messages/Settings_Export_Invoices" xml:space="preserve">
@@ -714,7 +714,7 @@
     <data name="Buttons/ApplyFilters.Content" xml:space="preserve">
         <value>Aplicar filtros</value>
     </data>
-    <data name="Buttons/LoadLessons.Content" xml:space="preserve">
+    <data name="Buttons/LoadSessions.Content" xml:space="preserve">
         <value>Cargar sesiones</value>
     </data>
     <data name="Buttons/LoadBill.Content" xml:space="preserve">
@@ -822,7 +822,7 @@
     <data name="Common/Ticket" xml:space="preserve">
         <value>Ticket</value>
     </data>
-    <data name="Common/LessonActions" xml:space="preserve">
+    <data name="Common/SessionActions" xml:space="preserve">
         <value>Acciones de la sesión</value>
     </data>
     <data name="Common/MinuteAbbrev.Text" xml:space="preserve">
@@ -861,13 +861,13 @@
     <data name="Common/EditSpecification.ToolTipService.ToolTip" xml:space="preserve">
         <value>Editar especificación</value>
     </data>
-    <data name="Common/CreateLesson.ToolTipService.ToolTip" xml:space="preserve">
+    <data name="Common/CreateSession.ToolTipService.ToolTip" xml:space="preserve">
         <value>Crear sesión</value>
     </data>
     <data name="Common/DeleteSpecification.ToolTipService.ToolTip" xml:space="preserve">
         <value>Borrar especificación</value>
     </data>
-    <data name="Common/EditLesson" xml:space="preserve">
+    <data name="Common/EditSession" xml:space="preserve">
         <value>Editar sesión</value>
     </data>
     <data name="Common/Filters.Text" xml:space="preserve">
@@ -939,10 +939,10 @@
     <data name="Common/Service.Header" xml:space="preserve">
         <value>Servicio</value>
     </data>
-    <data name="Common/LessonDetails.Text" xml:space="preserve">
+    <data name="Common/SessionDetails.Text" xml:space="preserve">
         <value>Detalles de sesión</value>
     </data>
-    <data name="Common/LessonName.Header" xml:space="preserve">
+    <data name="Common/SessionName.Header" xml:space="preserve">
         <value>Nombre de la sesión</value>
     </data>
     <data name="Common/SpecificationName.Header" xml:space="preserve">
@@ -1020,24 +1020,24 @@
     <data name="Dialogs/CreateBillTitle" xml:space="preserve">
         <value>Crear factura</value>
     </data>
-    <data name="Lessons/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <data name="Sessions/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
         <value>Acciones de la sesión</value>
     </data>
-    <data name="Lessons/EditLessonMenuItem.Text" xml:space="preserve">
+    <data name="Sessions/EditSessionMenuItem.Text" xml:space="preserve">
         <value>Editar sesión</value>
     </data>
-    <data name="Lessons/ChangePaymentMenuItem.Text" xml:space="preserve">
+    <data name="Sessions/ChangePaymentMenuItem.Text" xml:space="preserve">
         <value>Cambiar estado de pago</value>
     </data>
-    <data name="Lessons/DeleteLessonMenuItem.Text" xml:space="preserve">
+    <data name="Sessions/DeleteSessionMenuItem.Text" xml:space="preserve">
         <value>Borrar sesión</value>
     </data>
 
-    <!-- Lessons -->
-    <data name="Lessons/FlatRate.Text" xml:space="preserve">
+    <!-- Sessions -->
+    <data name="Sessions/FlatRate.Text" xml:space="preserve">
         <value>Tarifa plana</value>
     </data>
-    <data name="Lessons/Title.Text" xml:space="preserve">
+    <data name="Sessions/Title.Text" xml:space="preserve">
         <value>Sesiones</value>
     </data>
 
@@ -1061,7 +1061,7 @@
     <data name="Dashboard/TotalUnpaidAllTime.Text" xml:space="preserve">
         <value>Total sin pagar (histórico)</value>
     </data>
-    <data name="Dashboard/LessonsSelectedMonth.Text" xml:space="preserve">
+    <data name="Dashboard/SessionsSelectedMonth.Text" xml:space="preserve">
         <value>Sesiones (mes seleccionado)</value>
     </data>
     <data name="Dashboard/IncomesPerYearComparison.Text" xml:space="preserve">
@@ -1237,7 +1237,7 @@
     <data name="Actions/DeleteArchive" xml:space="preserve">
         <value>borrar archivo</value>
     </data>
-    <data name="Actions/RemoveSelectedLessons" xml:space="preserve">
+    <data name="Actions/RemoveSelectedSessions" xml:space="preserve">
         <value>quitar sesiones seleccionadas</value>
     </data>
     <data name="Actions/DeleteBill" xml:space="preserve">
@@ -1255,7 +1255,7 @@
     <data name="Actions/DeleteSpecification" xml:space="preserve">
         <value>borrar especificación</value>
     </data>
-    <data name="Actions/DeleteLesson" xml:space="preserve">
+    <data name="Actions/DeleteSession" xml:space="preserve">
         <value>borrar sesión</value>
     </data>
     <data name="App/UnexpectedErrorTitle" xml:space="preserve">
@@ -1273,10 +1273,10 @@
     <data name="Settings/GenerateTicketWithInvoice.Content" xml:space="preserve">
         <value>Generar un ticket con la factura</value>
     </data>
-    <data name="Settings/IncludeLessonsInTicket.Content" xml:space="preserve">
+    <data name="Settings/IncludeSessionsInTicket.Content" xml:space="preserve">
         <value>Incluir las sesiones en el ticket</value>
     </data>
-    <data name="Settings/IncludeLessonsInInvoice.Content" xml:space="preserve">
+    <data name="Settings/IncludeSessionsInInvoice.Content" xml:space="preserve">
         <value>Incluir las sesiones en la factura</value>
     </data>
     <data name="Settings/DeveloperMode.Content" xml:space="preserve">
@@ -1290,10 +1290,10 @@
     </data>
 
     <!-- Custom terms and invoice PDF -->
-    <data name="Settings/CustomLessonTerm.Header" xml:space="preserve">
+    <data name="Settings/CustomSessionTerm.Header" xml:space="preserve">
         <value>Término personalizado 'Concepto'</value>
     </data>
-    <data name="Settings/CustomLessonTerm.PlaceholderText" xml:space="preserve">
+    <data name="Settings/CustomSessionTerm.PlaceholderText" xml:space="preserve">
         <value>Por defecto: Concepto</value>
     </data>
     <data name="Settings/CustomStudentTerm.Header" xml:space="preserve">
@@ -1308,7 +1308,7 @@
     <data name="Invoice/Date" xml:space="preserve">
         <value>Fecha</value>
     </data>
-    <data name="Invoice/Lesson" xml:space="preserve">
+    <data name="Invoice/Session" xml:space="preserve">
         <value>Concepto</value>
     </data>
     <data name="Invoice/Student" xml:space="preserve">
@@ -1414,7 +1414,7 @@
         <value>Moneda</value>
     </data>
     <data name="Settings/CurrencyDescription.Text" xml:space="preserve">
-        <value>Símbolo de moneda utilizado para mostrar precios en clases, facturas, propuestas y el panel principal.</value>
+        <value>Símbolo de moneda utilizado para mostrar precios en sesiones, facturas, propuestas y el panel principal.</value>
     </data>
 
     <!-- Invoices Page & Billing Form -->
@@ -1439,7 +1439,7 @@
     <data name="Messages/Bill_Invalid_Iva_Validation" xml:space="preserve">
         <value>El porcentaje de IVA debe estar entre 0 y 100.</value>
     </data>
-    <data name="Messages/Bill_No_Lessons_Validation" xml:space="preserve">
+    <data name="Messages/Bill_No_Sessions_Validation" xml:space="preserve">
         <value>Selecciona al menos una sesión para la factura.</value>
     </data>
     <data name="Messages/Bill_Sequence_Taken_Reason" xml:space="preserve">

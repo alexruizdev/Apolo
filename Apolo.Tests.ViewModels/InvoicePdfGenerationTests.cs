@@ -47,13 +47,13 @@ namespace Apolo.Tests.ViewModels
             user.IrpfPercent = 0;
 
             var payer = new PayerSummary(Guid.NewGuid(), "Jane", "Doe", 0, "Main St 1", "28001", "Madrid", "12345678Z");
-            var lessons = new List<LessonLine>
+            var sessions = new List<SessionLine>
             {
                 new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Student 1", 100m, false, 60)
             };
 
             var filePath = GetTempPdfPath();
-            _writer.GenerateInvoice("INV-001", payer, lessons, user, filePath, "15/10/2026");
+            _writer.GenerateInvoice("INV-001", payer, sessions, user, filePath, "15/10/2026");
 
             Assert.IsTrue(File.Exists(filePath));
             Assert.IsGreaterThan(0, new FileInfo(filePath).Length);
@@ -67,14 +67,14 @@ namespace Apolo.Tests.ViewModels
             user.IrpfPercent = 15;
 
             var payer = new PayerSummary(Guid.NewGuid(), "Jane", "Doe", 0, "Main St 1", "28001", "Madrid", "12345678Z");
-            var lessons = new List<LessonLine>
+            var sessions = new List<SessionLine>
             {
                 new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Student 1", 100m, false, 60),
                 new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 8), "Science Tutoring", "Student 1", 50m, false, 60)
             };
 
             var filePath = GetTempPdfPath();
-            _writer.GenerateInvoice("INV-002", payer, lessons, user, filePath, "15/10/2026", irpfPercent: 15m);
+            _writer.GenerateInvoice("INV-002", payer, sessions, user, filePath, "15/10/2026", irpfPercent: 15m);
 
             Assert.IsTrue(File.Exists(filePath));
             Assert.IsGreaterThan(0, new FileInfo(filePath).Length);
@@ -106,16 +106,16 @@ namespace Apolo.Tests.ViewModels
         {
             var user = DummyData.Profile();
             var payer = new PayerSummary(Guid.NewGuid(), "Jane", "Doe", 0, "Main St 1", "28001", "Madrid", "12345678Z");
-            var lessons = new List<LessonLine>
+            var sessions = new List<SessionLine>
             {
                 new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 10, 1), "Math Tutoring", "Student 1", 40m, false, 60, IsLateCancellation: true)
             };
 
             var invoicePath = GetTempPdfPath();
-            _writer.GenerateInvoice("INV-003", payer, lessons, user, invoicePath, "15/10/2026");
+            _writer.GenerateInvoice("INV-003", payer, sessions, user, invoicePath, "15/10/2026");
 
             var ticketPath = GetTempPdfPath();
-            _writer.GenerateTicket("TCK-003", payer, lessons, user, ticketPath, "15/10/2026");
+            _writer.GenerateTicket("TCK-003", payer, sessions, user, ticketPath, "15/10/2026");
 
             Assert.IsTrue(File.Exists(invoicePath));
             Assert.IsGreaterThan(0, new FileInfo(invoicePath).Length);

@@ -16,7 +16,7 @@ namespace Apolo.Tests.CSV
                 dummy.Payers,
                 dummy.Students,
                 dummy.Specifications,
-                dummy.Lessons,
+                dummy.Sessions,
                 dummy.Bills
             );
 
@@ -34,14 +34,14 @@ namespace Apolo.Tests.CSV
             var reader = new Reader();
             await reader.ReadCSV(exportFolder, false);
 
-            foreach (var lesson in dummy.Lessons) 
-                lesson.Notes ??= string.Empty;
+            foreach (var session in dummy.Sessions) 
+                session.Notes ??= string.Empty;
 
             reader.Services.Should().BeEquivalentTo(dummy.Services);
             reader.Payers.Should().BeEquivalentTo(dummy.Payers);
             reader.Students.Should().BeEquivalentTo(dummy.Students);
             reader.Specifications.Should().BeEquivalentTo(dummy.Specifications);
-            reader.Lessons.Should().BeEquivalentTo(dummy.Lessons);
+            reader.Sessions.Should().BeEquivalentTo(dummy.Sessions);
             reader.Bills.Should().BeEquivalentTo(dummy.Bills);
 
             Directory.Delete(tempPath, true);
@@ -56,7 +56,7 @@ namespace Apolo.Tests.CSV
                 dummy.ArchivePayers,
                 dummy.ArchiveStudents,
                 new List<Specification>(),
-                dummy.ArchiveLessons,
+                dummy.ArchiveSessions,
                 dummy.ArchiveBills
             );
 
@@ -74,14 +74,14 @@ namespace Apolo.Tests.CSV
             var reader = new Reader();
             await reader.ReadCSV(exportFolder, true);
 
-            foreach (var lesson in dummy.ArchiveLessons)
-                lesson.Notes ??= string.Empty;
+            foreach (var session in dummy.ArchiveSessions)
+                session.Notes ??= string.Empty;
 
             reader.Services.Should().BeEmpty();
             reader.Payers.Should().BeEquivalentTo(dummy.ArchivePayers);
             reader.Students.Should().BeEquivalentTo(dummy.ArchiveStudents);
             reader.Specifications.Should().BeEmpty();
-            reader.Lessons.Should().BeEquivalentTo(dummy.ArchiveLessons);
+            reader.Sessions.Should().BeEquivalentTo(dummy.ArchiveSessions);
             reader.Bills.Should().BeEquivalentTo(dummy.ArchiveBills);
 
             Directory.Delete(tempPath, true);
@@ -100,33 +100,33 @@ namespace Apolo.Tests.CSV
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Bills.csv"), "Id,DocumentNumber,Type,CreatedUTC,PayerId,SequenceNumber\n");
 
             var studentId = Guid.NewGuid();
-            var lesson1Id = Guid.NewGuid();
-            var lesson2Id = Guid.NewGuid();
+            var session1Id = Guid.NewGuid();
+            var session2Id = Guid.NewGuid();
 
             // Older CSV header containing IsPricePerHour
-            var lessonsCsvContent =
+            var sessionsCsvContent =
                 "Id,Date,Name,StudentName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,StudentId,BillId\n" +
-                $"{lesson1Id},10-06-2024,Lesson Per Hour,,40.00,True,,,True,60,40.00,True,0,False,0,0,{studentId},\n" +
-                $"{lesson2Id},11-06-2024,Lesson Flat Rate,,50.00,True,,,False,60,50.00,True,0,False,0,0,{studentId},\n";
+                $"{session1Id},10-06-2024,Session Per Hour,,40.00,True,,,True,60,40.00,True,0,False,0,0,{studentId},\n" +
+                $"{session2Id},11-06-2024,Session Flat Rate,,50.00,True,,,False,60,50.00,True,0,False,0,0,{studentId},\n";
 
-            await File.WriteAllTextAsync(Path.Combine(tempPath, "Lessons.csv"), lessonsCsvContent);
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Sessions.csv"), sessionsCsvContent);
 
             var reader = new Reader();
             await reader.ReadCSV(tempPath, isArchive: true);
 
-            reader.Lessons.Should().HaveCount(2);
+            reader.Sessions.Should().HaveCount(2);
 
-            var lesson1 = reader.Lessons.First(l => l.Id == lesson1Id);
-            lesson1.DurationMinutes.Should().Be(60);
+            var session1 = reader.Sessions.First(l => l.Id == session1Id);
+            session1.DurationMinutes.Should().Be(60);
 
-            var lesson2 = reader.Lessons.First(l => l.Id == lesson2Id);
-            lesson2.DurationMinutes.Should().BeNull();
+            var session2 = reader.Sessions.First(l => l.Id == session2Id);
+            session2.DurationMinutes.Should().BeNull();
 
             Directory.Delete(tempPath, true);
         }
 
         [TestMethod]
-        public async Task Read_OldCsvWithLessonTips_MigratedToBillingDocumentsAndUnattachedTipsRemoved()
+        public async Task Read_OldCsvWithSessionTips_MigratedToBillingDocumentsAndUnattachedTipsRemoved()
         {
             var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(tempPath);
@@ -134,9 +134,9 @@ namespace Apolo.Tests.CSV
             var billId = Guid.NewGuid();
             var payerId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
-            var lesson1Id = Guid.NewGuid();
-            var lesson2Id = Guid.NewGuid();
-            var lessonNoBillId = Guid.NewGuid();
+            var session1Id = Guid.NewGuid();
+            var session2Id = Guid.NewGuid();
+            var sessionNoBillId = Guid.NewGuid();
 
             // Minimal required CSVs
             await File.WriteAllTextAsync(Path.Combine(tempPath, "Services.csv"), "Id,Name,Price,IsPricePerHour\n");
@@ -147,26 +147,26 @@ namespace Apolo.Tests.CSV
                 "Id,DocumentNumber,Type,CreatedUTC,PayerId,SequenceNumber\n" +
                 $"{billId},06-2024-1,Invoice,30-06-2024 00:00:00,{payerId},1\n");
 
-            // Older Lessons CSV with Tips: lesson 1 has 5.50 tip, lesson 2 has 4.50 tip (both on billId), lesson 3 has 10 tip (no bill)
-            var lessonsCsvContent =
+            // Older Sessions CSV with Tips: session 1 has 5.50 tip, session 2 has 4.50 tip (both on billId), session 3 has 10 tip (no bill)
+            var sessionsCsvContent =
                 "Id,Date,Name,StudentName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,StudentId,BillId\n" +
-                $"{lesson1Id},10-06-2024,Lesson 1,,40.00,True,,,True,60,40.00,True,0,False,0,5.50,{studentId},{billId}\n" +
-                $"{lesson2Id},11-06-2024,Lesson 2,,50.00,True,,,True,60,50.00,True,0,False,0,4.50,{studentId},{billId}\n" +
-                $"{lessonNoBillId},12-06-2024,Lesson Unbilled,,30.00,False,,,True,60,30.00,True,0,False,0,10.00,{studentId},\n";
+                $"{session1Id},10-06-2024,Session 1,,40.00,True,,,True,60,40.00,True,0,False,0,5.50,{studentId},{billId}\n" +
+                $"{session2Id},11-06-2024,Session 2,,50.00,True,,,True,60,50.00,True,0,False,0,4.50,{studentId},{billId}\n" +
+                $"{sessionNoBillId},12-06-2024,Session Unbilled,,30.00,False,,,True,60,30.00,True,0,False,0,10.00,{studentId},\n";
 
-            await File.WriteAllTextAsync(Path.Combine(tempPath, "Lessons.csv"), lessonsCsvContent);
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Sessions.csv"), sessionsCsvContent);
 
             var reader = new Reader();
             await reader.ReadCSV(tempPath, isArchive: true);
 
             reader.Bills.Should().HaveCount(1);
             var bill = reader.Bills.First();
-            // Tips from lesson 1 (5.50) and lesson 2 (4.50) aggregated to 10.00
+            // Tips from session 1 (5.50) and session 2 (4.50) aggregated to 10.00
             bill.Tip.Should().Be(10.00m);
 
-            reader.Lessons.Should().HaveCount(3);
-            var unbilledLesson = reader.Lessons.First(l => l.Id == lessonNoBillId);
-            unbilledLesson.BillingDocumentId.Should().BeNull();
+            reader.Sessions.Should().HaveCount(3);
+            var unbilledSession = reader.Sessions.First(l => l.Id == sessionNoBillId);
+            unbilledSession.BillingDocumentId.Should().BeNull();
 
             Directory.Delete(tempPath, true);
         }

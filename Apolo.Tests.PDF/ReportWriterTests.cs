@@ -41,7 +41,7 @@ namespace Apolo.Tests.PDF
         {
             var input = new ProposalInput
             {
-                ServiceName = "Piano Lessons",
+                ServiceName = "Piano Sessions",
                 BasePrice = 40m,
                 IsOnline = false,
                 TravelAllowance = 5m,

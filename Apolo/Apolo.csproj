@@ -28,7 +28,7 @@
 		<None Remove="Assets\BadgeLogo.scale-200.png" />
 		<None Remove="Assets\BadgeLogo.scale-400.png" />
 		<None Remove="Controls\BillingFormDialog.xaml" />
-		<None Remove="Controls\LessonFormDialog.xaml" />
+		<None Remove="Controls\SessionFormDialog.xaml" />
 		<None Remove="Controls\PayerFormDialog.xaml" />
 		<None Remove="Controls\ServiceFormDialog.xaml" />
 		<None Remove="Controls\SpecificationFormDialog.xaml" />
@@ -38,7 +38,7 @@
 		<None Remove="Themes\Styles.xaml" />
 		<None Remove="Views\DashboardPage.xaml" />
 		<None Remove="Views\InvoicesPage.xaml" />
-		<None Remove="Views\LessonsPage.xaml" />
+		<None Remove="Views\SessionsPage.xaml" />
 		<None Remove="Views\PayersPage.xaml" />
 		<None Remove="Views\ServicesPage.xaml" />
 		<None Remove="Views\SpecificationsPage.xaml" />
@@ -152,7 +152,7 @@
 		</Page>
 	</ItemGroup>
 	<ItemGroup>
-		<Page Update="Views\LessonsPage.xaml">
+		<Page Update="Views\SessionsPage.xaml">
 			<Generator>MSBuild:Compile</Generator>
 		</Page>
 	</ItemGroup>
@@ -192,7 +192,7 @@
 	  </Page>
 	</ItemGroup>
 	<ItemGroup>
-	  <Page Update="Controls\LessonFormDialog.xaml">
+	  <Page Update="Controls\SessionFormDialog.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </Page>
 	</ItemGroup>

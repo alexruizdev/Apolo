@@ -35,7 +35,7 @@
 
                 <StackPanel Style="{StaticResource CardPanelStyle}">
 
-                    <TextBlock x:Uid="Common/LessonDetails"
+                    <TextBlock x:Uid="Common/SessionDetails"
                                Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
                     <!-- Specification name -->

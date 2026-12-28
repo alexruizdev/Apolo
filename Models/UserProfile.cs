@@ -37,7 +37,7 @@ namespace Models
 
         public bool ShowIvaDisclaimer { get; set; } = false;
         public bool GenerateTicketWithInvoice { get; set; } = false;
-        public string LessonTerm { get; set; } = string.Empty;
+        public string SessionTerm { get; set; } = string.Empty;
         public string StudentTerm { get; set; } = string.Empty;
 
         // Invoice Columns

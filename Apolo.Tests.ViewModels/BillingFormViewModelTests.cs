@@ -29,14 +29,14 @@ namespace Apolo.Tests.ViewModels
         public void CreateMode_SelectingPayerLoadsUnbilledSessionsAndAddRemoveUpdatesTotals()
         {
             var payerId = Guid.NewGuid();
-            var l1 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 2), "Physics", "Stu", 40m, false, 60);
-            var l2 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 35m, false, 60);
+            var l1 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 2), "Physics", "Stu", 40m, false, 60);
+            var l2 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 35m, false, 60);
 
             var form = new BillingFormViewModel(
                 new BillViewModel(Helper.NewBill()),
                 [new PayerOption(payerId, "Alice Smith (2)")],
-                id => Task.FromResult<IEnumerable<LessonLine>>(id == payerId ? [l1, l2] : []),
-                _ => Task.FromResult<IEnumerable<LessonLine>>([]),
+                id => Task.FromResult<IEnumerable<SessionLine>>(id == payerId ? [l1, l2] : []),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([]),
                 (_, _) => Task.FromResult(1),
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
@@ -46,29 +46,29 @@ namespace Apolo.Tests.ViewModels
 
             form.SelectedPayer = form.Payers[0];
 
-            Assert.HasCount(2, form.AvailableLessons);
-            Assert.IsEmpty(form.BillLessons);
+            Assert.HasCount(2, form.AvailableSessions);
+            Assert.IsEmpty(form.BillSessions);
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
 
-            form.AddLesson(form.AvailableLessons[0]);
+            form.AddSession(form.AvailableSessions[0]);
 
-            Assert.HasCount(1, form.BillLessons);
-            Assert.HasCount(1, form.AvailableLessons);
+            Assert.HasCount(1, form.BillSessions);
+            Assert.HasCount(1, form.AvailableSessions);
             Assert.AreEqual(40m, form.Bill.TotalPrice);
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
 
-            form.AddAllLessons();
+            form.AddAllSessions();
 
-            Assert.HasCount(2, form.BillLessons);
-            Assert.IsEmpty(form.AvailableLessons);
-            Assert.AreEqual(75m, form.Bill.LessonsTotal);
+            Assert.HasCount(2, form.BillSessions);
+            Assert.IsEmpty(form.AvailableSessions);
+            Assert.AreEqual(75m, form.Bill.SessionsTotal);
 
             form.Bill.Tip = 10m;
             Assert.AreEqual(85m, form.Bill.TotalPrice);
 
-            form.RemoveLesson(form.BillLessons[0]);
-            Assert.HasCount(1, form.BillLessons);
-            Assert.HasCount(1, form.AvailableLessons);
+            form.RemoveSession(form.BillSessions[0]);
+            Assert.HasCount(1, form.BillSessions);
+            Assert.HasCount(1, form.AvailableSessions);
         }
 
         [TestMethod]
@@ -76,40 +76,40 @@ namespace Apolo.Tests.ViewModels
         {
             var billId = Guid.NewGuid();
             var payerId = Guid.NewGuid();
-            var l1 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "L1", "Stu", 30m, false, 60);
-            var l2 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 5), "L2", "Stu", 50m, true, 60);
-            var l3 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 8), "L3", "Stu", 40m, false, 60);
+            var l1 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "L1", "Stu", 30m, false, 60);
+            var l2 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 5), "L2", "Stu", 50m, true, 60);
+            var l3 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 8), "L3", "Stu", 40m, false, 60);
 
             var bill = new BillViewModel(new BillSummary(billId, payerId, DocumentType.Invoice, 3, "03-2026-3", new DateTime(2026, 3, 10), 5m, 0m, "Alice", 80m, 2, false));
 
             var form = new BillingFormViewModel(
                 bill,
                 [],
-                _ => Task.FromResult<IEnumerable<LessonLine>>([l3]),
-                _ => Task.FromResult<IEnumerable<LessonLine>>([l1, l2]),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([l3]),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([l1, l2]),
                 (_, _) => Task.FromResult(1),
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
                 isEditMode: true);
 
-            Assert.HasCount(2, form.BillLessons);
-            Assert.HasCount(1, form.AvailableLessons);
+            Assert.HasCount(2, form.BillSessions);
+            Assert.HasCount(1, form.AvailableSessions);
             Assert.AreEqual(85m, form.Bill.TotalPrice);
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
 
             // Toggle L1 from Unpaid -> Paid, toggle L2 from Paid -> Unpaid, remove L2, add L3
-            var vmL1 = form.BillLessons.Single(l => l.Id == l1.Id);
-            var vmL2 = form.BillLessons.Single(l => l.Id == l2.Id);
-            var vmL3 = form.AvailableLessons.Single(l => l.Id == l3.Id);
+            var vmL1 = form.BillSessions.Single(l => l.Id == l1.Id);
+            var vmL2 = form.BillSessions.Single(l => l.Id == l2.Id);
+            var vmL3 = form.AvailableSessions.Single(l => l.Id == l3.Id);
 
-            form.ToggleLessonPayment(vmL1);
-            form.RemoveLesson(vmL2);
-            form.AddLesson(vmL3);
+            form.ToggleSessionPayment(vmL1);
+            form.RemoveSession(vmL2);
+            form.AddSession(vmL3);
 
-            Assert.AreEqual(new[] { l3.Id }.Single(), form.GetAddedLessonIds().Single());
-            Assert.AreEqual(new[] { l2.Id }.Single(), form.GetRemovedLessonIds().Single());
-            Assert.AreEqual(new[] { l1.Id }.Single(), form.GetLessonsMarkedPaidIds().Single());
-            Assert.IsEmpty(form.GetLessonsMarkedUnpaidIds());
+            Assert.AreEqual(new[] { l3.Id }.Single(), form.GetAddedSessionIds().Single());
+            Assert.AreEqual(new[] { l2.Id }.Single(), form.GetRemovedSessionIds().Single());
+            Assert.AreEqual(new[] { l1.Id }.Single(), form.GetSessionsMarkedPaidIds().Single());
+            Assert.IsEmpty(form.GetSessionsMarkedUnpaidIds());
 
             // Mark all paid & check IsPaid on bill
             form.MarkAllPaid();
@@ -117,20 +117,20 @@ namespace Apolo.Tests.ViewModels
 
             form.MarkAllUnpaid();
             Assert.IsFalse(form.Bill.IsPaid);
-            Assert.DoesNotContain(l1.Id, form.GetLessonsMarkedUnpaidIds()); // L1 initially false
+            Assert.DoesNotContain(l1.Id, form.GetSessionsMarkedUnpaidIds()); // L1 initially false
         }
 
         [TestMethod]
-        public void Validation_DisablesPrimaryButtonOnNegativeTipZeroSequenceOrEmptyLessons()
+        public void Validation_DisablesPrimaryButtonOnNegativeTipZeroSequenceOrEmptySessions()
         {
-            var l1 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "L1", "Stu", 30m, false, 60);
+            var l1 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "L1", "Stu", 30m, false, 60);
             var bill = new BillViewModel(new BillSummary(Guid.NewGuid(), Guid.NewGuid(), DocumentType.Invoice, 2, "03-2026-2", DateTime.Today));
 
             var form = new BillingFormViewModel(
                 bill,
                 [],
-                _ => Task.FromResult<IEnumerable<LessonLine>>([]),
-                _ => Task.FromResult<IEnumerable<LessonLine>>([l1]),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([]),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([l1]),
                 (_, _) => Task.FromResult(1),
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
@@ -150,7 +150,7 @@ namespace Apolo.Tests.ViewModels
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
 
             form.Bill.SequenceNumber = 2;
-            form.RemoveAllLessons();
+            form.RemoveAllSessions();
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
             Assert.IsTrue(form.OpenInfoBar);
         }
@@ -160,13 +160,13 @@ namespace Apolo.Tests.ViewModels
         {
             var bill = new BillViewModel(new BillSummary(Guid.NewGuid(), Guid.Empty, DocumentType.Invoice, 0, string.Empty, new DateTime(2026, 3, 15)));
             var payerId = Guid.NewGuid();
-            var l1 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 40m, false, 60);
+            var l1 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 40m, false, 60);
 
             var form = new BillingFormViewModel(
                 bill,
                 [new PayerOption(payerId, "Alice")],
-                _ => Task.FromResult<IEnumerable<LessonLine>>([l1]),
-                _ => Task.FromResult<IEnumerable<LessonLine>>([]),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([l1]),
+                _ => Task.FromResult<IEnumerable<SessionLine>>([]),
                 (type, year) => Task.FromResult((type, year) switch
                 {
                     (DocumentType.Invoice, 2026) => 5,
@@ -195,7 +195,7 @@ namespace Apolo.Tests.ViewModels
 
             // Sequence <= 0 disables primary button in create mode
             form.SelectedPayer = form.Payers[0];
-            form.AddAllLessons();
+            form.AddAllSessions();
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
 
             form.Bill.SequenceNumber = 0;

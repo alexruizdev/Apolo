@@ -12,23 +12,23 @@ using ViewModels;
 
 namespace Apolo.Views
 {
-    public sealed partial class LessonsPage : Page
+    public sealed partial class SessionsPage : Page
     {
         public static bool Not(bool value) => !value;
 
-        public LessonsViewModel ViewModel => (LessonsViewModel)DataContext;
-        public LessonsPage()
+        public SessionsViewModel ViewModel => (SessionsViewModel)DataContext;
+        public SessionsPage()
         {
             InitializeComponent();
-            DataContext = Ioc.Default.GetService<LessonsViewModel>();
+            DataContext = Ioc.Default.GetService<SessionsViewModel>();
         }
 
         private async void Page_Loaded(object sender, RoutedEventArgs e) =>
             await ViewModel.LoadAsync();
 
-        private async void NewLesson_Click(object sender, RoutedEventArgs e)
+        private async void NewSession_Click(object sender, RoutedEventArgs e)
         {
-            var formControl = new LessonFormDialog(ViewModel);
+            var formControl = new SessionFormDialog(ViewModel);
 
             var dialog = new ContentDialog()
             {
@@ -59,30 +59,30 @@ namespace Apolo.Views
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
             {
-                await ViewModel.AddLessonAsync(formControl.ViewModel.Lesson);
+                await ViewModel.AddSessionAsync(formControl.ViewModel.Session);
             }
 
         }
 
-        private async void DeleteLesson_Click(object sender, RoutedEventArgs e)
+        private async void DeleteSession_Click(object sender, RoutedEventArgs e)
         {
-            Guid? id = await ConfirmationDialog.ConfirmMenuItemAction(sender, Loc.Action_DeleteLesson);
+            Guid? id = await ConfirmationDialog.ConfirmMenuItemAction(sender, Loc.Action_DeleteSession);
             if (id is not null)
-                await ViewModel.DeleteLessonAsync(id.Value);
+                await ViewModel.DeleteSessionAsync(id.Value);
 
         }
 
         private async void ChangePayment_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not FrameworkElement element || element.DataContext is not LessonViewModel row) return;
+            if (sender is not FrameworkElement element || element.DataContext is not SessionViewModel row) return;
             await ViewModel.ChangePayment(row.Id);
         }
 
-        private async void EditLesson_Click(object sender, RoutedEventArgs e)
+        private async void EditSession_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuFlyoutItem b || b.DataContext is not LessonViewModel row) return;
+            if (sender is not MenuFlyoutItem b || b.DataContext is not SessionViewModel row) return;
 
-            var formControl = new LessonFormDialog(ViewModel, row);
+            var formControl = new SessionFormDialog(ViewModel, row);
 
             var dialog = new ContentDialog()
             {
@@ -113,7 +113,7 @@ namespace Apolo.Views
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
             {
-                await ViewModel.UpdateLessonAsync(formControl.ViewModel.Lesson);
+                await ViewModel.UpdateSessionAsync(formControl.ViewModel.Session);
             }
 
         }
@@ -131,13 +131,13 @@ namespace Apolo.Views
 
         private void InvoiceLink_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is FrameworkElement element && element.DataContext is LessonViewModel clickedLesson)
+            if (sender is FrameworkElement element && element.DataContext is SessionViewModel clickedSession)
             {
-                if (clickedLesson.BillingDocumentId == null) return;
+                if (clickedSession.BillingDocumentId == null) return;
 
                 if (App.Current is App app && app.MainWindow is MainWindow mainWindow)
                 {
-                    mainWindow.NavigateToInvoice(clickedLesson.BillingDocumentId.Value, "document");
+                    mainWindow.NavigateToInvoice(clickedSession.BillingDocumentId.Value, "document");
                 }
             }
         }

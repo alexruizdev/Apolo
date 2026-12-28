@@ -143,7 +143,7 @@
                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock Grid.Column="1"
-                                           Text="{x:Bind ViewModel.Bill.LessonsTotal, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                           Text="{x:Bind ViewModel.Bill.SessionsTotal, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                            Style="{ThemeResource CaptionTextBlockStyle}" />
                             </Grid>
                             <Grid>
@@ -204,7 +204,7 @@
                         <StackPanel Grid.Column="1"
                                     Orientation="Horizontal"
                                     Spacing="4"
-                                    Visibility="{x:Bind ViewModel.HasBillLessons, Mode=OneWay}">
+                                    Visibility="{x:Bind ViewModel.HasBillSessions, Mode=OneWay}">
                             <Button x:Uid="BillingForm/MarkAllPaidButton"
                                     Command="{x:Bind ViewModel.MarkAllPaidCommand}"
                                     Padding="8,4"
@@ -214,7 +214,7 @@
                                     Padding="8,4"
                                     FontSize="12" />
                             <Button x:Uid="BillingForm/RemoveAllButton"
-                                    Command="{x:Bind ViewModel.RemoveAllLessonsCommand}"
+                                    Command="{x:Bind ViewModel.RemoveAllSessionsCommand}"
                                     Padding="8,4"
                                     FontSize="12" />
                         </StackPanel>
@@ -223,9 +223,9 @@
                     <TextBlock x:Uid="BillingForm/NoIncludedSessions"
                                Style="{ThemeResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Visibility="{x:Bind ViewModel.HasNoBillLessons, Mode=OneWay}" />
+                               Visibility="{x:Bind ViewModel.HasNoBillSessions, Mode=OneWay}" />
 
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.BillLessons, Mode=OneWay}">
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.BillSessions, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:InvoiceLine">
                                 <Border Margin="0,4"
@@ -285,7 +285,7 @@
                                         </Button>
 
                                         <Button Grid.Column="3"
-                                                Click="RemoveLesson_Click"
+                                                Click="RemoveSession_Click"
                                                 Style="{StaticResource RowActionButtonStyle}"
                                                 VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE738;"
@@ -313,18 +313,18 @@
 
                         <Button Grid.Column="1"
                                 x:Uid="BillingForm/AddAllButton"
-                                Command="{x:Bind ViewModel.AddAllLessonsCommand}"
+                                Command="{x:Bind ViewModel.AddAllSessionsCommand}"
                                 Padding="8,4"
                                 FontSize="12"
-                                Visibility="{x:Bind ViewModel.HasAvailableLessons, Mode=OneWay}" />
+                                Visibility="{x:Bind ViewModel.HasAvailableSessions, Mode=OneWay}" />
                     </Grid>
 
                     <TextBlock x:Uid="BillingForm/NoAvailableSessions"
                                Style="{ThemeResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Visibility="{x:Bind ViewModel.HasNoAvailableLessons, Mode=OneWay}" />
+                               Visibility="{x:Bind ViewModel.HasNoAvailableSessions, Mode=OneWay}" />
 
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.AvailableLessons, Mode=OneWay}">
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.AvailableSessions, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:InvoiceLine">
                                 <Border Margin="0,4"
@@ -361,7 +361,7 @@
                                                    VerticalAlignment="Center" />
 
                                         <Button Grid.Column="2"
-                                                Click="AddLesson_Click"
+                                                Click="AddSession_Click"
                                                 Style="{StaticResource RowActionButtonStyle}"
                                                 VerticalAlignment="Center">
                                             <FontIcon Glyph="&#xE710;"

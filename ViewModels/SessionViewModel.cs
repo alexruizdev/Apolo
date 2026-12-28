@@ -3,12 +3,12 @@ using Models;
 
 namespace ViewModels
 {
-    public partial class LessonViewModel(LessonSummary l) : ObservableObject, ISummary
+    public partial class SessionViewModel(SessionSummary l) : ObservableObject, ISummary
     {
         public Guid Id { get; } = l.Id;
         public Guid? BillingDocumentId { get; } = l.BillingDocumentId;
         public Guid StudentId { get; set; } = l.StudentId;
-        public string ShortNote => Lesson.Truncate(Notes, 70);
+        public string ShortNote => Session.Truncate(Notes, 70);
 
         [ObservableProperty] private DateOnly _date = l.Date;
         [ObservableProperty] private string _name = l.Name;
@@ -50,7 +50,7 @@ namespace ViewModels
 
         private void RecalculatePrice()
         {
-            FinalPrice = Lesson.GetPrice(IsOnline, TravelAllowance, IsWeekendOrHoliday, WeekendFee, BasePrice,
+            FinalPrice = Session.GetPrice(IsOnline, TravelAllowance, IsWeekendOrHoliday, WeekendFee, BasePrice,
                 IsPricePerHour ? DurationMinutes : null, PriceRounding);
         }
 
@@ -63,7 +63,7 @@ namespace ViewModels
             if (BasePrice <= 0)
                 errors.Add(loc.Get(ResourceKeys.Common.PriceValidation));
             if (string.IsNullOrWhiteSpace(Name))
-                errors.Add(loc.Get(ResourceKeys.Common.LessonNameValidation));
+                errors.Add(loc.Get(ResourceKeys.Common.SessionNameValidation));
             return errors;
         }
 
@@ -72,9 +72,9 @@ namespace ViewModels
             var errors = new List<string>();
 
             if (IsPaid)
-                errors.Add(loc.Get(ResourceKeys.Common.LessonPaidValidation));
+                errors.Add(loc.Get(ResourceKeys.Common.SessionPaidValidation));
             if (BillingDocumentId != null)
-                errors.Add(loc.Get(ResourceKeys.Common.LessonBillValidation));
+                errors.Add(loc.Get(ResourceKeys.Common.SessionBillValidation));
             
             return errors;
         }
@@ -84,14 +84,14 @@ namespace ViewModels
             var errors = new List<string>();
 
             if (BillingDocumentId is not null)
-                errors.Add($"{loc.Get(ResourceKeys.Lessons.DeleteError)}: {loc.Get(ResourceKeys.Lessons.LessonAssigned, Name, StudentName, BillingName)}.");
+                errors.Add($"{loc.Get(ResourceKeys.Sessions.DeleteError)}: {loc.Get(ResourceKeys.Sessions.SessionAssigned, Name, StudentName, BillingName)}.");
 
             return errors;
         }
 
         public void ChangePayment() => IsPaid = !IsPaid;
 
-        public void UpdateFrom(LessonViewModel other)
+        public void UpdateFrom(SessionViewModel other)
         {
             Date = other.Date;
             Name = other.Name;
@@ -111,12 +111,12 @@ namespace ViewModels
             FinalPrice = other.FinalPrice;
         }
 
-        public LessonSummary ToSummary()
+        public SessionSummary ToSummary()
             => new(Id, Date, Name, FinalPrice, IsPaid, StudentId, StudentName, BillingDocumentId, BillingName,
                 IsPricePerHour, DurationMinutes, BasePrice, IsOnline, TravelAllowance, IsWeekendOrHoliday,
                 WeekendFee, PriceRounding, Notes, IsLateCancellation);
 
-        public Lesson GetLesson()
+        public Session GetSession()
             => new(Date, Name, IsPaid, StudentId, BillingDocumentId, IsPricePerHour ? DurationMinutes : null, BasePrice, IsOnline,
                 TravelAllowance, IsWeekendOrHoliday, WeekendFee, PriceRounding, Notes, IsLateCancellation)
             {

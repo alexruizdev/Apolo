@@ -17,24 +17,24 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task GetInvoiceLessonsAsyncByPayerId()
+        public async Task GetInvoiceSessionsAsyncByPayerId()
         {
 
-            var results = (await _repository.GetUnbilledLessonsAsync(_data.Payers[2].Id)).ToList();
+            var results = (await _repository.GetUnbilledSessionsAsync(_data.Payers[2].Id)).ToList();
 
             Assert.HasCount(1, results);
 
-            // Lesson 3
-            int idx = results.FindIndex(r => r.Id == _data.Lessons[19].Id);
-            Assert.AreEqual(_data.Lessons[19].Id, results[idx].Id);
-            Assert.AreEqual(_data.Lessons[19].Date, results[idx].Date);
-            Assert.AreEqual(_data.Lessons[19].Name, results[idx].Name);
+            // Session 3
+            int idx = results.FindIndex(r => r.Id == _data.Sessions[19].Id);
+            Assert.AreEqual(_data.Sessions[19].Id, results[idx].Id);
+            Assert.AreEqual(_data.Sessions[19].Date, results[idx].Date);
+            Assert.AreEqual(_data.Sessions[19].Name, results[idx].Name);
             Assert.AreEqual(_data.Students[4].Id, results[idx].StudentId);
             Assert.AreEqual(_data.Students[4].FullName, results[idx].StudentName);
         }
 
         [TestMethod]
-        public async Task CreateInvoiceAsyncEmptyLesson()
+        public async Task CreateInvoiceAsyncEmptySession()
         {
             await Assert.ThrowsAsync<ArgumentException>(async () =>
             {
@@ -46,11 +46,11 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task CreateInvoiceAsync()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
-            var entity = await _repository.CreateBillAsync(_data.Payers[7].Id, lessonIds, DocumentType.Invoice, 
+            var entity = await _repository.CreateBillAsync(_data.Payers[7].Id, sessionIds, DocumentType.Invoice, 
                 new DateTime(2026, 01, 31));
 
             var result = await _context.BillingDocuments.ToListAsync(TestContext.CancellationToken);
@@ -75,13 +75,13 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task CreateBillAsync_CustomSequenceNumber_UsesProvidedSequence()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
             var entity = await _repository.CreateBillAsync(
                 _data.Payers[7].Id,
-                lessonIds,
+                sessionIds,
                 DocumentType.Invoice,
                 new DateTime(2026, 01, 31),
                 0m,
@@ -94,7 +94,7 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task CreateBillAsync_DuplicateSequenceNumber_ThrowsWithNextSequence()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
@@ -102,7 +102,7 @@ namespace Apolo.Tests.Data
             {
                 await _repository.CreateBillAsync(
                     _data.Payers[7].Id,
-                    lessonIds,
+                    sessionIds,
                     DocumentType.Invoice,
                     new DateTime(2026, 01, 31),
                     0m,
@@ -115,7 +115,7 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task CreateBillAsync_NonPositiveSequenceNumber_ThrowsArgumentException()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
@@ -123,7 +123,7 @@ namespace Apolo.Tests.Data
             {
                 await _repository.CreateBillAsync(
                     _data.Payers[7].Id,
-                    lessonIds,
+                    sessionIds,
                     DocumentType.Invoice,
                     new DateTime(2026, 01, 31),
                     0m,
@@ -149,13 +149,13 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task CreateBillAsync_NegativeTip_ThrowsArgumentException()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
             await Assert.ThrowsAsync<ArgumentException>(async () =>
             {
-                await _repository.CreateBillAsync(_data.Payers[7].Id, lessonIds, DocumentType.Invoice,
+                await _repository.CreateBillAsync(_data.Payers[7].Id, sessionIds, DocumentType.Invoice,
                     new DateTime(2026, 01, 31), -1m);
             });
         }
@@ -232,13 +232,13 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task CreateBillAsync_PersistsIrpfAndIvaPercent()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
             var entity = await _repository.CreateBillAsync(
                 _data.Payers[7].Id,
-                lessonIds,
+                sessionIds,
                 DocumentType.Invoice,
                 new DateTime(2026, 01, 31),
                 tip: 0m,
@@ -251,15 +251,15 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task UpdateBillAsync_InvalidAddedLesson_RollsBackAllChanges()
+        public async Task UpdateBillAsync_InvalidAddedSession_RollsBackAllChanges()
         {
             var bill = _data.Bills[0];
             var originalSequence = bill.SequenceNumber;
             var originalTip = bill.Tip;
             var originalIrpf = bill.IrpfPercent;
             var originalIva = bill.IvaPercent;
-            var existingLesson = _data.Lessons.First(l => l.BillingDocumentId == bill.Id);
-            var alreadyBilledElsewhere = _data.Lessons.First(l => l.BillingDocumentId != null && l.BillingDocumentId != bill.Id);
+            var existingSession = _data.Sessions.First(l => l.BillingDocumentId == bill.Id);
+            var alreadyBilledElsewhere = _data.Sessions.First(l => l.BillingDocumentId != null && l.BillingDocumentId != bill.Id);
 
             await Assert.ThrowsAsync<ArgumentException>(async () =>
             {
@@ -271,7 +271,7 @@ namespace Apolo.Tests.Data
                     99m,
                     15m,
                     21m,
-                    [existingLesson.Id],
+                    [existingSession.Id],
                     [alreadyBilledElsewhere.Id],
                     [],
                     []);
@@ -279,25 +279,25 @@ namespace Apolo.Tests.Data
 
             _context.ChangeTracker.Clear();
             var reloadedBill = await _context.BillingDocuments.FindAsync(bill.Id);
-            var reloadedLesson = await _context.Lessons.FindAsync(existingLesson.Id);
+            var reloadedSession = await _context.Sessions.FindAsync(existingSession.Id);
 
             Assert.IsNotNull(reloadedBill);
-            Assert.IsNotNull(reloadedLesson);
+            Assert.IsNotNull(reloadedSession);
             Assert.AreEqual(originalSequence, reloadedBill.SequenceNumber);
             Assert.AreEqual(originalTip, reloadedBill.Tip);
             Assert.AreEqual(originalIrpf, reloadedBill.IrpfPercent);
             Assert.AreEqual(originalIva, reloadedBill.IvaPercent);
-            Assert.AreEqual(bill.Id, reloadedLesson.BillingDocumentId);
+            Assert.AreEqual(bill.Id, reloadedSession.BillingDocumentId);
         }
 
         [TestMethod]
         public async Task CreateTicketAsync()
         {
-            var lessonIds = _data.Lessons
+            var sessionIds = _data.Sessions
                 .Where(l => l.BillingDocumentId == null && l.StudentId == _data.Students[9].Id)
                 .Select(l => l.Id).ToList();
 
-            var entity = await _repository.CreateBillAsync(_data.Payers[2].Id, lessonIds, DocumentType.Ticket, 
+            var entity = await _repository.CreateBillAsync(_data.Payers[2].Id, sessionIds, DocumentType.Ticket, 
                 new DateTime(2026, 01, 31));
 
             var result = await _context.BillingDocuments.ToListAsync(TestContext.CancellationToken);
@@ -415,26 +415,26 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task AssignLessonsToBillAsync_AssignsUnbilledLessonsToBill()
+        public async Task AssignSessionsToBillAsync_AssignsUnbilledSessionsToBill()
         {
             var targetBill = _data.Bills[0];
-            var unbilledLesson = _data.Lessons.FirstOrDefault(l => l.BillingDocumentId == null);
-            Assert.IsNotNull(unbilledLesson);
+            var unbilledSession = _data.Sessions.FirstOrDefault(l => l.BillingDocumentId == null);
+            Assert.IsNotNull(unbilledSession);
 
-            await _repository.AssignLessonsToBillAsync(targetBill.Id, [unbilledLesson.Id]);
+            await _repository.AssignSessionsToBillAsync(targetBill.Id, [unbilledSession.Id]);
 
-            var lessonsFromBill = (await _repository.GetLessonsFromBillAsync(targetBill.Id)).ToList();
-            Assert.IsTrue(lessonsFromBill.Any(l => l.Id == unbilledLesson.Id));
+            var sessionsFromBill = (await _repository.GetSessionsFromBillAsync(targetBill.Id)).ToList();
+            Assert.IsTrue(sessionsFromBill.Any(l => l.Id == unbilledSession.Id));
         }
 
         [TestMethod]
-        public async Task AssignLessonsToBillAsync_UnknownBill_ThrowsKeyNotFoundException()
+        public async Task AssignSessionsToBillAsync_UnknownBill_ThrowsKeyNotFoundException()
         {
-            var unbilledLesson = _data.Lessons.First(l => l.BillingDocumentId == null);
+            var unbilledSession = _data.Sessions.First(l => l.BillingDocumentId == null);
 
             await Assert.ThrowsAsync<KeyNotFoundException>(async () =>
             {
-                await _repository.AssignLessonsToBillAsync(Guid.NewGuid(), [unbilledLesson.Id]);
+                await _repository.AssignSessionsToBillAsync(Guid.NewGuid(), [unbilledSession.Id]);
             });
         }
 

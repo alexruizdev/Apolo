@@ -43,7 +43,7 @@ namespace Apolo.Tests.Data
             // Assert
             Assert.HasCount(1, results);
 
-            Assert.AreEqual($"French Lessons - Chloe - Chloe Dubois", results[0].Display);
+            Assert.AreEqual($"French Sessions - Chloe - Chloe Dubois", results[0].Display);
             Assert.AreEqual(_data.Services[0].Id, results[0].ServiceId);
             Assert.AreEqual(55, results[0].Price!.Value);
             Assert.AreEqual(60, results[0].DurationMinutes);

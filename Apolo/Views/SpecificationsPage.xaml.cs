@@ -74,7 +74,7 @@ public sealed partial class SpecificationsPage : Page
 
     }
 
-    private async void CreateLesson_Click(object sender, RoutedEventArgs _)
+    private async void CreateSession_Click(object sender, RoutedEventArgs _)
     {
         if (sender is not Button btn)
             return;
@@ -82,7 +82,7 @@ public sealed partial class SpecificationsPage : Page
         if (btn.DataContext is not SpecificationViewModel item)
             return;
 
-        var formControl = new LessonFormDialog(ViewModel, item.ToSummary());
+        var formControl = new SessionFormDialog(ViewModel, item.ToSummary());
 
         var dialog = new ContentDialog()
         {
@@ -113,7 +113,7 @@ public sealed partial class SpecificationsPage : Page
         var result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Primary)
         {
-            await ViewModel.AddLessonAsync(formControl.ViewModel.Lesson);
+            await ViewModel.AddSessionAsync(formControl.ViewModel.Session);
             await ViewModel.RefreshSpecifications(); // Refresh the specifications to update the usage count
         }
     }

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Models
 {
-    public sealed record LessonLine(
+    public sealed record SessionLine(
         Guid Id,
         Guid StudentId,
         DateOnly Date,
@@ -15,7 +15,7 @@ namespace Models
         bool IsLateCancellation = false)
     { }
 
-    public sealed record LessonSummary (
+    public sealed record SessionSummary (
         Guid Id,
         DateOnly Date,
         string Name,
@@ -36,9 +36,9 @@ namespace Models
         string? Notes,
         bool IsLateCancellation = false)
     {
-        public string ShortNote => Lesson.Truncate(Notes, 70);
+        public string ShortNote => Session.Truncate(Notes, 70);
     }
-    public sealed class Lesson
+    public sealed class Session
     {
         public Guid Id { get; set; } = Guid.NewGuid();
 
@@ -65,7 +65,7 @@ namespace Models
         public string? Notes { get; set; }
         public bool IsLateCancellation { get; private set; }
 
-        public Lesson(DateOnly date, string name, bool isPaid, Guid studentId, Guid? billingDocumentId, 
+        public Session(DateOnly date, string name, bool isPaid, Guid studentId, Guid? billingDocumentId, 
             int? durationMinutes, decimal basePrice, 
             bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal priceRounding, string? notes, bool isLateCancellation = false)
         {
@@ -86,7 +86,7 @@ namespace Models
             FinalPrice = GetPrice();
         }
 
-        // We allow to update lesson core information when is not paid
+        // We allow to update session core information when is not paid
         public bool Set(int? duration, decimal price, bool online, decimal travel, bool weekend, decimal fee, decimal priceRounding, bool isLateCancellation = false)
         {
             if (IsPaid || BillingDocumentId is not null)

@@ -14,7 +14,7 @@ namespace Apolo.Controls
             ViewModel = viewModel;
         }
 
-        public SpecificationFormDialog(LessonsBaseViewModel parentVM)
+        public SpecificationFormDialog(SessionsBaseViewModel parentVM)
             : this(new SpecificationFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
@@ -23,7 +23,7 @@ namespace Apolo.Controls
         {
         }
 
-        public SpecificationFormDialog(LessonsBaseViewModel parentVM, SpecificationSummary specification)
+        public SpecificationFormDialog(SessionsBaseViewModel parentVM, SpecificationSummary specification)
             : this(new SpecificationFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
@@ -33,7 +33,7 @@ namespace Apolo.Controls
         {
         }
 
-        public SpecificationFormDialog(LessonsBaseViewModel parentVM, SpecificationViewModel specification)
+        public SpecificationFormDialog(SessionsBaseViewModel parentVM, SpecificationViewModel specification)
             : this(new SpecificationFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,

@@ -105,7 +105,7 @@
                             <Button x:Uid="Common/EditSpecification" Style="{StaticResource RowActionButtonStyle}" Click="EditSpecification_Click" IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
                                 <SymbolIcon Symbol="Edit" />
                             </Button>
-                            <Button x:Uid="Common/CreateLesson" Style="{StaticResource RowActionButtonStyle}" Click="CreateLesson_Click" IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
+                            <Button x:Uid="Common/CreateSession" Style="{StaticResource RowActionButtonStyle}" Click="CreateSession_Click" IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
                                 <SymbolIcon Symbol="Calendar" />
                             </Button>
                             <Button x:Uid="Common/DeleteSpecification" Style="{StaticResource RowDeleteButtonStyle}" Click="DeleteSpecification_Click" IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">

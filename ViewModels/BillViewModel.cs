@@ -3,24 +3,24 @@ using Models;
 
 namespace ViewModels
 {
-    public partial class InvoiceLine(LessonLine lesson) : ObservableObject
+    public partial class InvoiceLine(SessionLine session) : ObservableObject
     {
-        public Guid Id { get; } = lesson.Id;
-        public Guid StudentId { get; } = lesson.StudentId;
-        public DateOnly Date { get; } = lesson.Date;
-        public string Name { get; } = lesson.Name;
-        public string StudentName { get; } = lesson.StudentName;
-        public decimal Price { get; } = lesson.FinalPrice;
-        public int? DurationMinutes { get; } = lesson.DurationMinutes;
-        public bool IsLateCancellation { get; } = lesson.IsLateCancellation;
+        public Guid Id { get; } = session.Id;
+        public Guid StudentId { get; } = session.StudentId;
+        public DateOnly Date { get; } = session.Date;
+        public string Name { get; } = session.Name;
+        public string StudentName { get; } = session.StudentName;
+        public decimal Price { get; } = session.FinalPrice;
+        public int? DurationMinutes { get; } = session.DurationMinutes;
+        public bool IsLateCancellation { get; } = session.IsLateCancellation;
 
         [ObservableProperty]
-        private bool _isPaid = lesson.IsPaid;
+        private bool _isPaid = session.IsPaid;
 
         [ObservableProperty]
         private bool _isSelected;
 
-        public LessonLine ToLessonLine() => new(
+        public SessionLine ToSessionLine() => new(
             Id, StudentId, Date, Name, StudentName, Price, IsPaid, DurationMinutes, IsLateCancellation);
     }
 
@@ -76,24 +76,24 @@ namespace ViewModels
         [NotifyPropertyChangedFor(nameof(IrpfAmount))]
         [NotifyPropertyChangedFor(nameof(NegativeIrpfAmount))]
         [NotifyPropertyChangedFor(nameof(InvoiceTotal))]
-        private decimal _lessonsTotal;
+        private decimal _sessionsTotal;
 
         [ObservableProperty]
-        private int _lessonCount;
+        private int _sessionCount;
 
         [ObservableProperty]
         private bool _isPaid;
 
         public DateTime CreatedUTC => Date.ToDateTime(_createdTime);
-        public decimal TotalPrice => LessonsTotal + Tip;
+        public decimal TotalPrice => SessionsTotal + Tip;
         public decimal IvaAmount => IvaPercent > 0
-            ? Math.Round(LessonsTotal * IvaPercent / 100m, 2, MidpointRounding.AwayFromZero)
+            ? Math.Round(SessionsTotal * IvaPercent / 100m, 2, MidpointRounding.AwayFromZero)
             : 0m;
         public decimal IrpfAmount => IrpfPercent > 0
-            ? Math.Round(LessonsTotal * IrpfPercent / 100m, 2, MidpointRounding.AwayFromZero)
+            ? Math.Round(SessionsTotal * IrpfPercent / 100m, 2, MidpointRounding.AwayFromZero)
             : 0m;
         public decimal NegativeIrpfAmount => -IrpfAmount;
-        public decimal InvoiceTotal => LessonsTotal + IvaAmount - IrpfAmount;
+        public decimal InvoiceTotal => SessionsTotal + IvaAmount - IrpfAmount;
         public bool HasTip => Tip > 0;
         public bool HasIva => IvaPercent > 0;
         public bool HasIrpf => IrpfPercent > 0;
@@ -149,8 +149,8 @@ namespace ViewModels
             Tip = b.Tip;
             IrpfPercent = b.IrpfPercent;
             IvaPercent = b.IvaPercent;
-            LessonsTotal = b.LessonsTotal;
-            LessonCount = b.LessonCount;
+            SessionsTotal = b.SessionsTotal;
+            SessionCount = b.SessionCount;
             IsPaid = b.IsPaid;
         }
 
@@ -166,13 +166,13 @@ namespace ViewModels
             Tip = other.Tip;
             IrpfPercent = other.IrpfPercent;
             IvaPercent = other.IvaPercent;
-            LessonsTotal = other.LessonsTotal;
-            LessonCount = other.LessonCount;
+            SessionsTotal = other.SessionsTotal;
+            SessionCount = other.SessionCount;
             IsPaid = other.IsPaid;
         }
 
         public BillSummary ToSummary() => new(
-            Id, PayerId, Type, SequenceNumber, Name, CreatedUTC, Tip, IrpfPercent, PayerName, LessonsTotal, LessonCount, IsPaid, IvaPercent);
+            Id, PayerId, Type, SequenceNumber, Name, CreatedUTC, Tip, IrpfPercent, PayerName, SessionsTotal, SessionCount, IsPaid, IvaPercent);
 
         public List<string> Validate(IStringLocalizer loc)
         {

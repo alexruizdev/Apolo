@@ -5,14 +5,14 @@ using ViewModels;
 namespace Apolo.Tests.ViewModels
 {
     [TestClass]
-    public class LessonNewFormViewModelTests
+    public class SessionNewFormViewModelTests
     {
         private Mock<IUserProfileService> _mockUserProfileService = null!;
         private Mock<IStringLocalizer> _localizerMock = null!;
         private List<StudentOption> _students = null!;
         private List<ServiceSummary> _services = null!;
         private IEnumerable<SpecificationOption> _specificationsToReturn = [];
-        private LessonFormViewModel _formViewModel = null!;
+        private SessionFormViewModel _formViewModel = null!;
 
         [TestInitialize]
         public void TestInit()
@@ -33,7 +33,7 @@ namespace Apolo.Tests.ViewModels
             _services = data.ServiceSummaries;
             _specificationsToReturn = [];
 
-            _formViewModel = new LessonFormViewModel(
+            _formViewModel = new SessionFormViewModel(
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
                 _students,
@@ -60,12 +60,12 @@ namespace Apolo.Tests.ViewModels
             // Default service - first in the list
             Assert.IsNotNull(_formViewModel.SelectedService);
             Assert.AreEqual("Math Tutoring", _formViewModel.SelectedService.Name);
-            Assert.AreEqual("Math Tutoring", _formViewModel.Lesson.Name);
-            Assert.AreEqual(40m, _formViewModel.Lesson.BasePrice);
-            Assert.AreEqual(60, _formViewModel.Lesson.DurationMinutes);
-            Assert.IsFalse(_formViewModel.Lesson.IsOnline);
-            Assert.IsFalse(_formViewModel.Lesson.IsWeekendOrHoliday);
-            Assert.IsNull(_formViewModel.Lesson.Notes);
+            Assert.AreEqual("Math Tutoring", _formViewModel.Session.Name);
+            Assert.AreEqual(40m, _formViewModel.Session.BasePrice);
+            Assert.AreEqual(60, _formViewModel.Session.DurationMinutes);
+            Assert.IsFalse(_formViewModel.Session.IsOnline);
+            Assert.IsFalse(_formViewModel.Session.IsWeekendOrHoliday);
+            Assert.IsNull(_formViewModel.Session.Notes);
 
             // Get specifications
             var specification = new SpecificationOption(Guid.NewGuid(), "Exam Preparation Package - Alice",
@@ -85,13 +85,13 @@ namespace Apolo.Tests.ViewModels
             _formViewModel.SelectedSpecification = _formViewModel.Specifications[0];
             Assert.IsNotNull(_formViewModel.SelectedService);
             Assert.AreEqual("Exam Preparation Package", _formViewModel.SelectedService.Name);
-            Assert.AreEqual("Exam Preparation Package", _formViewModel.Lesson.Name);
-            Assert.AreEqual(150m, _formViewModel.Lesson.BasePrice);
-            Assert.IsFalse(_formViewModel.Lesson.IsPricePerHour);
-            Assert.AreEqual(0, _formViewModel.Lesson.DurationMinutes);
-            Assert.IsTrue(_formViewModel.Lesson.IsOnline);
-            Assert.IsTrue(_formViewModel.Lesson.IsWeekendOrHoliday);
-            Assert.IsNull(_formViewModel.Lesson.Notes);
+            Assert.AreEqual("Exam Preparation Package", _formViewModel.Session.Name);
+            Assert.AreEqual(150m, _formViewModel.Session.BasePrice);
+            Assert.IsFalse(_formViewModel.Session.IsPricePerHour);
+            Assert.AreEqual(0, _formViewModel.Session.DurationMinutes);
+            Assert.IsTrue(_formViewModel.Session.IsOnline);
+            Assert.IsTrue(_formViewModel.Session.IsWeekendOrHoliday);
+            Assert.IsNull(_formViewModel.Session.Notes);
 
             Assert.IsTrue(_formViewModel.IsPrimaryButtonEnabled);
 
@@ -105,11 +105,11 @@ namespace Apolo.Tests.ViewModels
     }
 
     [TestClass]
-    public class LessonEditFormViewModelTests
+    public class SessionEditFormViewModelTests
     {
         private Mock<IUserProfileService> _mockUserProfileService = null!;
         private Mock<IStringLocalizer> _localizerMock = null!;
-        private LessonFormViewModel _formViewModel = null!;
+        private SessionFormViewModel _formViewModel = null!;
 
         [TestInitialize]
         public void TestInit()
@@ -129,15 +129,15 @@ namespace Apolo.Tests.ViewModels
             var students = data.StudentOptions;
             var services = data.ServiceSummaries;
 
-            var lesson = new LessonSummary(Guid.NewGuid(), new DateOnly(2024, 6, 10), "Math Tutoring - Alice", 45m, false, students[0].Id,
+            var session = new SessionSummary(Guid.NewGuid(), new DateOnly(2024, 6, 10), "Math Tutoring - Alice", 45m, false, students[0].Id,
                 "Alice Doe", null, string.Empty, true, 90, 30m, true, 5m, false, 10m, 0.5m, "Small note.");
 
-            _formViewModel = new LessonFormViewModel(
+            _formViewModel = new SessionFormViewModel(
                 _localizerMock.Object,
                 _mockUserProfileService.Object,
                 students,
                 services,
-                lesson);
+                session);
         }
 
         [TestMethod]
@@ -159,25 +159,25 @@ namespace Apolo.Tests.ViewModels
 
             // Default service - first in the list
             Assert.IsNull(_formViewModel.SelectedService);
-            Assert.AreEqual("Math Tutoring - Alice", _formViewModel.Lesson.Name);
-            Assert.AreEqual(30m, _formViewModel.Lesson.BasePrice);
-            Assert.AreEqual(90, _formViewModel.Lesson.DurationMinutes);
-            Assert.IsTrue(_formViewModel.Lesson.IsOnline);
-            Assert.IsFalse(_formViewModel.Lesson.IsWeekendOrHoliday);
-            Assert.AreEqual("Small note.", _formViewModel.Lesson.Notes);
-            Assert.AreEqual(5m, _formViewModel.Lesson.TravelAllowance);
-            Assert.AreEqual(10m, _formViewModel.Lesson.WeekendFee);
-            Assert.AreEqual(new DateOnly(2024, 6, 10), _formViewModel.Lesson.Date);
+            Assert.AreEqual("Math Tutoring - Alice", _formViewModel.Session.Name);
+            Assert.AreEqual(30m, _formViewModel.Session.BasePrice);
+            Assert.AreEqual(90, _formViewModel.Session.DurationMinutes);
+            Assert.IsTrue(_formViewModel.Session.IsOnline);
+            Assert.IsFalse(_formViewModel.Session.IsWeekendOrHoliday);
+            Assert.AreEqual("Small note.", _formViewModel.Session.Notes);
+            Assert.AreEqual(5m, _formViewModel.Session.TravelAllowance);
+            Assert.AreEqual(10m, _formViewModel.Session.WeekendFee);
+            Assert.AreEqual(new DateOnly(2024, 6, 10), _formViewModel.Session.Date);
 
             // Errors
-            _formViewModel.Lesson.DurationMinutes = 0;
+            _formViewModel.Session.DurationMinutes = 0;
             Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
             Assert.IsTrue(_formViewModel.OpenInfoBar);
-            _formViewModel.Lesson.DurationMinutes = 60;
-            _formViewModel.Lesson.BasePrice = 0;
+            _formViewModel.Session.DurationMinutes = 60;
+            _formViewModel.Session.BasePrice = 0;
             Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
-            _formViewModel.Lesson.BasePrice = 60;
-            _formViewModel.Lesson.Name = "";
+            _formViewModel.Session.BasePrice = 60;
+            _formViewModel.Session.Name = "";
             Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
         }
     }

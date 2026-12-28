@@ -4,18 +4,18 @@ using ViewModels;
 
 namespace Apolo.Controls
 {
-    public sealed partial class LessonFormDialog : UserControl
+    public sealed partial class SessionFormDialog : UserControl
     {
-        public LessonFormViewModel ViewModel { get; }
+        public SessionFormViewModel ViewModel { get; }
 
-        public LessonFormDialog(LessonFormViewModel viewModel)
+        public SessionFormDialog(SessionFormViewModel viewModel)
         {
             InitializeComponent();
             ViewModel = viewModel;
         }
 
-        public LessonFormDialog(LessonsBaseViewModel parentVM)
-            : this(new LessonFormViewModel(
+        public SessionFormDialog(SessionsBaseViewModel parentVM)
+            : this(new SessionFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
                 parentVM.Students,
@@ -24,19 +24,19 @@ namespace Apolo.Controls
         {
         }
 
-        public LessonFormDialog(LessonsBaseViewModel parentVM, LessonViewModel lesson)
-            : this(new LessonFormViewModel(
+        public SessionFormDialog(SessionsBaseViewModel parentVM, SessionViewModel session)
+            : this(new SessionFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
                 parentVM.Students,
                 parentVM.Services,
-                lesson,
+                session,
                 parentVM.GetSpecificationOptionsAsync))
         {
         }
 
-        public LessonFormDialog(LessonsBaseViewModel parentVM, SpecificationSummary spec)
-            : this(new LessonFormViewModel(
+        public SessionFormDialog(SessionsBaseViewModel parentVM, SpecificationSummary spec)
+            : this(new SessionFormViewModel(
                 parentVM._loc,
                 parentVM._userProfileService,
                 parentVM.Students,

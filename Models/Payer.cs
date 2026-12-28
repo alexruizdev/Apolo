@@ -18,11 +18,11 @@ namespace Models
     {
         public Guid PayerId { get; set; }
         public string PayerName { get; set; } = string.Empty;
-        public DateOnly? LastLessonDate { get; set; }
+        public DateOnly? LastSessionDate { get; set; }
 
         // Helper to show a friendly string in the UI
-        public string Display => PayerName + (LastLessonDate.HasValue
-            ? string.Create(CultureInfo.InvariantCulture, $" - Last activity: {LastLessonDate.Value:dd/MM/yyyy}")
+        public string Display => PayerName + (LastSessionDate.HasValue
+            ? string.Create(CultureInfo.InvariantCulture, $" - Last activity: {LastSessionDate.Value:dd/MM/yyyy}")
             : " - No recorded activity");
     }
 

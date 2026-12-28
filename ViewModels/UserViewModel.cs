@@ -32,7 +32,7 @@ namespace ViewModels
         [ObservableProperty] bool developerMode = false;
         [ObservableProperty] decimal priceRounding = 0.5m;
         [ObservableProperty] string currency = CurrencyHelper.DefaultCurrencyCode;
-        [ObservableProperty] string lessonTerm = string.Empty;
+        [ObservableProperty] string sessionTerm = string.Empty;
         [ObservableProperty] string studentTerm = string.Empty;
 
         // Invoice Columns
@@ -70,7 +70,7 @@ namespace ViewModels
             // Billing Document Configuration
             ShowIvaDisclaimer = p.ShowIvaDisclaimer;
             GenerateTicketWithInvoice = p.GenerateTicketWithInvoice;
-            LessonTerm = p.LessonTerm;
+            SessionTerm = p.SessionTerm;
             StudentTerm = p.StudentTerm;
             ShowInvoiceDateColumn = p.ShowInvoiceDateColumn;
             ShowInvoiceConceptColumn = p.ShowInvoiceConceptColumn;
@@ -127,7 +127,7 @@ namespace ViewModels
                 // Billing Document Configuration
                 ShowIvaDisclaimer = ShowIvaDisclaimer,
                 GenerateTicketWithInvoice = GenerateTicketWithInvoice,
-                LessonTerm = LessonTerm,
+                SessionTerm = SessionTerm,
                 StudentTerm = StudentTerm,
                 ShowInvoiceDateColumn = ShowInvoiceDateColumn,
                 ShowInvoiceConceptColumn = ShowInvoiceConceptColumn,

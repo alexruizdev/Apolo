@@ -54,7 +54,7 @@ namespace Apolo.Tests.ViewModels
 
             // Mock repository
             _repositoryMock.Setup(r => r.GetTotalUnpaidAmountAsync()).ReturnsAsync(595);
-            _repositoryMock.Setup(r => r.GetMonthlyLessonCountAsync(2025, 9)).ReturnsAsync(10);
+            _repositoryMock.Setup(r => r.GetMonthlySessionCountAsync(2025, 9)).ReturnsAsync(10);
             _repositoryMock.Setup(r => r.GetMonthlyEarningsAsync(2025, 9)).ReturnsAsync(1650);
             _repositoryMock.Setup(r => r.GetMonthlyEarningsAsync(2025, 8)).ReturnsAsync(1935.5m);
             _repositoryMock.Setup(r => r.GetYearlyIncomeTrendAsync(2025)).ReturnsAsync(current);
@@ -68,8 +68,8 @@ namespace Apolo.Tests.ViewModels
             _repositoryMock.Verify(r => r.GetTotalUnpaidAmountAsync(), Times.Once);
             Assert.AreEqual(595, _viewModel.TotalUnpaidAmount);
 
-            _repositoryMock.Verify(r => r.GetMonthlyLessonCountAsync(2025, 9), Times.Once);
-            Assert.AreEqual(10, _viewModel.LessonsThisMonth);
+            _repositoryMock.Verify(r => r.GetMonthlySessionCountAsync(2025, 9), Times.Once);
+            Assert.AreEqual(10, _viewModel.SessionsThisMonth);
 
             _repositoryMock.Verify(r => r.GetMonthlyEarningsAsync(2025, 9), Times.Once);
             Assert.AreEqual(1650, _viewModel.CurrentMonthEarnings);

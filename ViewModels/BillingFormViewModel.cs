@@ -9,10 +9,10 @@ namespace ViewModels
 {
     public partial class BillingFormViewModel : BaseViewModel
     {
-        private readonly Func<Guid, Task<IEnumerable<LessonLine>>> _getUnbilledLessonsAsync;
-        private readonly Func<Guid, Task<IEnumerable<LessonLine>>> _getBillLessonsAsync;
+        private readonly Func<Guid, Task<IEnumerable<SessionLine>>> _getUnbilledSessionsAsync;
+        private readonly Func<Guid, Task<IEnumerable<SessionLine>>> _getBillSessionsAsync;
         private readonly Func<DocumentType, int, Task<int>> _getNextSequenceNumberAsync;
-        private readonly HashSet<Guid> _initialBillLessonIds = [];
+        private readonly HashSet<Guid> _initialBillSessionIds = [];
         private readonly Dictionary<Guid, bool> _initialPaidStates = [];
         private int _lastSequenceYear;
 
@@ -35,19 +35,19 @@ namespace ViewModels
         [ObservableProperty]
         private PayerOption? _selectedPayer;
 
-        public ObservableCollection<InvoiceLine> BillLessons { get; } = [];
-        public ObservableCollection<InvoiceLine> AvailableLessons { get; } = [];
+        public ObservableCollection<InvoiceLine> BillSessions { get; } = [];
+        public ObservableCollection<InvoiceLine> AvailableSessions { get; } = [];
 
-        public bool HasBillLessons => BillLessons.Count > 0;
-        public bool HasNoBillLessons => BillLessons.Count == 0;
-        public bool HasAvailableLessons => AvailableLessons.Count > 0;
-        public bool HasNoAvailableLessons => AvailableLessons.Count == 0;
+        public bool HasBillSessions => BillSessions.Count > 0;
+        public bool HasNoBillSessions => BillSessions.Count == 0;
+        public bool HasAvailableSessions => AvailableSessions.Count > 0;
+        public bool HasNoAvailableSessions => AvailableSessions.Count == 0;
 
         public BillingFormViewModel(
             BillViewModel bill,
             IEnumerable<PayerOption> payers,
-            Func<Guid, Task<IEnumerable<LessonLine>>> getUnbilledLessonsAsync,
-            Func<Guid, Task<IEnumerable<LessonLine>>> getBillLessonsAsync,
+            Func<Guid, Task<IEnumerable<SessionLine>>> getUnbilledSessionsAsync,
+            Func<Guid, Task<IEnumerable<SessionLine>>> getBillSessionsAsync,
             Func<DocumentType, int, Task<int>> getNextSequenceNumberAsync,
             IStringLocalizer stringLocalizer,
             IUserProfileService userProfileService,
@@ -56,8 +56,8 @@ namespace ViewModels
         {
             Bill = bill;
             _isEditMode = isEditMode;
-            _getUnbilledLessonsAsync = getUnbilledLessonsAsync;
-            _getBillLessonsAsync = getBillLessonsAsync;
+            _getUnbilledSessionsAsync = getUnbilledSessionsAsync;
+            _getBillSessionsAsync = getBillSessionsAsync;
             _getNextSequenceNumberAsync = getNextSequenceNumberAsync;
             _lastSequenceYear = Bill.Date.Year;
 
@@ -66,8 +66,8 @@ namespace ViewModels
                 Payers.Add(payer);
             }
 
-            BillLessons.CollectionChanged += OnBillLessonsCollectionChanged;
-            AvailableLessons.CollectionChanged += OnAvailableLessonsCollectionChanged;
+            BillSessions.CollectionChanged += OnBillSessionsCollectionChanged;
+            AvailableSessions.CollectionChanged += OnAvailableSessionsCollectionChanged;
             Bill.PropertyChanged += OnBillPropertyChanged;
 
             if (isEditMode)
@@ -108,37 +108,37 @@ namespace ViewModels
             IsBusy = true;
             try
             {
-                var billLines = await _getBillLessonsAsync(Bill.Id);
+                var billLines = await _getBillSessionsAsync(Bill.Id);
                 var unbilledLines = Bill.PayerId != Guid.Empty
-                    ? await _getUnbilledLessonsAsync(Bill.PayerId)
+                    ? await _getUnbilledSessionsAsync(Bill.PayerId)
                     : [];
 
-                ClearBillLessons();
-                AvailableLessons.Clear();
-                _initialBillLessonIds.Clear();
+                ClearBillSessions();
+                AvailableSessions.Clear();
+                _initialBillSessionIds.Clear();
                 _initialPaidStates.Clear();
 
                 foreach (var line in billLines)
                 {
                     var invoiceLine = new InvoiceLine(line);
-                    _initialBillLessonIds.Add(invoiceLine.Id);
+                    _initialBillSessionIds.Add(invoiceLine.Id);
                     _initialPaidStates[invoiceLine.Id] = invoiceLine.IsPaid;
-                    BillLessons.Add(invoiceLine);
+                    BillSessions.Add(invoiceLine);
                 }
 
                 foreach (var line in unbilledLines)
                 {
-                    if (!_initialBillLessonIds.Contains(line.Id))
+                    if (!_initialBillSessionIds.Contains(line.Id))
                     {
-                        AvailableLessons.Add(new InvoiceLine(line));
+                        AvailableSessions.Add(new InvoiceLine(line));
                     }
                 }
 
-                UpdateBillTotalsFromLessons();
+                UpdateBillTotalsFromSessions();
             }
             catch (Exception)
             {
-                InfoMessage = _loc.Get(ResourceKeys.Billing.LoadBillLessonsError);
+                InfoMessage = _loc.Get(ResourceKeys.Billing.LoadBillSessionsError);
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }
@@ -154,105 +154,105 @@ namespace ViewModels
             if (IsEditMode)
                 return;
 
-            ClearBillLessons();
-            AvailableLessons.Clear();
+            ClearBillSessions();
+            AvailableSessions.Clear();
 
             if (value is null || value.Id == Guid.Empty)
             {
                 Bill.SetPayer(Guid.Empty, string.Empty);
-                UpdateBillTotalsFromLessons();
+                UpdateBillTotalsFromSessions();
                 ValidateForm();
                 return;
             }
 
             Bill.SetPayer(value.Id, value.FullName);
-            _ = LoadUnbilledLessonsForPayerAsync(value.Id);
+            _ = LoadUnbilledSessionsForPayerAsync(value.Id);
         }
 
-        private async Task LoadUnbilledLessonsForPayerAsync(Guid payerId)
+        private async Task LoadUnbilledSessionsForPayerAsync(Guid payerId)
         {
             IsBusy = true;
             try
             {
-                var unbilled = await _getUnbilledLessonsAsync(payerId);
-                AvailableLessons.Clear();
+                var unbilled = await _getUnbilledSessionsAsync(payerId);
+                AvailableSessions.Clear();
                 foreach (var line in unbilled)
                 {
-                    AvailableLessons.Add(new InvoiceLine(line));
+                    AvailableSessions.Add(new InvoiceLine(line));
                 }
             }
             catch (Exception)
             {
-                InfoMessage = _loc.Get(ResourceKeys.Billing.LoadLessonsError);
+                InfoMessage = _loc.Get(ResourceKeys.Billing.LoadSessionsError);
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }
             finally
             {
                 IsBusy = false;
-                UpdateBillTotalsFromLessons();
+                UpdateBillTotalsFromSessions();
                 ValidateForm();
             }
         }
 
         [RelayCommand]
-        public void AddLesson(InvoiceLine? line)
+        public void AddSession(InvoiceLine? line)
         {
-            if (line is null || !AvailableLessons.Remove(line))
+            if (line is null || !AvailableSessions.Remove(line))
                 return;
 
-            InsertSortedByDate(BillLessons, line);
-            UpdateBillTotalsFromLessons();
+            InsertSortedByDate(BillSessions, line);
+            UpdateBillTotalsFromSessions();
             ValidateForm();
         }
 
         [RelayCommand]
-        public void RemoveLesson(InvoiceLine? line)
+        public void RemoveSession(InvoiceLine? line)
         {
-            if (line is null || !BillLessons.Remove(line))
+            if (line is null || !BillSessions.Remove(line))
                 return;
 
-            InsertSortedByDate(AvailableLessons, line);
-            UpdateBillTotalsFromLessons();
+            InsertSortedByDate(AvailableSessions, line);
+            UpdateBillTotalsFromSessions();
             ValidateForm();
         }
 
         [RelayCommand]
-        public void AddAllLessons()
+        public void AddAllSessions()
         {
-            if (AvailableLessons.Count == 0)
+            if (AvailableSessions.Count == 0)
                 return;
 
-            var toMove = AvailableLessons.ToList();
-            AvailableLessons.Clear();
+            var toMove = AvailableSessions.ToList();
+            AvailableSessions.Clear();
             foreach (var line in toMove)
             {
-                InsertSortedByDate(BillLessons, line);
+                InsertSortedByDate(BillSessions, line);
             }
 
-            UpdateBillTotalsFromLessons();
+            UpdateBillTotalsFromSessions();
             ValidateForm();
         }
 
         [RelayCommand]
-        public void RemoveAllLessons()
+        public void RemoveAllSessions()
         {
-            if (BillLessons.Count == 0)
+            if (BillSessions.Count == 0)
                 return;
 
-            var toMove = BillLessons.ToList();
-            ClearBillLessons();
+            var toMove = BillSessions.ToList();
+            ClearBillSessions();
             foreach (var line in toMove)
             {
-                InsertSortedByDate(AvailableLessons, line);
+                InsertSortedByDate(AvailableSessions, line);
             }
 
-            UpdateBillTotalsFromLessons();
+            UpdateBillTotalsFromSessions();
             ValidateForm();
         }
 
         [RelayCommand]
-        public void ToggleLessonPayment(InvoiceLine? line)
+        public void ToggleSessionPayment(InvoiceLine? line)
         {
             if (line is null)
                 return;
@@ -263,7 +263,7 @@ namespace ViewModels
         [RelayCommand]
         public void MarkAllPaid()
         {
-            foreach (var line in BillLessons)
+            foreach (var line in BillSessions)
             {
                 line.IsPaid = true;
             }
@@ -272,27 +272,27 @@ namespace ViewModels
         [RelayCommand]
         public void MarkAllUnpaid()
         {
-            foreach (var line in BillLessons)
+            foreach (var line in BillSessions)
             {
                 line.IsPaid = false;
             }
         }
 
-        public List<Guid> GetSelectedLessonIds() => [.. BillLessons.Select(l => l.Id)];
+        public List<Guid> GetSelectedSessionIds() => [.. BillSessions.Select(l => l.Id)];
 
-        public List<Guid> GetAddedLessonIds() =>
-            [.. BillLessons.Where(l => !_initialBillLessonIds.Contains(l.Id)).Select(l => l.Id)];
+        public List<Guid> GetAddedSessionIds() =>
+            [.. BillSessions.Where(l => !_initialBillSessionIds.Contains(l.Id)).Select(l => l.Id)];
 
-        public List<Guid> GetRemovedLessonIds() =>
-            [.. _initialBillLessonIds.Where(id => BillLessons.All(l => l.Id != id))];
+        public List<Guid> GetRemovedSessionIds() =>
+            [.. _initialBillSessionIds.Where(id => BillSessions.All(l => l.Id != id))];
 
-        public List<Guid> GetLessonsMarkedPaidIds() =>
-            [.. BillLessons
+        public List<Guid> GetSessionsMarkedPaidIds() =>
+            [.. BillSessions
                 .Where(l => l.IsPaid && (!_initialPaidStates.TryGetValue(l.Id, out bool wasPaid) || !wasPaid))
                 .Select(l => l.Id)];
 
-        public List<Guid> GetLessonsMarkedUnpaidIds() =>
-            [.. BillLessons
+        public List<Guid> GetSessionsMarkedUnpaidIds() =>
+            [.. BillSessions
                 .Where(l => !l.IsPaid && _initialPaidStates.TryGetValue(l.Id, out bool wasPaid) && wasPaid)
                 .Select(l => l.Id)];
 
@@ -301,7 +301,7 @@ namespace ViewModels
             var errors = Bill.Validate(_loc);
 
             bool hasPayer = IsEditMode || (SelectedPayer is not null && SelectedPayer.Id != Guid.Empty);
-            bool hasLessons = BillLessons.Count > 0;
+            bool hasSessions = BillSessions.Count > 0;
 
             if (errors.Count > 0)
             {
@@ -309,9 +309,9 @@ namespace ViewModels
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }
-            else if (hasPayer && !hasLessons && IsEditMode)
+            else if (hasPayer && !hasSessions && IsEditMode)
             {
-                InfoMessage = _loc.Get(ResourceKeys.Billing.NoLessonsValidation);
+                InfoMessage = _loc.Get(ResourceKeys.Billing.NoSessionsValidation);
                 InfoBarType = InfoBarType.Warning;
                 OpenInfoBar = true;
             }
@@ -321,7 +321,7 @@ namespace ViewModels
             }
 
             UpdateDialogTitle();
-            IsPrimaryButtonEnabled = errors.Count == 0 && hasPayer && hasLessons;
+            IsPrimaryButtonEnabled = errors.Count == 0 && hasPayer && hasSessions;
             return IsPrimaryButtonEnabled;
         }
 
@@ -334,54 +334,54 @@ namespace ViewModels
             DialogTitle = $"{titlePrefix} — {CurrencyHelper.Format(Bill.InvoiceTotal, Currency)}";
         }
 
-        private void UpdateBillTotalsFromLessons()
+        private void UpdateBillTotalsFromSessions()
         {
-            Bill.LessonsTotal = BillLessons.Sum(l => l.Price);
-            Bill.LessonCount = BillLessons.Count;
-            Bill.IsPaid = BillLessons.Count > 0 && BillLessons.All(l => l.IsPaid);
+            Bill.SessionsTotal = BillSessions.Sum(l => l.Price);
+            Bill.SessionCount = BillSessions.Count;
+            Bill.IsPaid = BillSessions.Count > 0 && BillSessions.All(l => l.IsPaid);
         }
 
-        private void ClearBillLessons()
+        private void ClearBillSessions()
         {
-            foreach (var line in BillLessons)
+            foreach (var line in BillSessions)
             {
-                line.PropertyChanged -= OnLessonPropertyChanged;
+                line.PropertyChanged -= OnSessionPropertyChanged;
             }
-            BillLessons.Clear();
+            BillSessions.Clear();
         }
 
-        private void OnBillLessonsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void OnBillSessionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
             if (e.NewItems is not null)
             {
                 foreach (InvoiceLine line in e.NewItems)
                 {
-                    line.PropertyChanged += OnLessonPropertyChanged;
+                    line.PropertyChanged += OnSessionPropertyChanged;
                 }
             }
             if (e.OldItems is not null)
             {
                 foreach (InvoiceLine line in e.OldItems)
                 {
-                    line.PropertyChanged -= OnLessonPropertyChanged;
+                    line.PropertyChanged -= OnSessionPropertyChanged;
                 }
             }
 
-            OnPropertyChanged(nameof(HasBillLessons));
-            OnPropertyChanged(nameof(HasNoBillLessons));
+            OnPropertyChanged(nameof(HasBillSessions));
+            OnPropertyChanged(nameof(HasNoBillSessions));
         }
 
-        private void OnAvailableLessonsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        private void OnAvailableSessionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
         {
-            OnPropertyChanged(nameof(HasAvailableLessons));
-            OnPropertyChanged(nameof(HasNoAvailableLessons));
+            OnPropertyChanged(nameof(HasAvailableSessions));
+            OnPropertyChanged(nameof(HasNoAvailableSessions));
         }
 
-        private void OnLessonPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (e.PropertyName == nameof(InvoiceLine.IsPaid))
             {
-                Bill.IsPaid = BillLessons.Count > 0 && BillLessons.All(l => l.IsPaid);
+                Bill.IsPaid = BillSessions.Count > 0 && BillSessions.All(l => l.IsPaid);
             }
         }
 

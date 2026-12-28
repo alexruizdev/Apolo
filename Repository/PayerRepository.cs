@@ -27,7 +27,7 @@ namespace Repository
                     p.FirstName,
                     p.LastName,
                     Outstanding = p.Students
-                        .SelectMany(s => s.Lessons)
+                        .SelectMany(s => s.Sessions)
                         .Where(l => !l.IsPaid)
                         .Sum(l => (decimal?)l.FinalPrice) ?? 0m,
                     p.Address,
@@ -63,7 +63,7 @@ namespace Repository
                  .ToListAsync();
         }
 
-        public async Task<IEnumerable<PayerOption>> GetPayerOptionsByUnbilledLessons()
+        public async Task<IEnumerable<PayerOption>> GetPayerOptionsByUnbilledSessions()
         {
             return await _context.Payers
                  .AsNoTracking()
@@ -71,7 +71,7 @@ namespace Repository
                  {
                      Payer = p,
                      UnbilledCount = p.Students
-                         .SelectMany(s => s.Lessons)
+                         .SelectMany(s => s.Sessions)
                          .Count(l => l.BillingDocumentId == null && !l.IsPaid)
                  })
                  .OrderByDescending(x => x.UnbilledCount)

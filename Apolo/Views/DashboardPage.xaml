@@ -87,13 +87,13 @@
                 </StackPanel>
             </Border>
             
-            <!-- # Lessons -->
+            <!-- # Sessions -->
             <Border Grid.Column="2" Style="{StaticResource MetricBorder}">
                 <StackPanel>
-                    <TextBlock x:Uid="Dashboard/LessonsSelectedMonth"
+                    <TextBlock x:Uid="Dashboard/SessionsSelectedMonth"
                                Style="{StaticResource BodyStrongTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{x:Bind ViewModel.LessonsThisMonth, Mode=OneWay}"
+                    <TextBlock Text="{x:Bind ViewModel.SessionsThisMonth, Mode=OneWay}"
                                Style="{StaticResource TitleTextBlockStyle}"
                                Margin="0,4,0,0" />
                 </StackPanel>

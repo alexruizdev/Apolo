@@ -22,8 +22,8 @@ namespace Apolo.Controls
             ViewModel = new BillingFormViewModel(
                 newBill,
                 parentViewModel.Payers,
-                parentViewModel.GetUnbilledLessonsForPayerAsync,
-                parentViewModel.GetLessonsFromBillAsync,
+                parentViewModel.GetUnbilledSessionsForPayerAsync,
+                parentViewModel.GetSessionsFromBillAsync,
                 parentViewModel.GetNextSequenceNumberAsync,
                 parentViewModel._loc,
                 parentViewModel._userProfileService,
@@ -37,27 +37,27 @@ namespace Apolo.Controls
             ViewModel = new BillingFormViewModel(
                 editableCopy,
                 parentViewModel.Payers,
-                parentViewModel.GetUnbilledLessonsForPayerAsync,
-                parentViewModel.GetLessonsFromBillAsync,
+                parentViewModel.GetUnbilledSessionsForPayerAsync,
+                parentViewModel.GetSessionsFromBillAsync,
                 parentViewModel.GetNextSequenceNumberAsync,
                 parentViewModel._loc,
                 parentViewModel._userProfileService,
                 isEditMode: true);
         }
 
-        private void AddLesson_Click(object sender, RoutedEventArgs e)
+        private void AddSession_Click(object sender, RoutedEventArgs e)
         {
             if (sender is FrameworkElement element && element.DataContext is InvoiceLine line)
             {
-                ViewModel.AddLesson(line);
+                ViewModel.AddSession(line);
             }
         }
 
-        private void RemoveLesson_Click(object sender, RoutedEventArgs e)
+        private void RemoveSession_Click(object sender, RoutedEventArgs e)
         {
             if (sender is FrameworkElement element && element.DataContext is InvoiceLine line)
             {
-                ViewModel.RemoveLesson(line);
+                ViewModel.RemoveSession(line);
             }
         }
 
@@ -65,7 +65,7 @@ namespace Apolo.Controls
         {
             if (sender is FrameworkElement element && element.DataContext is InvoiceLine line)
             {
-                ViewModel.ToggleLessonPayment(line);
+                ViewModel.ToggleSessionPayment(line);
             }
         }
     }

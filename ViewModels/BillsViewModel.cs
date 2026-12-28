@@ -10,7 +10,7 @@ namespace Apolo.ViewModels
 {
     public partial class BillsViewModel(
         IBillingRepository billingRepository,
-        ILessonRepository lessonRepository,
+        ISessionRepository sessionRepository,
         IPayerRepository payerRepository,
         IWriter pdfWriter,
         IStringLocalizer stringLocalizer,
@@ -18,7 +18,7 @@ namespace Apolo.ViewModels
         : BaseViewModel(stringLocalizer, userProfileService)
     {
         private readonly IBillingRepository _billingRepository = billingRepository;
-        private readonly ILessonRepository _lessonRepository = lessonRepository;
+        private readonly ISessionRepository _sessionRepository = sessionRepository;
         private readonly IPayerRepository _payerRepository = payerRepository;
         private readonly IWriter _pdfWriter = pdfWriter;
         private string _lastExportFolder = string.Empty;
@@ -133,11 +133,11 @@ namespace Apolo.ViewModels
             await LoadAsync();
         }
 
-        public Task<IEnumerable<LessonLine>> GetUnbilledLessonsForPayerAsync(Guid payerId) =>
-            _billingRepository.GetUnbilledLessonsAsync(payerId);
+        public Task<IEnumerable<SessionLine>> GetUnbilledSessionsForPayerAsync(Guid payerId) =>
+            _billingRepository.GetUnbilledSessionsAsync(payerId);
 
-        public Task<IEnumerable<LessonLine>> GetLessonsFromBillAsync(Guid billId) =>
-            _billingRepository.GetLessonsFromBillAsync(billId);
+        public Task<IEnumerable<SessionLine>> GetSessionsFromBillAsync(Guid billId) =>
+            _billingRepository.GetSessionsFromBillAsync(billId);
 
         public Task<int> GetNextSequenceNumberAsync(DocumentType type, int year) =>
             _billingRepository.GetNextSequenceNumberAsync(type, year);
@@ -168,7 +168,7 @@ namespace Apolo.ViewModels
 
             try
             {
-                var selectedIds = form.GetSelectedLessonIds();
+                var selectedIds = form.GetSelectedSessionIds();
                 var created = await _billingRepository.CreateBillAsync(
                     form.Bill.PayerId,
                     selectedIds,
@@ -179,16 +179,16 @@ namespace Apolo.ViewModels
                     form.Bill.IrpfPercent,
                     form.Bill.IvaPercent);
 
-                var markPaid = form.GetLessonsMarkedPaidIds();
+                var markPaid = form.GetSessionsMarkedPaidIds();
                 if (markPaid.Count > 0)
                 {
-                    await _lessonRepository.UpdateLessonsPayment(markPaid, true);
+                    await _sessionRepository.UpdateSessionsPayment(markPaid, true);
                 }
 
-                var markUnpaid = form.GetLessonsMarkedUnpaidIds();
+                var markUnpaid = form.GetSessionsMarkedUnpaidIds();
                 if (markUnpaid.Count > 0)
                 {
-                    await _lessonRepository.UpdateLessonsPayment(markUnpaid, false);
+                    await _sessionRepository.UpdateSessionsPayment(markUnpaid, false);
                 }
 
                 var summary = await _billingRepository.GetBillSummaryAsync(created.Id);
@@ -222,10 +222,10 @@ namespace Apolo.ViewModels
 
             try
             {
-                var removedIds = form.GetRemovedLessonIds();
-                var addedIds = form.GetAddedLessonIds();
-                var markPaid = form.GetLessonsMarkedPaidIds();
-                var markUnpaid = form.GetLessonsMarkedUnpaidIds();
+                var removedIds = form.GetRemovedSessionIds();
+                var addedIds = form.GetAddedSessionIds();
+                var markPaid = form.GetSessionsMarkedPaidIds();
+                var markUnpaid = form.GetSessionsMarkedUnpaidIds();
 
                 await _billingRepository.UpdateBillAsync(
                     form.Bill.Id,
@@ -313,7 +313,7 @@ namespace Apolo.ViewModels
 
                 var doc = await _billingRepository.GetBill(bill.Id);
                 var payer = await _payerRepository.GetPayerSummaryNoOutstandingAsync(doc.PayerId);
-                var lessons = (await _billingRepository.GetLessonsFromBillAsync(bill.Id)).ToList();
+                var sessions = (await _billingRepository.GetSessionsFromBillAsync(bill.Id)).ToList();
 
                 var summary = Helper.ConverToBillSumary(doc);
                 string filePath = Path.Combine(billingFolder, $"{doc.DocumentNumber}.pdf");
@@ -321,17 +321,17 @@ namespace Apolo.ViewModels
 
                 if (doc.Type == DocumentType.Invoice)
                 {
-                    _pdfWriter.GenerateInvoice(doc.DocumentNumber, payer, lessons, userProfile, filePath, summary.Date, doc.IrpfPercent, doc.IvaPercent);
+                    _pdfWriter.GenerateInvoice(doc.DocumentNumber, payer, sessions, userProfile, filePath, summary.Date, doc.IrpfPercent, doc.IvaPercent);
 
                     if (Profile.GenerateTicketWithInvoice)
                     {
                         string ticketPath = Path.Combine(billingFolder, $"{doc.DocumentNumber}-list.pdf");
-                        _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, lessons, userProfile, ticketPath, summary.Date);
+                        _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, sessions, userProfile, ticketPath, summary.Date);
                     }
                 }
                 else
                 {
-                    _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, lessons, userProfile, filePath, summary.Date);
+                    _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, sessions, userProfile, filePath, summary.Date);
                 }
 
                 _lastExportFolder = billingFolder;
@@ -369,7 +369,7 @@ namespace Apolo.ViewModels
 
         private async Task RefreshPayerOptionsAsync()
         {
-            var payers = await _payerRepository.GetPayerOptionsByUnbilledLessons();
+            var payers = await _payerRepository.GetPayerOptionsByUnbilledSessions();
             Payers.Clear();
             foreach (var payer in payers)
             {

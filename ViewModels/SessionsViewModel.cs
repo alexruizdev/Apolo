@@ -8,11 +8,11 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class LessonsViewModel : LessonsBaseViewModel
+    public partial class SessionsViewModel : SessionsBaseViewModel
     {
         readonly ISpecificationRepository _specificationRepository;
 
-        public ObservableCollection<LessonViewModel> Lessons { get; } = [];
+        public ObservableCollection<SessionViewModel> Sessions { get; } = [];
 
         // Filter
         [ObservableProperty] private string _filterStudentName = string.Empty;
@@ -29,10 +29,10 @@ namespace Apolo.ViewModels
             FilterStartDate.HasValue ||
             FilterEndDate.HasValue;
 
-        public LessonsViewModel(ILessonRepository lessonRepository, IStudentRepository studentRepository, 
+        public SessionsViewModel(ISessionRepository sessionRepository, IStudentRepository studentRepository, 
             IServiceRepository serviceRepository, ISpecificationRepository specificationRepository, IUserProfileService userProfile,
             IStringLocalizer stringLocalizer)
-            : base(lessonRepository, studentRepository, serviceRepository, stringLocalizer, userProfile)
+            : base(sessionRepository, studentRepository, serviceRepository, stringLocalizer, userProfile)
         {
             _specificationRepository = specificationRepository;
             FilterStartDate = DateTimeOffset.Now.AddMonths(-2);
@@ -41,7 +41,7 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public override async Task LoadAsync()
         {
-            if (!SetEnterFunction(ResourceKeys.Lessons.LoadError)) return;
+            if (!SetEnterFunction(ResourceKeys.Sessions.LoadError)) return;
 
             await base.LoadAsync();
 
@@ -64,40 +64,40 @@ namespace Apolo.ViewModels
                 ? DateOnly.FromDateTime(FilterEndDate.Value.DateTime)
                 : null;
 
-            var items = await _lessonRepository.GetLessonsAsync(
+            var items = await _sessionRepository.GetSessionsAsync(
                 FilterStudentName,
                 FilterPayerName,
                 repoIsPaid,
                 repoStartDate,
                 repoEndDate);
 
-            Lessons.Clear();
-            foreach (var item in items) Lessons.Add(new LessonViewModel(item));
+            Sessions.Clear();
+            foreach (var item in items) Sessions.Add(new SessionViewModel(item));
 
             AreFiltersActive = CheckFilters;
 
-            SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.LoadSuccess, Lessons.Count)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.LoadSuccess, Sessions.Count)}.", InfoBarType.Success);
         }
 
-        public LessonViewModel GetLesson(Guid id) 
+        public SessionViewModel GetSession(Guid id) 
         {
-            var lesson = Lessons.FirstOrDefault(l => l.Id == id);
-            if (lesson is null)
+            var session = Sessions.FirstOrDefault(l => l.Id == id);
+            if (session is null)
             {
                 SetExitFunction();
-                throw new InvalidDataException(_loc.Get(ResourceKeys.Common.LessonNotLoaded));
+                throw new InvalidDataException(_loc.Get(ResourceKeys.Common.SessionNotLoaded));
             }
-            return lesson;
+            return session;
         }
 
         public async Task ChangePayment(Guid id)
         {
             if (!SetEnterFunction(ResourceKeys.Common.ChangePaymentError)) return;
 
-            var item = GetLesson(id);
+            var item = GetSession(id);
             try
             {
-                await _lessonRepository.UpdateLessonsPayment([id], !item.IsPaid);
+                await _sessionRepository.UpdateSessionsPayment([id], !item.IsPaid);
                 item.ChangePayment();
 
                 if (item.IsPaid)
@@ -111,10 +111,10 @@ namespace Apolo.ViewModels
             }
         }
 
-        public async Task DeleteLessonAsync(Guid id)
+        public async Task DeleteSessionAsync(Guid id)
         {
-            if (!SetEnterFunction(ResourceKeys.Lessons.DeleteError)) return;
-            var oldItem = GetLesson(id);
+            if (!SetEnterFunction(ResourceKeys.Sessions.DeleteError)) return;
+            var oldItem = GetSession(id);
 
             var errors = oldItem.IsDeletable(_loc);
             if (errors.Count != 0)
@@ -125,9 +125,9 @@ namespace Apolo.ViewModels
 
             try
             {
-                await _lessonRepository.DeleteAsync(id);
-                Lessons.Remove(oldItem);
-                SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.DeleteSuccess, oldItem.Name, oldItem.StudentName)}.", InfoBarType.Success);
+                await _sessionRepository.DeleteAsync(id);
+                Sessions.Remove(oldItem);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.DeleteSuccess, oldItem.Name, oldItem.StudentName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -135,24 +135,24 @@ namespace Apolo.ViewModels
             }
         }
 
-        public override async Task AddLessonAsync(LessonViewModel l)
+        public override async Task AddSessionAsync(SessionViewModel l)
         {
-            await base.AddLessonAsync(l);
+            await base.AddSessionAsync(l);
 
             // Add to UI
             if (InfoBarType == InfoBarType.Success)
             {
-                Lessons.Insert(0, l);
+                Sessions.Insert(0, l);
             }
         }
 
-        public override async Task UpdateLessonAsync(LessonViewModel l)
+        public override async Task UpdateSessionAsync(SessionViewModel l)
         {
-            if (!SetEnterFunction(ResourceKeys.Lessons.EditError)) return;
+            if (!SetEnterFunction(ResourceKeys.Sessions.EditError)) return;
 
-            var lesson = GetLesson(l.Id);
+            var session = GetSession(l.Id);
 
-            // Check if lesson can be edit
+            // Check if session can be edit
             var errors = l.IsEditable(_loc);
             if (errors.Count != 0)
             {
@@ -162,12 +162,12 @@ namespace Apolo.ViewModels
 
             try
             {
-                await _lessonRepository.UpdateLesson(l.GetLesson());
+                await _sessionRepository.UpdateSession(l.GetSession());
 
-                if (!ReferenceEquals(lesson, l))
-                    lesson.UpdateFrom(l);
+                if (!ReferenceEquals(session, l))
+                    session.UpdateFrom(l);
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.EditSuccess, l.Name)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.EditSuccess, l.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -183,7 +183,7 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task ClearFiltersAsync()
         {
-            if (!SetEnterFunction(ResourceKeys.Lessons.ClearFiltersError)) return;
+            if (!SetEnterFunction(ResourceKeys.Sessions.ClearFiltersError)) return;
 
             FilterStudentName = string.Empty;
             FilterPayerName = string.Empty;

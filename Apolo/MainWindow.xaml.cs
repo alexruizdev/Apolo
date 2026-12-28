@@ -18,7 +18,7 @@ namespace Apolo
 {
     public static class NavigationTags
     {
-        public const string Lessons = "lessons";
+        public const string Sessions = "sessions";
         public const string Invoicing = "invoicing";
         public const string Payers = "payers";
         public const string Students = "students";
@@ -89,7 +89,7 @@ namespace Apolo
             Loc.LanguageChanged += Loc_LanguageChanged;
             RootFrame.Navigated += RootFrame_Navigated;
             NavView.SelectedItem = NavView.MenuItems[0] as NavigationViewItem;
-            RootFrame.Navigate(typeof(LessonsPage));
+            RootFrame.Navigate(typeof(SessionsPage));
         }
 
         private void RootFrame_Navigated(object sender, NavigationEventArgs e)
@@ -183,8 +183,8 @@ namespace Apolo
             var tag = (args.SelectedItem as NavigationViewItem)?.Tag?.ToString();
             switch (tag)
             {
-                case NavigationTags.Lessons:
-                    RootFrame.Navigate(typeof(LessonsPage));
+                case NavigationTags.Sessions:
+                    RootFrame.Navigate(typeof(SessionsPage));
                     break;
                 case NavigationTags.Invoicing:
                     RootFrame.Navigate(typeof(InvoicesPage));

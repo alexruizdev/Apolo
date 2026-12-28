@@ -10,7 +10,7 @@ namespace Apolo.Tests.ViewModels
     public class BillsViewModelTests
     {
         private Mock<IBillingRepository> _mockBillingRepo = null!;
-        private Mock<ILessonRepository> _mockLessonRepo = null!;
+        private Mock<ISessionRepository> _mockSessionRepo = null!;
         private Mock<IPayerRepository> _mockPayerRepo = null!;
         private Mock<PDF.IWriter> _mockPdfWriter = null!;
         private Mock<IUserProfileService> _mockUserProfileService = null!;
@@ -21,7 +21,7 @@ namespace Apolo.Tests.ViewModels
         public void TestInit()
         {
             _mockBillingRepo = new Mock<IBillingRepository>();
-            _mockLessonRepo = new Mock<ILessonRepository>();
+            _mockSessionRepo = new Mock<ISessionRepository>();
             _mockPayerRepo = new Mock<IPayerRepository>();
             _mockPdfWriter = new Mock<PDF.IWriter>();
             _mockUserProfileService = new Mock<IUserProfileService>();
@@ -37,7 +37,7 @@ namespace Apolo.Tests.ViewModels
 
             _viewModel = new BillsViewModel(
                 _mockBillingRepo.Object,
-                _mockLessonRepo.Object,
+                _mockSessionRepo.Object,
                 _mockPayerRepo.Object,
                 _mockPdfWriter.Object,
                 _localizerMock.Object,
@@ -115,7 +115,7 @@ namespace Apolo.Tests.ViewModels
                 .Setup(r => r.GetBillsAsync("03", "Alice", DocumentType.Invoice, false, new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31)))
                 .ReturnsAsync(summaries);
             _mockPayerRepo
-                .Setup(r => r.GetPayerOptionsByUnbilledLessons())
+                .Setup(r => r.GetPayerOptionsByUnbilledSessions())
                 .ReturnsAsync(payerOptions);
 
             await _viewModel.LoadAsync();
@@ -157,7 +157,7 @@ namespace Apolo.Tests.ViewModels
                 .Setup(r => r.GetBillsAsync("", "", null, null, null, null))
                 .ReturnsAsync([]);
             _mockPayerRepo
-                .Setup(r => r.GetPayerOptionsByUnbilledLessons())
+                .Setup(r => r.GetPayerOptionsByUnbilledSessions())
                 .ReturnsAsync([]);
 
             await _viewModel.ClearFiltersAsync();
@@ -175,17 +175,17 @@ namespace Apolo.Tests.ViewModels
         public async Task AddBillAsync_CreatesBillAppliesPaymentChangesAndInsertsIntoCollection()
         {
             var payerId = Guid.NewGuid();
-            var lesson1 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 5), "Math", "Stu", 40m, false, 60);
+            var session1 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 5), "Math", "Stu", 40m, false, 60);
             var form = CreateForm(
                 new BillViewModel(Helper.NewBill()),
                 [new PayerOption(payerId, "Alice")],
-                [lesson1],
+                [session1],
                 [],
                 isEditMode: false);
 
             form.SelectedPayer = form.Payers[0];
-            form.AddAllLessons();
-            form.ToggleLessonPayment(form.BillLessons[0]); // mark Paid
+            form.AddAllSessions();
+            form.ToggleSessionPayment(form.BillSessions[0]); // mark Paid
             form.Bill.Tip = 10m;
             form.Bill.IrpfPercent = 15m;
             form.Bill.IvaPercent = 21m;
@@ -205,10 +205,10 @@ namespace Apolo.Tests.ViewModels
             var createdSummary = new BillSummary(createdDoc.Id, payerId, DocumentType.Invoice, 7, createdDoc.DocumentNumber, createdDoc.CreatedUTC, 10m, 15m, "Alice", 40m, 1, true, 21m);
 
             _mockBillingRepo
-                .Setup(r => r.CreateBillAsync(payerId, It.Is<List<Guid>>(ids => ids.SequenceEqual(new[] { lesson1.Id })), DocumentType.Invoice, form.Bill.CreatedUTC, 10m, 7, 15m, 21m))
+                .Setup(r => r.CreateBillAsync(payerId, It.Is<List<Guid>>(ids => ids.SequenceEqual(new[] { session1.Id })), DocumentType.Invoice, form.Bill.CreatedUTC, 10m, 7, 15m, 21m))
                 .ReturnsAsync(createdDoc);
             _mockBillingRepo.Setup(r => r.GetBillSummaryAsync(createdDoc.Id)).ReturnsAsync(createdSummary);
-            _mockPayerRepo.Setup(r => r.GetPayerOptionsByUnbilledLessons()).ReturnsAsync([]);
+            _mockPayerRepo.Setup(r => r.GetPayerOptionsByUnbilledSessions()).ReturnsAsync([]);
 
             await _viewModel.AddBillAsync(form);
 
@@ -217,23 +217,23 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual(50m, _viewModel.Bills[0].TotalPrice);
             Assert.IsTrue(_viewModel.Bills[0].IsPaid);
             Assert.AreEqual(InfoBarType.Success, _viewModel.InfoBarType);
-            _mockLessonRepo.Verify(r => r.UpdateLessonsPayment(It.Is<IEnumerable<Guid>>(ids => ids.Single() == lesson1.Id), true), Times.Once);
+            _mockSessionRepo.Verify(r => r.UpdateSessionsPayment(It.Is<IEnumerable<Guid>>(ids => ids.Single() == session1.Id), true), Times.Once);
         }
 
         [TestMethod]
         public async Task AddBillAsync_DuplicateSequence_FormatsSequenceTakenMessage()
         {
             var payerId = Guid.NewGuid();
-            var lesson1 = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 5), "Math", "Stu", 40m, false, 60);
+            var session1 = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 5), "Math", "Stu", 40m, false, 60);
             var form = CreateForm(
                 new BillViewModel(Helper.NewBill()),
                 [new PayerOption(payerId, "Alice")],
-                [lesson1],
+                [session1],
                 [],
                 isEditMode: false);
 
             form.SelectedPayer = form.Payers[0];
-            form.AddAllLessons();
+            form.AddAllSessions();
             form.Bill.SequenceNumber = 2;
 
             _mockBillingRepo
@@ -254,8 +254,8 @@ namespace Apolo.Tests.ViewModels
         {
             var billId = Guid.NewGuid();
             var payerId = Guid.NewGuid();
-            var existingLesson = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "L1", "Stu", 30m, false, 60);
-            var unbilledLesson = new LessonLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 2), "L2", "Stu", 40m, false, 60);
+            var existingSession = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "L1", "Stu", 30m, false, 60);
+            var unbilledSession = new SessionLine(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 2), "L2", "Stu", 40m, false, 60);
 
             var initialSummary = new BillSummary(billId, payerId, DocumentType.Invoice, 2, "03-2026-2", new DateTime(2026, 3, 15), 0m, 0m, "Alice", 30m, 1, false);
             var listVm = new BillViewModel(initialSummary);
@@ -264,14 +264,14 @@ namespace Apolo.Tests.ViewModels
             var form = CreateForm(
                 new BillViewModel(initialSummary),
                 [],
-                [unbilledLesson],
-                [existingLesson],
+                [unbilledSession],
+                [existingSession],
                 isEditMode: true);
 
             // Remove L1, Add L2, mark L2 paid, set Tip = 5
-            form.RemoveLesson(form.BillLessons.Single());
-            form.AddLesson(form.AvailableLessons.Single(l => l.Id == unbilledLesson.Id));
-            form.ToggleLessonPayment(form.BillLessons.Single());
+            form.RemoveSession(form.BillSessions.Single());
+            form.AddSession(form.AvailableSessions.Single(l => l.Id == unbilledSession.Id));
+            form.ToggleSessionPayment(form.BillSessions.Single());
             form.Bill.Tip = 5m;
             form.Bill.IrpfPercent = 15m;
             form.Bill.IvaPercent = 21m;
@@ -286,13 +286,13 @@ namespace Apolo.Tests.ViewModels
                     5m,
                     15m,
                     21m,
-                    It.Is<List<Guid>>(ids => ids.Single() == existingLesson.Id),
-                    It.Is<List<Guid>>(ids => ids.Single() == unbilledLesson.Id),
-                    It.Is<List<Guid>>(ids => ids.Single() == unbilledLesson.Id),
+                    It.Is<List<Guid>>(ids => ids.Single() == existingSession.Id),
+                    It.Is<List<Guid>>(ids => ids.Single() == unbilledSession.Id),
+                    It.Is<List<Guid>>(ids => ids.Single() == unbilledSession.Id),
                     It.Is<List<Guid>>(ids => ids.Count == 0)))
                 .ReturnsAsync(new BillingDocument(form.Bill.CreatedUTC) { Id = billId, PayerId = payerId, SequenceNumber = 3, Tip = 5m, IrpfPercent = 15m, IvaPercent = 21m });
             _mockBillingRepo.Setup(r => r.GetBillSummaryAsync(billId)).ReturnsAsync(updatedSummary);
-            _mockPayerRepo.Setup(r => r.GetPayerOptionsByUnbilledLessons()).ReturnsAsync([]);
+            _mockPayerRepo.Setup(r => r.GetPayerOptionsByUnbilledSessions()).ReturnsAsync([]);
 
             await _viewModel.UpdateBillAsync(form);
 
@@ -304,9 +304,9 @@ namespace Apolo.Tests.ViewModels
                 5m,
                 15m,
                 21m,
-                It.Is<List<Guid>>(ids => ids.Single() == existingLesson.Id),
-                It.Is<List<Guid>>(ids => ids.Single() == unbilledLesson.Id),
-                It.Is<List<Guid>>(ids => ids.Single() == unbilledLesson.Id),
+                It.Is<List<Guid>>(ids => ids.Single() == existingSession.Id),
+                It.Is<List<Guid>>(ids => ids.Single() == unbilledSession.Id),
+                It.Is<List<Guid>>(ids => ids.Single() == unbilledSession.Id),
                 It.Is<List<Guid>>(ids => ids.Count == 0)), Times.Once);
 
             Assert.AreEqual(45m, _viewModel.Bills[0].TotalPrice);
@@ -354,7 +354,7 @@ namespace Apolo.Tests.ViewModels
             var summary = new BillSummary(Guid.NewGuid(), Guid.NewGuid(), DocumentType.Invoice, 1, "03-2026-1", DateTime.Today, 0m, 0m, "Alice", 50m, 1, false);
             var vm = new BillViewModel(summary);
             _viewModel.Bills.Add(vm);
-            _mockPayerRepo.Setup(r => r.GetPayerOptionsByUnbilledLessons()).ReturnsAsync([]);
+            _mockPayerRepo.Setup(r => r.GetPayerOptionsByUnbilledSessions()).ReturnsAsync([]);
 
             await _viewModel.DeleteBillAsync(vm);
 
@@ -376,7 +376,7 @@ namespace Apolo.Tests.ViewModels
 
             Assert.AreEqual(InfoBarType.Error, _viewModel.InfoBarType);
             Assert.IsTrue(_viewModel.OpenInfoBar);
-            _mockPdfWriter.Verify(p => p.GenerateInvoice(It.IsAny<string>(), It.IsAny<PayerSummary>(), It.IsAny<IEnumerable<LessonLine>>(), It.IsAny<UserProfile>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<decimal?>()), Times.Never);
+            _mockPdfWriter.Verify(p => p.GenerateInvoice(It.IsAny<string>(), It.IsAny<PayerSummary>(), It.IsAny<IEnumerable<SessionLine>>(), It.IsAny<UserProfile>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<decimal?>()), Times.Never);
         }
 
         [TestMethod]
@@ -399,18 +399,18 @@ namespace Apolo.Tests.ViewModels
                 var doc = new BillingDocument(date) { Id = billId, PayerId = payerId, Type = DocumentType.Invoice, SequenceNumber = 4, IrpfPercent = 15m, IvaPercent = 21m };
                 var billVm = new BillViewModel(Helper.ConverToBillSumary(doc));
                 var payerSummary = new PayerSummary(payerId, "Alice", "Smith", 0m, null, null, null, null);
-                var lessons = new List<LessonLine> { new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 40m, true, 60) };
+                var sessions = new List<SessionLine> { new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 40m, true, 60) };
 
                 _mockBillingRepo.Setup(r => r.GetBill(billId)).ReturnsAsync(doc);
                 _mockPayerRepo.Setup(r => r.GetPayerSummaryNoOutstandingAsync(payerId)).ReturnsAsync(payerSummary);
-                _mockBillingRepo.Setup(r => r.GetLessonsFromBillAsync(billId)).ReturnsAsync(lessons);
+                _mockBillingRepo.Setup(r => r.GetSessionsFromBillAsync(billId)).ReturnsAsync(sessions);
 
                 await _viewModel.ExportBillAsync(billVm);
 
                 Assert.AreEqual(InfoBarType.Success, _viewModel.InfoBarType);
                 Assert.IsNotNull(_viewModel.ActionButtonCommand);
-                _mockPdfWriter.Verify(p => p.GenerateInvoice(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<LessonLine>>(), It.IsAny<UserProfile>(), Path.Combine(tempDir, $"{doc.DocumentNumber}.pdf"), It.IsAny<string>(), 15m, 21m), Times.Once);
-                _mockPdfWriter.Verify(p => p.GenerateTicket(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<LessonLine>>(), It.IsAny<UserProfile>(), Path.Combine(tempDir, $"{doc.DocumentNumber}-list.pdf"), It.IsAny<string>()), Times.Once);
+                _mockPdfWriter.Verify(p => p.GenerateInvoice(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<SessionLine>>(), It.IsAny<UserProfile>(), Path.Combine(tempDir, $"{doc.DocumentNumber}.pdf"), It.IsAny<string>(), 15m, 21m), Times.Once);
+                _mockPdfWriter.Verify(p => p.GenerateTicket(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<SessionLine>>(), It.IsAny<UserProfile>(), Path.Combine(tempDir, $"{doc.DocumentNumber}-list.pdf"), It.IsAny<string>()), Times.Once);
             }
             finally
             {
@@ -422,15 +422,15 @@ namespace Apolo.Tests.ViewModels
         private BillingFormViewModel CreateForm(
             BillViewModel bill,
             IEnumerable<PayerOption> payers,
-            IEnumerable<LessonLine> unbilled,
-            IEnumerable<LessonLine> billLessons,
+            IEnumerable<SessionLine> unbilled,
+            IEnumerable<SessionLine> billSessions,
             bool isEditMode)
         {
             return new BillingFormViewModel(
                 bill,
                 payers,
                 _ => Task.FromResult(unbilled),
-                _ => Task.FromResult(billLessons),
+                _ => Task.FromResult(billSessions),
                 (_, _) => Task.FromResult(1),
                 _localizerMock.Object,
                 _mockUserProfileService.Object,

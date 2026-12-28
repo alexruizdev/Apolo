@@ -10,10 +10,10 @@ namespace Apolo.ViewModels
     public partial class SpecificationsViewModel(ISpecificationRepository specificationRepository,
         IStudentRepository studentRepository,
         IServiceRepository serviceRepository,
-        ILessonRepository lessonRepository,
+        ISessionRepository sessionRepository,
         IUserProfileService userProfileService,
         IStringLocalizer stringLocalizer) 
-        : LessonsBaseViewModel(lessonRepository, studentRepository, serviceRepository, stringLocalizer, userProfileService)
+        : SessionsBaseViewModel(sessionRepository, studentRepository, serviceRepository, stringLocalizer, userProfileService)
     {
         readonly ISpecificationRepository _specificationRepository = specificationRepository;
 
@@ -120,17 +120,17 @@ namespace Apolo.ViewModels
             }
         }
 
-        public async Task CreateLessonFromSpecificationAsync(SpecificationViewModel s, DateOnly date, string? notes)
+        public async Task CreateSessionFromSpecificationAsync(SpecificationViewModel s, DateOnly date, string? notes)
         {
-            if (!SetEnterFunction(ResourceKeys.Specifications.CreateLessonError)) return;
+            if (!SetEnterFunction(ResourceKeys.Specifications.CreateSessionError)) return;
 
             try
             {
-                await _lessonRepository.AddLessonAsync(s.GetLesson(date, notes));
+                await _sessionRepository.AddSessionAsync(s.GetSession(date, notes));
 
                 await _specificationRepository.IncrementUsageAsync(s.Id);
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.CreateLessonSuccess, s.ServiceName, s.StudentName)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.CreateSessionSuccess, s.ServiceName, s.StudentName)}.",
                     InfoBarType.Success); 
             }
             catch (DbUpdateException ex)

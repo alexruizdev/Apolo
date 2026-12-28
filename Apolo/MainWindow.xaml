@@ -35,10 +35,10 @@
                            SelectionChanged="NavView_SelectionChanged">
 
             <ui:NavigationView.MenuItems>
-                <!--Lesson-->
-                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Lessons}"
+                <!--Session-->
+                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Sessions}"
                                        Icon="Calendar"
-                                       Tag="lessons" />
+                                       Tag="sessions" />
                 <!--Invoicing-->
                 <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Invoicing}"
                                        Icon="Tag"

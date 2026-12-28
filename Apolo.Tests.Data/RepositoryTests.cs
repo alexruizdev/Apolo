@@ -45,14 +45,14 @@ namespace Apolo.Tests.Data
             _context.Students.AddRange(_data.Students);
             _context.Specifications.AddRange(_data.Specifications);
             _context.BillingDocuments.AddRange(_data.Bills);
-            _context.Lessons.AddRange(_data.Lessons);
+            _context.Sessions.AddRange(_data.Sessions);
             _context.SaveChangesAsync().Wait();
 
             // Include dummy data to ensure tests are not relying on an empty database
             _archiveContext.Payers.AddRange(_data.ArchivePayers);
             _archiveContext.Students.AddRange(_data.ArchiveStudents);
             _archiveContext.BillingDocuments.AddRange(_data.ArchiveBills);
-            _archiveContext.Lessons.AddRange(_data.ArchiveLessons);
+            _archiveContext.Sessions.AddRange(_data.ArchiveSessions);
             _archiveContext.SaveChangesAsync().Wait();
         }
 

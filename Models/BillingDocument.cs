@@ -11,17 +11,17 @@ namespace Models
     }
 
     public sealed record BillSummary(Guid? Id, Guid PayerId, DocumentType Type, int SequenceNumber, string Name, DateTime CreatedUTC, decimal Tip = 0m, decimal IrpfPercent = 0m,
-        string PayerName = "", decimal LessonsTotal = 0m, int LessonCount = 0, bool IsPaid = false, decimal IvaPercent = 0m)
+        string PayerName = "", decimal SessionsTotal = 0m, int SessionCount = 0, bool IsPaid = false, decimal IvaPercent = 0m)
     { 
         public string Date => CreatedUTC.ToString("dd/MM/yyyy");
-        public decimal TotalPrice => LessonsTotal + Tip;
+        public decimal TotalPrice => SessionsTotal + Tip;
         public decimal IvaAmount => IvaPercent > 0
-            ? Math.Round(LessonsTotal * IvaPercent / 100m, 2, MidpointRounding.AwayFromZero)
+            ? Math.Round(SessionsTotal * IvaPercent / 100m, 2, MidpointRounding.AwayFromZero)
             : 0m;
         public decimal IrpfAmount => IrpfPercent > 0
-            ? Math.Round(LessonsTotal * IrpfPercent / 100m, 2, MidpointRounding.AwayFromZero)
+            ? Math.Round(SessionsTotal * IrpfPercent / 100m, 2, MidpointRounding.AwayFromZero)
             : 0m;
-        public decimal InvoiceTotal => LessonsTotal + IvaAmount - IrpfAmount;
+        public decimal InvoiceTotal => SessionsTotal + IvaAmount - IrpfAmount;
     };
 
     public sealed class BillingDocument
@@ -62,6 +62,6 @@ namespace Models
         public Guid PayerId { get; set; }
         public Payer Payer { get; set; } = null!;
 
-        public ICollection<Lesson> Lines { get; set; } = [];
+        public ICollection<Session> Lines { get; set; } = [];
     }
 }

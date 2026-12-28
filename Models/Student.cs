@@ -21,7 +21,7 @@
         public Payer Payer { get; set; } = null!;
 
         public ICollection<Specification> Specifications { get; set; } = [];
-        public ICollection<Lesson> Lessons { get; set; } = [];
+        public ICollection<Session> Sessions { get; set; } = [];
 
         
     }

@@ -32,11 +32,11 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task LessonCount()
+        public async Task SessionCount()
         {
-            var count = await _repository.GetMonthlyLessonCountAsync(2025, 09);
+            var count = await _repository.GetMonthlySessionCountAsync(2025, 09);
             Assert.AreEqual(4, count);
-            count = await _repository.GetMonthlyLessonCountAsync(2024, 04);
+            count = await _repository.GetMonthlySessionCountAsync(2024, 04);
             Assert.AreEqual(1, count);
         }
 

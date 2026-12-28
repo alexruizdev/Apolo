@@ -42,7 +42,7 @@ namespace Apolo.Tests.ViewModels
 
         private static ServiceViewModel CreateServiceVm(
             Guid? id = null,
-            string? name = "Guitar Lesson",
+            string? name = "Guitar Session",
             bool isPricePerHour = true,
             decimal price = 45m)
             => new(new ServiceSummary(id ?? Guid.Empty, name ?? string.Empty, isPricePerHour, price));
@@ -66,7 +66,7 @@ namespace Apolo.Tests.ViewModels
             foreach (var service in services)
                 _viewModel.Services.Add(new ServiceViewModel(service));
             var result = _viewModel.GetService(services[2].Id);
-            Assert.AreEqual("Language Lessons", result.service.Name);
+            Assert.AreEqual("Language Sessions", result.service.Name);
             Assert.AreEqual(2, result.index);
             VerifyAction(InfoBarType.Success, isOpen: false, count: 6);
         }
@@ -153,7 +153,7 @@ namespace Apolo.Tests.ViewModels
                      .ThrowsAsync(new DbUpdateException("Database connection lost."));
 
             // Act
-            await _viewModel.AddServiceAsync(CreateServiceVm(name: "Guitar Lesson", isPricePerHour: true, price: 20m));
+            await _viewModel.AddServiceAsync(CreateServiceVm(name: "Guitar Session", isPricePerHour: true, price: 20m));
 
             // Assert
             VerifyAction(InfoBarType.Error, isOpen: true, count: 0);
@@ -163,20 +163,20 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public async Task AddServiceAsync_ValidInput_SavesToRepoTrimsAndUpdatesCollection()
         {
-            var serviceVm = CreateServiceVm(name: " Guitar Lesson ", isPricePerHour: true, price: 45.00m);
+            var serviceVm = CreateServiceVm(name: " Guitar Session ", isPricePerHour: true, price: 45.00m);
 
             // Act
             await _viewModel.AddServiceAsync(serviceVm);
 
             // Assert
             _mockRepo.Verify(r => r.AddAsync(It.Is<Service>(s =>
-                s.Name == "Guitar Lesson" &&
+                s.Name == "Guitar Session" &&
                 s.IsPricePerHour == true &&
                 s.Price == 45.00m)), Times.Once);
 
             VerifyAction(InfoBarType.Success, isOpen: true, count: 1);
             var added = _viewModel.Services.First();
-            Assert.AreEqual("Guitar Lesson", added.Name);
+            Assert.AreEqual("Guitar Session", added.Name);
             Assert.AreEqual(45.0m, added.Price);
             Assert.IsTrue(added.IsPricePerHour);
             Assert.AreNotEqual(Guid.Empty, added.Id);

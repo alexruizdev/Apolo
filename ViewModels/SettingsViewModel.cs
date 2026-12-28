@@ -74,7 +74,7 @@ namespace Apolo.ViewModels
         {
             const decimal sample = 23.37m;
             decimal step = SelectedPriceRounding?.Value ?? 0.5m;
-            decimal rounded = Lesson.RoundPrice(sample, step);
+            decimal rounded = Session.RoundPrice(sample, step);
             string currencyCode = SelectedCurrency?.Code ?? Profile.Currency;
             string sampleFormatted = CurrencyHelper.Format(sample, currencyCode);
             string roundedFormatted = CurrencyHelper.Format(rounded, currencyCode);
@@ -168,8 +168,8 @@ namespace Apolo.ViewModels
 
             DummyData data = new();
 
-            await _repository.ImportAllDataAsync(data.Services, data.Payers, data.Students, data.Specifications, data.Lessons, data.Bills);
-            await _repository.ImportArchiveAsync(data.ArchivePayers, data.ArchiveStudents, data.ArchiveLessons, data.ArchiveBills);
+            await _repository.ImportAllDataAsync(data.Services, data.Payers, data.Students, data.Specifications, data.Sessions, data.Bills);
+            await _repository.ImportArchiveAsync(data.ArchivePayers, data.ArchiveStudents, data.ArchiveSessions, data.ArchiveBills);
 
             SetExitFunction($"{_loc.Get(ResourceKeys.Settings.AddDummyDataSuccess)}.", InfoBarType.Success);
         }
@@ -195,7 +195,7 @@ namespace Apolo.ViewModels
         public async Task<string> GenerateExportSummary(string folderPath,
             int serviceCount, int payerCount,
             int studentCount, int specificationCount,
-            int lessonCount, int invoiceCount)
+            int sessionCount, int invoiceCount)
         {
             // 1. Create a descriptive filename with a timestamp
             string fileName = $"Summary_{DateTime.Now:yyyyMMdd_HHmm}.txt";
@@ -213,7 +213,7 @@ namespace Apolo.ViewModels
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportPayers)}: {payerCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportStudents)}: {studentCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportSpecifications)}: {specificationCount}");
-            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportLessons)}: {lessonCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportSessions)}: {sessionCount}");
             sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportInvoices)}: {invoiceCount}");
             sb.AppendLine();
             sb.AppendLine("===========================================");
@@ -253,7 +253,7 @@ namespace Apolo.ViewModels
                     _CSVReader.Payers,
                     _CSVReader.Students,
                     _CSVReader.Specifications,
-                    _CSVReader.Lessons,
+                    _CSVReader.Sessions,
                     _CSVReader.Bills);
 
                 string path = await GenerateExportSummary(root,
@@ -261,7 +261,7 @@ namespace Apolo.ViewModels
                     _CSVReader.Payers.Count,
                     _CSVReader.Students.Count,
                     _CSVReader.Specifications.Count,
-                    _CSVReader.Lessons.Count,
+                    _CSVReader.Sessions.Count,
                     _CSVReader.Bills.Count);
 
                 watch.Stop();
@@ -312,7 +312,7 @@ namespace Apolo.ViewModels
                 await _repository.ImportArchiveAsync(
                     _CSVReader.Payers,
                     _CSVReader.Students,
-                    _CSVReader.Lessons,
+                    _CSVReader.Sessions,
                     _CSVReader.Bills);
 
                 string path = await GenerateExportSummary(root,
@@ -320,7 +320,7 @@ namespace Apolo.ViewModels
                     _CSVReader.Payers.Count,
                     _CSVReader.Students.Count,
                     _CSVReader.Specifications.Count,
-                    _CSVReader.Lessons.Count,
+                    _CSVReader.Sessions.Count,
                     _CSVReader.Bills.Count);
 
                 watch.Stop();

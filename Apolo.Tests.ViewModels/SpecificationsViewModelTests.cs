@@ -12,7 +12,7 @@ namespace Apolo.Tests.ViewModels
         protected Mock<ISpecificationRepository> _mockSpecificationRepo = null!;
         protected Mock<IStudentRepository> _mockStudentRepo = null!;
         protected Mock<IServiceRepository> _mockServiceRepo = null!;
-        protected Mock<ILessonRepository> _mockLessonRepo = null!;
+        protected Mock<ISessionRepository> _mockSessionRepo = null!;
         protected Mock<IUserProfileService> _mockUserProfileService = null!;
         protected SpecificationsViewModel _viewModel = null!;
         protected Mock<IStringLocalizer> _localizerMock = null!;
@@ -25,7 +25,7 @@ namespace Apolo.Tests.ViewModels
             _mockSpecificationRepo = new Mock<ISpecificationRepository>();
             _mockStudentRepo = new Mock<IStudentRepository>();
             _mockServiceRepo = new Mock<IServiceRepository>();
-            _mockLessonRepo = new Mock<ILessonRepository>();
+            _mockSessionRepo = new Mock<ISessionRepository>();
             _mockUserProfileService = new Mock<IUserProfileService>();
             _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(Models.DummyData.Profile());
             _localizerMock = new Mock<IStringLocalizer>();
@@ -34,7 +34,7 @@ namespace Apolo.Tests.ViewModels
                 _mockSpecificationRepo.Object,
                 _mockStudentRepo.Object,
                 _mockServiceRepo.Object,
-                _mockLessonRepo.Object,
+                _mockSessionRepo.Object,
                 _mockUserProfileService.Object,
                 _localizerMock.Object);
         }
@@ -165,23 +165,23 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public void SpecificationViewModel_GetLesson_WhenIsPricePerHour_ReturnsDuration()
+        public void SpecificationViewModel_GetSession_WhenIsPricePerHour_ReturnsDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
                 "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = 60 };
-            var lesson = vm.GetLesson(DateOnly.FromDateTime(DateTime.Today), null);
-            Assert.AreEqual(60, lesson.DurationMinutes);
+            var session = vm.GetSession(DateOnly.FromDateTime(DateTime.Today), null);
+            Assert.AreEqual(60, session.DurationMinutes);
         }
 
         [TestMethod]
-        public void SpecificationViewModel_GetLesson_WhenNotPricePerHour_ReturnsNullDuration()
+        public void SpecificationViewModel_GetSession_WhenNotPricePerHour_ReturnsNullDuration()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
                 "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
             var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
-            var lesson = vm.GetLesson(DateOnly.FromDateTime(DateTime.Today), null);
-            Assert.IsNull(lesson.DurationMinutes);
+            var session = vm.GetSession(DateOnly.FromDateTime(DateTime.Today), null);
+            Assert.IsNull(session.DurationMinutes);
         }
 
         [TestMethod]
@@ -614,9 +614,9 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual("Keep Specification", _viewModel.Specifications[1].Name);
         }
 
-        // --- CreateLessonFromSpecificationAsync Tests ---
+        // --- CreateSessionFromSpecificationAsync Tests ---
 
-        private void ArrangeForCreateLessonTests(Guid targetId, Guid studentId, bool hasPrice = false)
+        private void ArrangeForCreateSessionTests(Guid targetId, Guid studentId, bool hasPrice = false)
         {
             var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
             var student = new StudentOption(studentId, "Student");
@@ -630,69 +630,69 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_WhenAlreadyBusy()
+        public async Task CreateSessionFromSpecificationAsync_WhenAlreadyBusy()
         {
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
-            ArrangeForCreateLessonTests(targetId, studentId);
+            ArrangeForCreateSessionTests(targetId, studentId);
             var spec = _viewModel.Specifications[0];
 
             _viewModel.IsBusy = true;
 
-            await _viewModel.CreateLessonFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
+            await _viewModel.CreateSessionFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
             VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
-            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<Lesson>()), Times.Never);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Never);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
 
         [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_WhenDatabaseFails_CatchesExceptionAndLeavesListIntact()
+        public async Task CreateSessionFromSpecificationAsync_WhenDatabaseFails_CatchesExceptionAndLeavesListIntact()
         {
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
-            ArrangeForCreateLessonTests(targetId, studentId);
+            ArrangeForCreateSessionTests(targetId, studentId);
             var spec = _viewModel.Specifications[0];
 
-            _mockLessonRepo.Setup(r => r.AddLessonAsync(It.IsAny<Lesson>()))
+            _mockSessionRepo.Setup(r => r.AddSessionAsync(It.IsAny<Session>()))
                 .ThrowsAsync(new DbUpdateException("Constraint failed."));
 
-            await _viewModel.CreateLessonFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
+            await _viewModel.CreateSessionFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
             VerifyAction(InfoBarType.Error, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
-            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<Lesson>()), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.IsAny<Session>()), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
 
         [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_ValidPath_NoSpecPrice()
+        public async Task CreateSessionFromSpecificationAsync_ValidPath_NoSpecPrice()
         {
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
-            ArrangeForCreateLessonTests(targetId, studentId, hasPrice: false);
+            ArrangeForCreateSessionTests(targetId, studentId, hasPrice: false);
             var spec = _viewModel.Specifications[0];
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
 
-            await _viewModel.CreateLessonFromSpecificationAsync(spec, date, "notes");
+            await _viewModel.CreateSessionFromSpecificationAsync(spec, date, "notes");
 
             VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
-            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.Is<Lesson>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 50m)), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 50m)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
 
         [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_ValidPath_SpecPrice()
+        public async Task CreateSessionFromSpecificationAsync_ValidPath_SpecPrice()
         {
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
-            ArrangeForCreateLessonTests(targetId, studentId, hasPrice: true);
+            ArrangeForCreateSessionTests(targetId, studentId, hasPrice: true);
             var spec = _viewModel.Specifications[0];
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
 
-            await _viewModel.CreateLessonFromSpecificationAsync(spec, date, "notes");
+            await _viewModel.CreateSessionFromSpecificationAsync(spec, date, "notes");
 
             VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
-            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.Is<Lesson>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 60m)), Times.Once);
+            _mockSessionRepo.Verify(r => r.AddSessionAsync(It.Is<Session>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 60m)), Times.Once);
             _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
     }

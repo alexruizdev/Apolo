@@ -193,7 +193,7 @@
                                                    TextTrimming="CharacterEllipsis" />
                                         <StackPanel Orientation="Horizontal"
                                                     Spacing="4">
-                                            <TextBlock Text="{x:Bind LessonCount, Mode=OneWay}"
+                                            <TextBlock Text="{x:Bind SessionCount, Mode=OneWay}"
                                                        Style="{ThemeResource CaptionTextBlockStyle}"
                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock x:Uid="Invoices/SessionsLabel"

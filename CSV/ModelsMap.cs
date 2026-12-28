@@ -55,7 +55,7 @@ namespace CSV
         }
     }
 
-    public class LessonData
+    public class SessionData
     {
         public Guid Id { get; set; }
 
@@ -78,9 +78,9 @@ namespace CSV
         public bool IsLateCancellation { get; set; }
     }
 
-    public class LessonMap : ClassMap<LessonData>
+    public class SessionMap : ClassMap<SessionData>
     {
-        public LessonMap()
+        public SessionMap()
         {
             Map(x => x.Id).Name("Id");
             Map(x => x.Date).Name("Date").TypeConverterOption.Format("dd-MM-yyyy");

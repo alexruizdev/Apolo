@@ -8,13 +8,13 @@ namespace ViewModels
             public const string StudentNotLoaded = "Messages/Student_Not_Loaded";
             public const string ServiceNotLoaded = "Messages/Service_Not_Loaded";
             public const string PayerNotLoaded = "Messages/Payer_Not_Loaded";
-            public const string LessonNotLoaded = "Messages/Lesson_Not_Loaded";
+            public const string SessionNotLoaded = "Messages/Session_Not_Loaded";
             public const string BillNotLoaded = "Messages/Bill_Not_Loaded";
             public const string SpecificationNotLoaded = "Messages/Specification_Not_Loaded";
             public const string TipValidation = "Messages/Tip_Validation";
             public const string SelectStudentValidation = "Messages/Student_Selection_Validation";
             public const string SelectServiceValidation = "Messages/Service_Selection_Validation";
-            public const string LessonNameValidation = "Messages/Lesson_Name_Validation";
+            public const string SessionNameValidation = "Messages/Session_Name_Validation";
             public const string ServiceNameValidation = "Messages/Service_Name_Validation";
             public const string PersonNameValidation = "Messages/Person_Name_Validation";
             public const string SpecificationNameValidation = "Message/Specification_Name_Validation";
@@ -22,14 +22,14 @@ namespace ViewModels
             public const string DurationValueValidation = "Messages/Duration_Value_Validation";
             public const string PriceValidation = "Messages/Price_Validation";
             public const string FrequencyValidation = "Messages/Frequency_Validation";
-            public const string LessonPaidValidation = "Messages/Lesson_Paid_Validation";
-            public const string LessonBillValidation = "Messages/Lesson_Bill_Validation";
+            public const string SessionPaidValidation = "Messages/Session_Paid_Validation";
+            public const string SessionBillValidation = "Messages/Session_Bill_Validation";
             public const string ChangePaymentError = "Messages/Change_Payment_Error";
             public const string MarkPaid = "Messages/Mark_Paid_Success";
-            public const string LessonsMarkPaid = "Messages/Lessons_Mark_Paid_Success";
+            public const string SessionsMarkPaid = "Messages/Sessions_Mark_Paid_Success";
             public const string MarkPaidReason = "Messages/Mark_Paid_Reason";
             public const string MarkUnpaid = "Messages/Mark_Unpaid_Success";
-            public const string LessonsMarkUnpaid = "Messages/Lessons_Mark_Unpaid_Success";
+            public const string SessionsMarkUnpaid = "Messages/Sessions_Mark_Unpaid_Success";
             public const string MarkUnpaidReason = "Messages/Mark_Unpaid_Reason";
             public const string BillFolderReason = "Messages/Billing_Folder_Reason";
             public const string Price = "Messages/Price";
@@ -40,15 +40,15 @@ namespace ViewModels
         {
             public const string StateError = "Messages/State_Bill_Error";
             public const string LoadError = "Messages/Load_Bill_Error";
-            public const string LoadLessonsError = "Messages/Load_Lessons_Error";
+            public const string LoadSessionsError = "Messages/Load_Sessions_Error";
             public const string PayerSelectedReason = "Messages/Payer_Selected_Reason";
-            public const string LoadLessonsSuccess = "Messages/Load_Lessons_Success";
-            public const string LoadBillLessonsError = "Messages/Load_Bill_Lessons_Error";
+            public const string LoadSessionsSuccess = "Messages/Load_Sessions_Success";
+            public const string LoadBillSessionsError = "Messages/Load_Bill_Sessions_Error";
             public const string BillSelectedReason = "Messages/Bill_Selected_Reason";
-            public const string LoadBillLessonsSuccess = "Messages/Load_Bill_Lessons_Success";
-            public const string RemoveBillLessonsError = "Messages/Remove_Bill_Lessons_Error";
-            public const string LessonsSelectedReason = "Messages/Lessons_Selected_Reason";
-            public const string RemoveBillLessonsSuccess = "Messages/Remove_Bill_Lessons_Success";
+            public const string LoadBillSessionsSuccess = "Messages/Load_Bill_Sessions_Success";
+            public const string RemoveBillSessionsError = "Messages/Remove_Bill_Sessions_Error";
+            public const string SessionsSelectedReason = "Messages/Sessions_Selected_Reason";
+            public const string RemoveBillSessionsSuccess = "Messages/Remove_Bill_Sessions_Success";
             public const string DeleteBillError = "Messages/Delete_Bill_Error";
             public const string DeleteBillSuccess = "Messages/Delete_Bill_Success";
             public const string GenerateBillError = "Messages/Generate_Bill_Error";
@@ -67,7 +67,7 @@ namespace ViewModels
             public const string InvalidSequenceValidation = "Messages/Bill_Invalid_Sequence_Validation";
             public const string InvalidIrpfValidation = "Messages/Bill_Invalid_Irpf_Validation";
             public const string InvalidIvaValidation = "Messages/Bill_Invalid_Iva_Validation";
-            public const string NoLessonsValidation = "Messages/Bill_No_Lessons_Validation";
+            public const string NoSessionsValidation = "Messages/Bill_No_Sessions_Validation";
             public const string SequenceTakenReason = "Messages/Bill_Sequence_Taken_Reason";
             public const string Paid = "Messages/Paid";
             public const string Unpaid = "Messages/Unpaid";
@@ -85,20 +85,20 @@ namespace ViewModels
             public const string New = "Messages/New";
         }
 
-        public static class Lessons
+        public static class Sessions
         {
-            public const string AddError = "Messages/Add_Lesson_Error";
-            public const string AddSuccess = "Messages/Add_Lesson_Success";
-            public const string LoadError = "Messages/Load_Lesson_Error";
-            public const string LoadSuccess = "Messages/Load_Lesson_Success";
-            public const string DeleteError = "Messages/Delete_Lesson_Error";
-            public const string LessonAssigned = "Messages/LessonIsAssigned";
-            public const string DeleteSuccess = "Messages/Delete_Lesson_Success";
-            public const string EditError = "Messages/Edit_Lesson_Error";
-            public const string EditSuccess = "Messages/Edit_Lesson_Success";
+            public const string AddError = "Messages/Add_Session_Error";
+            public const string AddSuccess = "Messages/Add_Session_Success";
+            public const string LoadError = "Messages/Load_Session_Error";
+            public const string LoadSuccess = "Messages/Load_Session_Success";
+            public const string DeleteError = "Messages/Delete_Session_Error";
+            public const string SessionAssigned = "Messages/SessionIsAssigned";
+            public const string DeleteSuccess = "Messages/Delete_Session_Success";
+            public const string EditError = "Messages/Edit_Session_Error";
+            public const string EditSuccess = "Messages/Edit_Session_Success";
             public const string ClearFiltersError = "Messages/Clear Filters_Error";
-            public const string EditTitle = "Message/Edit_Lesson";
-            public const string NewTitle = "Message/New_Lesson";
+            public const string EditTitle = "Message/Edit_Session";
+            public const string NewTitle = "Message/New_Session";
         }
 
         public static class Payers
@@ -173,7 +173,7 @@ namespace ViewModels
             public const string ExportPayers = "Messages/Settings_Export_Payers";
             public const string ExportStudents = "Messages/Settings_Export_Students";
             public const string ExportSpecifications = "Messages/Settings_Export_Specifications";
-            public const string ExportLessons = "Messages/Settings_Export_Lessons";
+            public const string ExportSessions = "Messages/Settings_Export_Sessions";
             public const string ExportInvoices = "Messages/Settings_Export_Invoices";
             public const string NoFileReason = "Messages/No_File_Reason";
             public const string NoDirectoryReason = "Messages/No_Directory_Reason";
@@ -198,8 +198,8 @@ namespace ViewModels
             public const string DeleteError = "Message/Delete_Specification_Error";
             public const string DeleteSuccess = "Message/Delete_Specification_Success";
             public const string EditSuccess = "Message/Edit_Specification_Success";
-            public const string CreateLessonError = "Message/Create_Lesson_Specification_Error";
-            public const string CreateLessonSuccess = "Message/Create_Lesson_Specification_Success";
+            public const string CreateSessionError = "Message/Create_Session_Specification_Error";
+            public const string CreateSessionSuccess = "Message/Create_Session_Specification_Success";
         }
 
         public static class Students

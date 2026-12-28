@@ -8,25 +8,25 @@ namespace Repository
     {
         private readonly ApoloContext _context = context;
 
-        public async Task<IEnumerable<LessonLine>> GetUnbilledLessonsAsync(Guid payerId)
+        public async Task<IEnumerable<SessionLine>> GetUnbilledSessionsAsync(Guid payerId)
         {
             // 1. Fetch only the raw 'ingredients' from SQL
-            return await _context.Lessons
+            return await _context.Sessions
                 .AsNoTracking()
                 .Where(l => l.Student.PayerId == payerId && l.BillingDocumentId == null && !l.IsPaid)
                 .OrderBy(l => l.Date)
-                .Select(l => new LessonLine(l.Id, l.StudentId, l.Date, l.Name, l.Student.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
+                .Select(l => new SessionLine(l.Id, l.StudentId, l.Date, l.Name, l.Student.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<LessonLine>> GetLessonsFromBillAsync(Guid billId)
+        public async Task<IEnumerable<SessionLine>> GetSessionsFromBillAsync(Guid billId)
         {
             // 1. Fetch only the raw 'ingredients' from SQL
-            return await _context.Lessons
+            return await _context.Sessions
                 .AsNoTracking()
                 .Where(l => l.BillingDocumentId == billId)
                 .OrderBy(l => l.Date)
-                .Select(l => new LessonLine(l.Id, l.StudentId, l.Date, l.Name, l.Student.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
+                .Select(l => new SessionLine(l.Id, l.StudentId, l.Date, l.Name, l.Student.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation))
                 .ToListAsync();
         }
 
@@ -42,7 +42,7 @@ namespace Repository
         public async Task<BillingDocument> CreateBillAsync(Guid payerId, List<Guid> ids, DocumentType type, DateTime date, decimal tip = 0m, int? sequence = null, decimal irpfPercent = 0m, decimal ivaPercent = 0m)
         {
             if (ids.Count == 0)
-                throw new ArgumentException($"Cannot create {type} without any lesson.");
+                throw new ArgumentException($"Cannot create {type} without any session.");
 
             if (tip < 0)
                 throw new ArgumentException("Tip cannot be negative.", nameof(tip));
@@ -56,12 +56,12 @@ namespace Repository
             if (sequence.HasValue && sequence.Value <= 0)
                 throw new ArgumentException("Sequence number must be greater than 0.", nameof(sequence));
 
-            var lessonsToBill = await _context.Lessons
+            var sessionsToBill = await _context.Sessions
                 .Where(l => ids.Contains(l.Id) && l.BillingDocumentId == null)
                 .ToListAsync();
 
-            if (lessonsToBill.Count != ids.Count)
-                throw new ArgumentException($"Invalid lessons selected.");
+            if (sessionsToBill.Count != ids.Count)
+                throw new ArgumentException($"Invalid sessions selected.");
 
             int sequenceNumber;
             if (sequence.HasValue)
@@ -94,8 +94,8 @@ namespace Repository
                 IvaPercent = ivaPercent
             };
 
-            foreach (var lesson in lessonsToBill)
-                doc.Lines.Add(lesson);
+            foreach (var session in sessionsToBill)
+                doc.Lines.Add(session);
 
             _context.BillingDocuments.Add(doc);
             await _context.SaveChangesAsync();
@@ -161,8 +161,8 @@ namespace Repository
             decimal tip,
             decimal irpfPercent,
             decimal ivaPercent,
-            List<Guid> removedLessonIds,
-            List<Guid> addedLessonIds,
+            List<Guid> removedSessionIds,
+            List<Guid> addedSessionIds,
             List<Guid> markPaidIds,
             List<Guid> markUnpaidIds)
         {
@@ -202,55 +202,55 @@ namespace Repository
             entity.IvaPercent = ivaPercent;
             entity.EditDate(newDate);
 
-            if (removedLessonIds.Count > 0)
+            if (removedSessionIds.Count > 0)
             {
-                var toRemove = await _context.Lessons
-                    .Where(l => removedLessonIds.Contains(l.Id) && l.BillingDocumentId == id)
+                var toRemove = await _context.Sessions
+                    .Where(l => removedSessionIds.Contains(l.Id) && l.BillingDocumentId == id)
                     .ToListAsync();
 
-                foreach (var lesson in toRemove)
+                foreach (var session in toRemove)
                 {
-                    lesson.BillingDocumentId = null;
+                    session.BillingDocumentId = null;
                 }
             }
 
-            if (addedLessonIds.Count > 0)
+            if (addedSessionIds.Count > 0)
             {
-                var distinctAddedIds = addedLessonIds.Distinct().ToList();
-                var toAdd = await _context.Lessons
+                var distinctAddedIds = addedSessionIds.Distinct().ToList();
+                var toAdd = await _context.Sessions
                     .Where(l => distinctAddedIds.Contains(l.Id) && (l.BillingDocumentId == null || l.BillingDocumentId == id))
                     .ToListAsync();
 
                 if (toAdd.Count != distinctAddedIds.Count)
-                    throw new ArgumentException("One or more selected lessons are invalid or already billed.");
+                    throw new ArgumentException("One or more selected sessions are invalid or already billed.");
 
-                foreach (var lesson in toAdd)
+                foreach (var session in toAdd)
                 {
-                    lesson.BillingDocumentId = id;
+                    session.BillingDocumentId = id;
                 }
             }
 
             if (markPaidIds.Count > 0)
             {
-                var toMarkPaid = await _context.Lessons
+                var toMarkPaid = await _context.Sessions
                     .Where(l => markPaidIds.Contains(l.Id))
                     .ToListAsync();
 
-                foreach (var lesson in toMarkPaid)
+                foreach (var session in toMarkPaid)
                 {
-                    lesson.IsPaid = true;
+                    session.IsPaid = true;
                 }
             }
 
             if (markUnpaidIds.Count > 0)
             {
-                var toMarkUnpaid = await _context.Lessons
+                var toMarkUnpaid = await _context.Sessions
                     .Where(l => markUnpaidIds.Contains(l.Id))
                     .ToListAsync();
 
-                foreach (var lesson in toMarkUnpaid)
+                foreach (var session in toMarkUnpaid)
                 {
-                    lesson.IsPaid = false;
+                    session.IsPaid = false;
                 }
             }
 
@@ -392,24 +392,24 @@ namespace Repository
             return doc is null ? null : Helper.ConverToBillSumary(doc);
         }
 
-        public async Task AssignLessonsToBillAsync(Guid billId, List<Guid> lessonIds)
+        public async Task AssignSessionsToBillAsync(Guid billId, List<Guid> sessionIds)
         {
-            if (lessonIds is null || lessonIds.Count == 0)
+            if (sessionIds is null || sessionIds.Count == 0)
                 return;
 
             bool billExists = await _context.BillingDocuments.AnyAsync(b => b.Id == billId);
             if (!billExists)
                 throw new KeyNotFoundException($"Billing document with ID {billId} was not found.");
 
-            var lessons = await _context.Lessons
-                .Where(l => lessonIds.Contains(l.Id) && (l.BillingDocumentId == null || l.BillingDocumentId == billId))
+            var sessions = await _context.Sessions
+                .Where(l => sessionIds.Contains(l.Id) && (l.BillingDocumentId == null || l.BillingDocumentId == billId))
                 .ToListAsync();
 
-            if (lessons.Count != lessonIds.Distinct().Count())
-                throw new ArgumentException("One or more selected lessons are invalid or already billed.");
+            if (sessions.Count != sessionIds.Distinct().Count())
+                throw new ArgumentException("One or more selected sessions are invalid or already billed.");
 
-            foreach (var lesson in lessons)
-                lesson.BillingDocumentId = billId;
+            foreach (var session in sessions)
+                session.BillingDocumentId = billId;
 
             await _context.SaveChangesAsync();
         }

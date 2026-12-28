@@ -15,7 +15,7 @@ namespace Repository
         Task<PayerSummary> GetPayerSummaryNoOutstandingAsync(Guid payerId);
         Task<IEnumerable<PayerSummary>> GetPayersAsync();
         Task<IEnumerable<PayerOption>> GetPayerOptionsAsync();
-        Task<IEnumerable<PayerOption>> GetPayerOptionsByUnbilledLessons();
+        Task<IEnumerable<PayerOption>> GetPayerOptionsByUnbilledSessions();
         Task AddAsync(Payer payer);
         Task DeleteAsync(Guid id);
         Task UpdateAsync(Guid payerId, string firstName, string lastName, 
@@ -41,24 +41,24 @@ namespace Repository
         Task IncrementUsageAsync(Guid id);
     }
 
-    public interface ILessonRepository
+    public interface ISessionRepository
     {
-        Task<IEnumerable<LessonSummary>> GetLessonsAsync(string studentName,
+        Task<IEnumerable<SessionSummary>> GetSessionsAsync(string studentName,
             string payerName,
             bool? isPaid, 
             DateOnly? startDate,
             DateOnly? endDate);
-        Task AddLessonAsync(Lesson l);
-        Task UpdateLesson(Lesson l);
-        Task UpdateLessonsPayment(IEnumerable<Guid> lessonsIds, bool isPaid);
+        Task AddSessionAsync(Session l);
+        Task UpdateSession(Session l);
+        Task UpdateSessionsPayment(IEnumerable<Guid> sessionsIds, bool isPaid);
         Task DeleteAsync(Guid id);
-        Task UnassignBillToLessons(IEnumerable<Guid> lessonsIds);
+        Task UnassignBillToSessions(IEnumerable<Guid> sessionsIds);
     }
 
     public interface IBillingRepository
     {
-        Task<IEnumerable<LessonLine>> GetUnbilledLessonsAsync(Guid payerId);
-        Task<IEnumerable<LessonLine>> GetLessonsFromBillAsync(Guid billId);
+        Task<IEnumerable<SessionLine>> GetUnbilledSessionsAsync(Guid payerId);
+        Task<IEnumerable<SessionLine>> GetSessionsFromBillAsync(Guid billId);
         Task<BillingDocument> CreateBillAsync(Guid payerId, List<Guid> ids, DocumentType type, DateTime newDate, decimal tip = 0m, int? sequence = null, decimal irpfPercent = 0m, decimal ivaPercent = 0m);
         Task<int> GetNextSequenceNumberAsync(DocumentType type, int year);
         Task DeleteAsync(Guid id);
@@ -72,15 +72,15 @@ namespace Repository
             decimal tip,
             decimal irpfPercent,
             decimal ivaPercent,
-            List<Guid> removedLessonIds,
-            List<Guid> addedLessonIds,
+            List<Guid> removedSessionIds,
+            List<Guid> addedSessionIds,
             List<Guid> markPaidIds,
             List<Guid> markUnpaidIds);
         Task<BillingDocument> GetBill(Guid id);
         Task<IEnumerable<BillingDocument>> AdvancedSearchBillsAsync(Guid? payerId, bool? isPaid, DateTime? startDate, DateTime? endDate);
         Task<IEnumerable<BillSummary>> GetBillsAsync(string billName, string payerName, DocumentType? type, bool? isPaid, DateOnly? startDate, DateOnly? endDate);
         Task<BillSummary?> GetBillSummaryAsync(Guid id);
-        Task AssignLessonsToBillAsync(Guid billId, List<Guid> lessonIds);
+        Task AssignSessionsToBillAsync(Guid billId, List<Guid> sessionIds);
     }
 
     public interface IGeneralRepository
@@ -92,19 +92,19 @@ namespace Repository
             List<Payer> payers,
             List<Student> students,
             List<Specification> specifications,
-            List<Lesson> lessons,
+            List<Session> sessions,
             List<BillingDocument> invoices);
 
         Task ImportArchiveAsync(
             List<Payer> payers,
             List<Student> students,
-            List<Lesson> lessons,
+            List<Session> sessions,
             List<BillingDocument> invoices);
 
         Task<(List<Service> Services, List<Payer> Payers, List<Student> Students,
-            List<Specification> Specifications, List<Lesson> Lessons, List<BillingDocument> Invoices)> GetAllDataAsync();
+            List<Specification> Specifications, List<Session> Sessions, List<BillingDocument> Invoices)> GetAllDataAsync();
         Task<(List<Service> Services, List<Payer> Payers, List<Student> Students,
-            List<Specification> Specifications, List<Lesson> Lessons, List<BillingDocument> Invoices)> ExportArchiveAsync();
+            List<Specification> Specifications, List<Session> Sessions, List<BillingDocument> Invoices)> ExportArchiveAsync();
         Task<List<PayerActivityInfo>> GetPayersWithActivityAsync();
         Task ArchiveOldDataAsync(List<Guid> payerIds);
         Task<List<PayerOption>> GetPayersFromArchiveAsync();
@@ -115,7 +115,7 @@ namespace Repository
     {
         Task<decimal> GetTotalUnpaidAmountAsync();
         Task<decimal> GetMonthlyEarningsAsync(int year, int month);
-        Task<int> GetMonthlyLessonCountAsync(int year, int month);
+        Task<int> GetMonthlySessionCountAsync(int year, int month);
         Task<List<decimal>> GetYearlyIncomeTrendAsync(int year);
         Task<Dictionary<string, decimal>> GetTopPayersThisMonthAsync(int year, int month, int limit = 5);
         Task<(int Paid, int Unpaid)> GetPaidVsUnpaidCountThisMonthAsync(int year, int month);

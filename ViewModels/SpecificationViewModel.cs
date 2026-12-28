@@ -24,7 +24,7 @@ namespace ViewModels
         [ObservableProperty] private decimal _servicePrice = s.ServicePrice;
 
         [ObservableProperty]
-        private decimal _finalPrice = Lesson.GetPrice(s.IsOnline, u.TravelAllowance, s.IsWeekendOrHoliday,
+        private decimal _finalPrice = Session.GetPrice(s.IsOnline, u.TravelAllowance, s.IsWeekendOrHoliday,
             u.WeekendFee, s.Price ?? s.ServicePrice, s.DurationMinutes > 0 ? s.DurationMinutes : null, u.PriceRounding);
 
         // Recalculate price whenever pricing factors change
@@ -45,7 +45,7 @@ namespace ViewModels
 
         private void RecalculatePrice()
         {
-            FinalPrice = Lesson.GetPrice(IsOnline, TravelAllowance, IsWeekendOrHoliday,
+            FinalPrice = Session.GetPrice(IsOnline, TravelAllowance, IsWeekendOrHoliday,
                 WeekendFee, Price ?? ServicePrice, IsPricePerHour ? DurationMinutes : null, PriceRounding);
         }
 
@@ -108,7 +108,7 @@ namespace ViewModels
 
         public decimal BasePrice() => Price ?? ServicePrice;
 
-        public Lesson GetLesson(DateOnly date, string? notes) => new(date, Name, false, StudentId, null, IsPricePerHour ? DurationMinutes : null, BasePrice(), IsOnline,
+        public Session GetSession(DateOnly date, string? notes) => new(date, Name, false, StudentId, null, IsPricePerHour ? DurationMinutes : null, BasePrice(), IsOnline,
             TravelAllowance, IsWeekendOrHoliday, WeekendFee, PriceRounding, notes);
     }
 }

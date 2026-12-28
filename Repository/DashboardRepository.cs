@@ -10,28 +10,28 @@ namespace Repository
 
         public async Task<decimal> GetTotalUnpaidAmountAsync()
         {
-            return await _context.Lessons
+            return await _context.Sessions
                 .Where(l => !l.IsPaid)
                 .SumAsync(l => l.FinalPrice);
         }
 
         public async Task<decimal> GetMonthlyEarningsAsync(int year, int month)
         {
-            var databaseResult = await _context.Lessons
+            var databaseResult = await _context.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month && l.IsPaid)
                 .SumAsync(l => l.FinalPrice);
-            var archiveResult = await _archiveDb.Lessons
+            var archiveResult = await _archiveDb.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month && l.IsPaid)
                 .SumAsync(l => l.FinalPrice);
             return databaseResult + archiveResult;
         }
 
-        public async Task<int> GetMonthlyLessonCountAsync(int year, int month)
+        public async Task<int> GetMonthlySessionCountAsync(int year, int month)
         {
-            var databaseCount = await _context.Lessons
+            var databaseCount = await _context.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month)
                 .CountAsync(); 
-            var archiveCount = await _archiveDb.Lessons
+            var archiveCount = await _archiveDb.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month)
                 .CountAsync();
             return databaseCount + archiveCount;
@@ -41,13 +41,13 @@ namespace Repository
         {
             var monthlyIncomes = new decimal[12];
 
-            var incomes = await _context.Lessons
+            var incomes = await _context.Sessions
                 .Where(l => l.Date.Year == year && l.IsPaid)
                 .GroupBy(l => l.Date.Month)
                 .Select(g => new { Month = g.Key, Total = g.Sum(l => l.FinalPrice) })
                 .ToListAsync();
 
-            var archiveIncomes = await _archiveDb.Lessons
+            var archiveIncomes = await _archiveDb.Sessions
                 .Where(l => l.Date.Year == year && l.IsPaid)
                 .GroupBy(l => l.Date.Month)
                 .Select(g => new { Month = g.Key, Total = g.Sum(l => l.FinalPrice) })
@@ -75,7 +75,7 @@ namespace Repository
         public async Task<Dictionary<string, decimal>> GetTopPayersThisMonthAsync(int year, int month, int limit = 5)
         {
             // Fetch from live database
-            var liveData = await _context.Lessons
+            var liveData = await _context.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month && l.IsPaid)
                 .Include(l => l.Student)
                 .ThenInclude(s => s.Payer)
@@ -88,7 +88,7 @@ namespace Repository
                 .ToListAsync();
 
             // Fetch from archive database
-            var archiveData = await _archiveDb.Lessons
+            var archiveData = await _archiveDb.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month && l.IsPaid)
                 .Include(l => l.Student)
                 .ThenInclude(s => s.Payer)
@@ -117,14 +117,14 @@ namespace Repository
         public async Task<(int Paid, int Unpaid)> GetPaidVsUnpaidCountThisMonthAsync(int year, int month)
         {
             // Fetch counts from live database
-            var liveData = await _context.Lessons
+            var liveData = await _context.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month)
                 .GroupBy(l => l.IsPaid)
                 .Select(g => new { IsPaid = g.Key, Count = g.Count() })
                 .ToListAsync();
 
             // Fetch counts from archive database
-            var archiveData = await _archiveDb.Lessons
+            var archiveData = await _archiveDb.Sessions
                 .Where(l => l.Date.Year == year && l.Date.Month == month)
                 .GroupBy(l => l.IsPaid)
                 .Select(g => new { IsPaid = g.Key, Count = g.Count() })

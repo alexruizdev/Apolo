@@ -36,7 +36,7 @@ namespace Apolo.Tests.ViewModels
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
             Assert.IsTrue(form.OpenInfoBar);
 
-            form.Service.Name = "Guitar Lesson";
+            form.Service.Name = "Guitar Session";
             Assert.IsTrue(form.IsPrimaryButtonEnabled);
             Assert.IsFalse(form.OpenInfoBar);
 

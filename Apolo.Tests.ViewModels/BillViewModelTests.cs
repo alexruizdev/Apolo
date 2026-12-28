@@ -46,13 +46,13 @@ namespace Apolo.Tests.ViewModels
             Assert.IsTrue(vm.HasIrpf);
             Assert.AreEqual("21%", vm.IvaPercentText);
             Assert.AreEqual("15%", vm.IrpfPercentText);
-            Assert.AreEqual(120m, vm.LessonsTotal);
+            Assert.AreEqual(120m, vm.SessionsTotal);
             Assert.AreEqual(25.20m, vm.IvaAmount);
             Assert.AreEqual(18.00m, vm.IrpfAmount);
             Assert.AreEqual(-18.00m, vm.NegativeIrpfAmount);
             Assert.AreEqual(127.20m, vm.InvoiceTotal);
             Assert.AreEqual(125m, vm.TotalPrice);
-            Assert.AreEqual(3, vm.LessonCount);
+            Assert.AreEqual(3, vm.SessionCount);
             Assert.IsTrue(vm.IsPaid);
             Assert.IsTrue(vm.HasTip);
             Assert.IsTrue(vm.IsInvoice);
@@ -139,9 +139,9 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public void InvoiceLine_ToLessonLine_MapsAllPropertiesIncludingUpdatedIsPaid()
+        public void InvoiceLine_ToSessionLine_MapsAllPropertiesIncludingUpdatedIsPaid()
         {
-            var original = new LessonLine(
+            var original = new SessionLine(
                 Guid.NewGuid(),
                 Guid.NewGuid(),
                 new DateOnly(2026, 4, 15),
@@ -157,7 +157,7 @@ namespace Apolo.Tests.ViewModels
                 IsPaid = true
             };
 
-            var result = invoiceLine.ToLessonLine();
+            var result = invoiceLine.ToSessionLine();
 
             Assert.AreEqual(original.Id, result.Id);
             Assert.AreEqual(original.StudentId, result.StudentId);

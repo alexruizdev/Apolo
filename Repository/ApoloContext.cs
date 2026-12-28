@@ -8,7 +8,7 @@ namespace Repository
     {
         public DbSet<Payer> Payers { get; set; }
         public DbSet<Student> Students { get; set; }
-        public DbSet<Lesson> Lessons { get; set; }
+        public DbSet<Session> Sessions { get; set; }
         public DbSet<BillingDocument> BillingDocuments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -20,9 +20,9 @@ namespace Repository
                 .HasForeignKey(s => s.PayerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Lesson>()
+            modelBuilder.Entity<Session>()
                 .HasOne(l => l.Student)
-                .WithMany(s => s.Lessons)
+                .WithMany(s => s.Sessions)
                 .HasForeignKey(a => a.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -33,7 +33,7 @@ namespace Repository
                 doc.HasIndex(d => new { d.Type, d.Year, d.SequenceNumber }).IsUnique();
             });
 
-            modelBuilder.Entity<Lesson>()
+            modelBuilder.Entity<Session>()
                 .HasOne(l => l.BillingDocument)
                 .WithMany(i => i.Lines)
                 .HasForeignKey(a => a.BillingDocumentId)
@@ -46,7 +46,7 @@ namespace Repository
         public DbSet<Student> Students { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Specification> Specifications { get; set; }
-        public DbSet<Lesson> Lessons { get; set; }
+        public DbSet<Session> Sessions { get; set; }
         public DbSet<BillingDocument> BillingDocuments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -83,10 +83,10 @@ namespace Repository
                 .HasForeignKey(sp => sp.ServiceId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Lesson (join: Lesson x Customer, unique per pair)
-            modelBuilder.Entity<Lesson>()
+            // Session (join: Session x Customer, unique per pair)
+            modelBuilder.Entity<Session>()
                 .HasOne(l => l.Student)
-                .WithMany(s => s.Lessons)
+                .WithMany(s => s.Sessions)
                 .HasForeignKey(a => a.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -97,7 +97,7 @@ namespace Repository
                 doc.HasIndex(d => new { d.Type, d.Year, d.SequenceNumber }).IsUnique();
             });
 
-            modelBuilder.Entity<Lesson>()
+            modelBuilder.Entity<Session>()
                 .HasOne(l => l.BillingDocument)
                 .WithMany(i => i.Lines)
                 .HasForeignKey(a => a.BillingDocumentId)

@@ -13,7 +13,7 @@ namespace Repository
             List<Payer> payers,
             List<Student> students,
             List<Specification> specifications,
-            List<Lesson> lessons,
+            List<Session> sessions,
             List<BillingDocument> invoices)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
@@ -24,7 +24,7 @@ namespace Repository
                 _context.Students.AddRange(students);
                 _context.Specifications.AddRange(specifications);
                 _context.BillingDocuments.AddRange(invoices);
-                _context.Lessons.AddRange(lessons);
+                _context.Sessions.AddRange(sessions);
                 await _context.SaveChangesAsync();
 
                 _archiveDb.ChangeTracker.Clear();
@@ -42,7 +42,7 @@ namespace Repository
         public async Task ImportArchiveAsync(
             List<Payer> payers,
             List<Student> students,
-            List<Lesson> lessons,
+            List<Session> sessions,
             List<BillingDocument> invoices)
         {
             using var transaction = await _archiveDb.Database.BeginTransactionAsync();
@@ -51,7 +51,7 @@ namespace Repository
                 _archiveDb.Payers.AddRange(payers);
                 _archiveDb.Students.AddRange(students);
                 _archiveDb.BillingDocuments.AddRange(invoices);
-                _archiveDb.Lessons.AddRange(lessons);
+                _archiveDb.Sessions.AddRange(sessions);
                 await _archiveDb.SaveChangesAsync();
 
                 _archiveDb.ChangeTracker.Clear();
@@ -67,7 +67,7 @@ namespace Repository
         }
 
         public async Task<(List<Service> Services, List<Payer> Payers, List<Student> Students,
-            List<Specification> Specifications, List<Lesson> Lessons, List<BillingDocument> Invoices)>
+            List<Specification> Specifications, List<Session> Sessions, List<BillingDocument> Invoices)>
             GetAllDataAsync()
         {
             return (
@@ -75,13 +75,13 @@ namespace Repository
                 await _context.Payers.AsNoTracking().ToListAsync(),
                 await _context.Students.AsNoTracking().ToListAsync(),
                 await _context.Specifications.AsNoTracking().ToListAsync(),
-                await _context.Lessons.AsNoTracking().ToListAsync(),
+                await _context.Sessions.AsNoTracking().ToListAsync(),
                 await _context.BillingDocuments.AsNoTracking().ToListAsync()
             );
         }
 
         public async Task<(List<Service> Services, List<Payer> Payers, List<Student> Students,
-            List<Specification> Specifications, List<Lesson> Lessons, List<BillingDocument> Invoices)>
+            List<Specification> Specifications, List<Session> Sessions, List<BillingDocument> Invoices)>
             ExportArchiveAsync()
         {
             return (
@@ -89,7 +89,7 @@ namespace Repository
                 await _archiveDb.Payers.AsNoTracking().ToListAsync(),
                 await _archiveDb.Students.AsNoTracking().ToListAsync(),
                 new List<Specification>(),
-                await _archiveDb.Lessons.AsNoTracking().ToListAsync(),
+                await _archiveDb.Sessions.AsNoTracking().ToListAsync(),
                 await _archiveDb.BillingDocuments.AsNoTracking().ToListAsync()
             );
         }
@@ -113,10 +113,10 @@ namespace Repository
                 {
                     PayerId = p.Id,
                     PayerName = p.FullName,
-                    LastLessonDate = p.Students.SelectMany(s => s.Lessons).Max(l => (DateOnly?)l.Date)
+                    LastSessionDate = p.Students.SelectMany(s => s.Sessions).Max(l => (DateOnly?)l.Date)
                 })
                 .AsNoTracking()
-                .OrderBy(p => p.LastLessonDate) // Show oldest/inactive first
+                .OrderBy(p => p.LastSessionDate) // Show oldest/inactive first
                 .ToListAsync();
         }
 
@@ -152,8 +152,8 @@ namespace Repository
 
                 var studentIds = studentsToMove.Select(s => s.Id).ToList();
 
-                // 2. Identify Lessons and Invoices linked to these students
-                var lessonsToMove = await _archiveDb.Lessons
+                // 2. Identify Sessions and Invoices linked to these students
+                var sessionsToMove = await _archiveDb.Sessions
                     .AsNoTracking()
                     .Where(l => studentIds.Contains(l.StudentId))
                     .ToListAsync();
@@ -165,14 +165,14 @@ namespace Repository
 
                 _context.Payers.AddRange(payersToMove);
                 _context.Students.AddRange(studentsToMove);
-                _context.Lessons.AddRange(lessonsToMove);
+                _context.Sessions.AddRange(sessionsToMove);
                 _context.BillingDocuments.AddRange(billsToMove);
 
                 await _context.SaveChangesAsync();
 
                 // 4. MAIN SIDE: Clean up
                 await _archiveDb.BillingDocuments.Where(i => payerIds.Contains(i.PayerId)).ExecuteDeleteAsync();
-                await _archiveDb.Lessons.Where(l => studentIds.Contains(l.StudentId)).ExecuteDeleteAsync();
+                await _archiveDb.Sessions.Where(l => studentIds.Contains(l.StudentId)).ExecuteDeleteAsync();
                 await _archiveDb.Students.Where(s => payerIds.Contains(s.PayerId)).ExecuteDeleteAsync();
                 await _archiveDb.Payers.Where(p => payerIds.Contains(p.Id)).ExecuteDeleteAsync();
 
@@ -209,8 +209,8 @@ namespace Repository
 
                 var studentIds = studentsToMove.Select(s => s.Id).ToList();
 
-                // 2. Identify Lessons and Invoices linked to these students
-                var lessonsToMove = await _context.Lessons
+                // 2. Identify Sessions and Invoices linked to these students
+                var sessionsToMove = await _context.Sessions
                     .AsNoTracking()
                     .Where(l => studentIds.Contains(l.StudentId))
                     .ToListAsync();
@@ -227,14 +227,14 @@ namespace Repository
 
                 _archiveDb.Payers.AddRange(payersToMove);
                 _archiveDb.Students.AddRange(studentsToMove);
-                _archiveDb.Lessons.AddRange(lessonsToMove);
+                _archiveDb.Sessions.AddRange(sessionsToMove);
                 _archiveDb.BillingDocuments.AddRange(billsToMove);
 
                 await _archiveDb.SaveChangesAsync();
 
                 // 4. MAIN SIDE: Clean up
                 await _context.BillingDocuments.Where(i => payerIds.Contains(i.PayerId)).ExecuteDeleteAsync();
-                await _context.Lessons.Where(l => studentIds.Contains(l.StudentId)).ExecuteDeleteAsync();
+                await _context.Sessions.Where(l => studentIds.Contains(l.StudentId)).ExecuteDeleteAsync();
                 await _context.Students.Where(s => payerIds.Contains(s.PayerId)).ExecuteDeleteAsync();
                 await _context.Payers.Where(p => payerIds.Contains(p.Id)).ExecuteDeleteAsync();
 

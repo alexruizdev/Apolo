@@ -123,21 +123,21 @@ namespace Models
             // Calculate Single Session Price based on your rules:
             // Weekend Fee is added to the base price before multiplying by duration.
             int? duration = input.IsPricePerHour ? input.Duration : null;
-            report.PricePerSession = Lesson.GetPrice(input.IsOnline, input.TravelAllowance,
+            report.PricePerSession = Session.GetPrice(input.IsOnline, input.TravelAllowance,
                 input.IsWeekendOrHoliday, input.WeekendFee, input.BasePrice, duration, input.PriceRounding);
             report.Subtotal = report.PricePerSession - report.TravelAllowanceApplied;
-            report.RateMultiplier = Lesson.GetRate(input.IsPricePerHour, input.Duration);
+            report.RateMultiplier = Session.GetRate(input.IsPricePerHour, input.Duration);
 
             // Calculate Frequency Multipliers
             report.SessionsPerMonth = CalculateSessionsPerMonth(input.Frequency, input.Unit);
             report.PricePerMonth = report.PricePerSession * (decimal)report.SessionsPerMonth;
 
             // Generate Cross-Modality Matrix Previews for request budget
-            var alternativeTravelPrice = Lesson.GetPrice(isOnline: !input.IsOnline, input.TravelAllowance,
+            var alternativeTravelPrice = Session.GetPrice(isOnline: !input.IsOnline, input.TravelAllowance,
                 input.IsWeekendOrHoliday, input.WeekendFee, input.BasePrice, duration, input.PriceRounding);
             var alternativeTravelTitle = input.IsOnline ? "IN-PERSON" : "ONLINE";
             report.AlternativeTravel = BuildColumn($"{alternativeTravelTitle} OPTION", input.Frequency, input.Unit, alternativeTravelPrice);
-            var alternativeFeePrice = Lesson.GetPrice(isOnline: input.IsOnline, input.TravelAllowance,
+            var alternativeFeePrice = Session.GetPrice(isOnline: input.IsOnline, input.TravelAllowance,
                 !input.IsWeekendOrHoliday, input.WeekendFee, input.BasePrice, duration, input.PriceRounding);
             var alternativeFeeTitle = input.IsWeekendOrHoliday ? "WEEK DAY" : "WEEKEND OR HOLIDAY";
             report.AlternativeFee = BuildColumn($"{alternativeFeeTitle} OPTION", input.Frequency, input.Unit, alternativeFeePrice);

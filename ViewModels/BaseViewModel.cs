@@ -118,12 +118,12 @@ namespace ViewModels
 
     }
 
-    public partial class LessonsBaseViewModel(ILessonRepository lessonRepository, IStudentRepository studentRepository, IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) :
+    public partial class SessionsBaseViewModel(ISessionRepository sessionRepository, IStudentRepository studentRepository, IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) :
         BaseViewModel(stringLocalizer, userProfileService)
     {
         readonly IStudentRepository _studentRepository = studentRepository;
         readonly IServiceRepository _serviceRepository = serviceRepository;
-        protected readonly ILessonRepository _lessonRepository = lessonRepository;
+        protected readonly ISessionRepository _sessionRepository = sessionRepository;
         public ObservableCollection<StudentOption> Students { get; } = [];
         public ObservableCollection<ServiceSummary> Services { get; } = [];
 
@@ -154,15 +154,15 @@ namespace ViewModels
 
         public virtual async Task<IEnumerable<SpecificationOption>> GetSpecificationOptionsAsync(List<Guid> studentsIds) => [];
 
-        public virtual async Task AddLessonAsync(LessonViewModel l)
+        public virtual async Task AddSessionAsync(SessionViewModel l)
         {
-            if (!SetEnterFunction(ResourceKeys.Lessons.AddError)) return;
+            if (!SetEnterFunction(ResourceKeys.Sessions.AddError)) return;
 
             try
             {
-                await _lessonRepository.AddLessonAsync(l.GetLesson());
+                await _sessionRepository.AddSessionAsync(l.GetSession());
 
-                SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.AddSuccess, l.Name)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.AddSuccess, l.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -170,7 +170,7 @@ namespace ViewModels
             }
         }
 
-        public virtual async Task UpdateLessonAsync(LessonViewModel l)
+        public virtual async Task UpdateSessionAsync(SessionViewModel l)
         { }
 
         public virtual async Task AddSpecificationAsync(SpecificationViewModel s)

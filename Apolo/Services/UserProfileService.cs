@@ -60,7 +60,7 @@ namespace Apolo.Services
                 ShowProposalCancellationPolicy = v[nameof(UserProfile.ShowProposalCancellationPolicy)] as bool? ?? true,
                 ProposalCancellationPolicyTitle = v[nameof(UserProfile.ProposalCancellationPolicyTitle)] as string ?? string.Empty,
                 ProposalCancellationPolicyItems = policyItems ?? [],
-                LessonTerm = v[nameof(UserProfile.LessonTerm)] as string ?? "",
+                SessionTerm = v[nameof(UserProfile.SessionTerm)] as string ?? "",
                 StudentTerm = v[nameof(UserProfile.StudentTerm)] as string ?? "",
                 ShowInvoiceDateColumn = v[nameof(UserProfile.ShowInvoiceDateColumn)] as bool? ?? true,
                 ShowInvoiceConceptColumn = v[nameof(UserProfile.ShowInvoiceConceptColumn)] as bool? ?? true,
@@ -104,7 +104,7 @@ namespace Apolo.Services
             v[nameof(UserProfile.ShowProposalCancellationPolicy)] = profile.ShowProposalCancellationPolicy;
             v[nameof(UserProfile.ProposalCancellationPolicyTitle)] = profile.ProposalCancellationPolicyTitle ?? string.Empty;
             v[nameof(UserProfile.ProposalCancellationPolicyItems)] = System.Text.Json.JsonSerializer.Serialize(profile.ProposalCancellationPolicyItems ?? []);
-            v[nameof(UserProfile.LessonTerm)] = profile.LessonTerm;
+            v[nameof(UserProfile.SessionTerm)] = profile.SessionTerm;
             v[nameof(UserProfile.StudentTerm)] = profile.StudentTerm;
             v[nameof(UserProfile.ShowInvoiceDateColumn)] = profile.ShowInvoiceDateColumn;
             v[nameof(UserProfile.ShowInvoiceConceptColumn)] = profile.ShowInvoiceConceptColumn;
