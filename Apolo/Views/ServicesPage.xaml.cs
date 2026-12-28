@@ -4,8 +4,10 @@ using Apolo.ViewModels;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Models;
+using Microsoft.UI.Xaml.Data;
 using System;
+using System.Threading.Tasks;
+using ViewModels;
 
 namespace Apolo.Views;
 
@@ -30,68 +32,52 @@ public sealed partial class ServicesPage : Page
 
     private async void EditService_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button btn)
-            return;
-        if (btn.DataContext is not ServiceSummary item)
+        if (sender is not Button btn || btn.DataContext is not ServiceViewModel item)
             return;
 
-        // Prefill with the current names
-        var nameBox = new TextBox { Header = Loc.Common_Name, Text = item.Name, MinWidth = 320, MaxLength = 100 };
-        var priceBox = new NumberBox {
-            Header = Loc.Common_Price, 
-            Value = (double)item.Price, 
-            PlaceholderText = "0.00"
-        };
-        var isPricePerHourCheck = new CheckBox { Content = Loc.Common_PerHour, IsChecked = item.IsPricePerHour };
-
-        var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(nameBox);
-        panel.Children.Add(priceBox);
-        panel.Children.Add(isPricePerHourCheck);
-        var dialog = new ContentDialog()
+        var formControl = new ServiceFormDialog(ViewModel, item);
+        if (await ShowFormDialogAsync(Loc.Buttons_Save, formControl, formControl.ViewModel))
         {
-            Title = Loc.Buttons_Edit,
-            Content = panel,
-            PrimaryButtonText = Loc.Buttons_Save,
-            CloseButtonText = Loc.Buttons_Cancel,
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = Content.XamlRoot
-        };
-
-        var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.Primary)
-        {
-            await ViewModel.UpdateServiceAsync(item.Id, nameBox.Text, 
-                isPricePerHourCheck.IsChecked == true, (decimal)priceBox.Value);
+            await ViewModel.UpdateServiceAsync(formControl.ViewModel.Service);
         }
-
     }
 
     private async void NewService_Click(object sender, RoutedEventArgs e)
     {
-        var nameBox = new TextBox { Header = Loc.Common_Name, MinWidth = 320, MaxLength = 120 };
-        var priceBox = new NumberBox { Header = Loc.Common_Price, MinWidth = 320, PlaceholderText = "0.00", Value = 0 };
-        var isPricePerHourCheck = new CheckBox { Content = Loc.Common_PerHour, IsChecked = true };
+        var formControl = new ServiceFormDialog(ViewModel);
+        if (await ShowFormDialogAsync(Loc.Buttons_Create, formControl, formControl.ViewModel))
+        {
+            await ViewModel.AddServiceAsync(formControl.ViewModel.Service);
+        }
+    }
 
-        var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(nameBox);
-        panel.Children.Add(priceBox);
-        panel.Children.Add(isPricePerHourCheck);
+    private async Task<bool> ShowFormDialogAsync(string primaryButtonText, UserControl formControl, object formViewModel)
+    {
         var dialog = new ContentDialog()
         {
-            Title = Loc.Buttons_Create,
-            Content = panel,
-            PrimaryButtonText = Loc.Buttons_Create,
+            PrimaryButtonText = primaryButtonText,
             CloseButtonText = Loc.Buttons_Cancel,
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = Content.XamlRoot
         };
 
-        var result = await dialog.ShowAsync();
-        if (result != ContentDialogResult.Primary)
-            return;
+        Binding operationsBinding = new()
+        {
+            Source = formViewModel,
+            Path = new PropertyPath("IsPrimaryButtonEnabled"),
+            Mode = BindingMode.OneWay
+        };
+        BindingOperations.SetBinding(dialog, ContentDialog.IsPrimaryButtonEnabledProperty, operationsBinding);
 
-        await ViewModel.AddServiceAsync(nameBox.Text, isPricePerHourCheck.IsChecked == true,
-            (decimal)priceBox.Value);
+        Binding dynamicTitleBinding = new()
+        {
+            Source = formViewModel,
+            Path = new PropertyPath("DialogTitle"),
+            Mode = BindingMode.OneWay
+        };
+        BindingOperations.SetBinding(dialog, ContentDialog.TitleProperty, dynamicTitleBinding);
+
+        dialog.Content = formControl;
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 }

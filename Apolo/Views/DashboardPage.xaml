@@ -64,12 +64,12 @@
                     <TextBlock x:Uid="Dashboard/EarningsSelectedMonth"
                                Style="{StaticResource BodyStrongTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{x:Bind ViewModel.CurrentMonthEarnings, Mode=OneWay}"
+                    <TextBlock Text="{x:Bind ViewModel.CurrentMonthEarnings, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                Style="{StaticResource TitleTextBlockStyle}"
                                Margin="0,4,0,0" />
                     <TextBlock Text="{x:Bind ViewModel.EarningsTrend, Mode=OneWay}"
                                Style="{StaticResource BaseTextBlockStyle}"
-                               Foreground="{x:Bind ViewModel.EarningsTrend, Mode=OneWay, Converter={StaticResource NumberSignToColorConverter}}"
+                               Foreground="{x:Bind GetTrendBrush(ViewModel.EarningsTrend), Mode=OneWay}"
                                Margin="0,4,0,0" />
                 </StackPanel>
             </Border>
@@ -80,7 +80,7 @@
                     <TextBlock x:Uid="Dashboard/TotalUnpaidAllTime"
                                Style="{StaticResource BodyStrongTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="{x:Bind ViewModel.TotalUnpaidAmount, Mode=OneWay}"
+                    <TextBlock Text="{x:Bind ViewModel.TotalUnpaidAmount, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                Style="{StaticResource TitleTextBlockStyle}"
                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                Margin="0,4,0,0" />

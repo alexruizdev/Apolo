@@ -11,14 +11,13 @@
                 <ResourceDictionary Source="Themes/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <!-- Other app resources here -->
-            <conv:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
             <conv:BooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" Invert="True" />
-            <conv:InverseBooleanConverter x:Key="InverseBooleanConverter" />
             <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
             <conv:DecimalToCurrencyConverter x:Key="DecimalToCurrencyConverter" />
             <conv:DateFormatConverter x:Key="DateFormatConverter" />
             <conv:InfoBarTypeConverter x:Key="InfoBarTypeConverter" />
-            <conv:NumberSignToColorConverter x:Key="NumberSignToColorConverter" />
+            <conv:DecimalToDoubleConverter x:Key="DecimalToDoubleConverter" />
+            <conv:DateOnlyToDateTimeOffsetConverter x:Key="DateOnlyToDateTimeOffsetConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

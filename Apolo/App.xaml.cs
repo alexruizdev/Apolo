@@ -13,6 +13,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ViewModels;
 using Windows.Storage;
+using Models;
 
 namespace Apolo
 {
@@ -99,7 +100,7 @@ namespace Apolo
                 builder.AddTransient<ServicesViewModel>();
                 builder.AddTransient<SpecificationsViewModel>();
                 builder.AddTransient<LessonsViewModel>();
-                builder.AddTransient<BillingViewModel>();
+                builder.AddTransient<BillsViewModel>();
                 builder.AddTransient<SettingsViewModel>();
                 builder.AddTransient<DashboardViewModel>();
                 builder.AddTransient<ProposalViewModel>();

@@ -4,6 +4,7 @@
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:local="using:Apolo.Views"
       xmlns:vm="using:Apolo.ViewModels"
+      xmlns:viewmodels="using:ViewModels"
       xmlns:m="using:Models"
       x:Name="PageRoot"
       Loaded="Page_Loaded">
@@ -56,7 +57,7 @@
                         Spacing="8">
                 <Button x:Uid="Common/ClearFilters"
                         Command="{x:Bind ViewModel.ClearFiltersCommand}"
-                        Visibility="{x:Bind ViewModel.AreFiltersActive, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                        Visibility="{x:Bind ViewModel.AreFiltersActive, Mode=OneWay}" />
 
                 <ToggleButton x:Name="SidebarToggle"
                                 IsChecked="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
@@ -70,7 +71,7 @@
                 <AppBarButton x:Uid="Buttons/New"
                                 Icon="Add"
                                 Click="NewLesson_Click"
-                                IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}" />
+                                IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}" />
             </StackPanel>
         </Grid>
 
@@ -88,7 +89,7 @@
                     <ListView ItemsSource="{x:Bind ViewModel.Lessons, Mode=OneWay}"
                                 SelectionMode="None">
                         <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="m:LessonSummary">
+                            <DataTemplate x:DataType="viewmodels:LessonViewModel">
                                 <Grid Style="{StaticResource CardGridStyle}"
                                         MaxWidth="900">
 
@@ -100,52 +101,86 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel VerticalAlignment="Top">
-                                        <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
+                                        <TextBlock Text="{x:Bind Date, Mode=OneWay, Converter={StaticResource DateFormatConverter}}"
                                                     Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                         <StackPanel Orientation="Horizontal"
                                                     Spacing="4"
-                                                    Margin="0,8,0,0">
+                                                    Margin="0,8,0,0"
+                                                    Visibility="{x:Bind IsPricePerHour, Mode=OneWay}">
                                             <SymbolIcon Symbol="Clock"
                                                         Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                                            <TextBlock Text="{x:Bind DurationMinutes}"
+                                            <TextBlock Text="{x:Bind DurationMinutes, Mode=OneWay}"
                                                         Style="{ThemeResource CaptionTextBlockStyle}" />
                                             <TextBlock x:Uid="Common/MinuteAbbrev"
+                                                        Style="{ThemeResource CaptionTextBlockStyle}" />
+                                        </StackPanel>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="4"
+                                                    Margin="0,8,0,0"
+                                                    Visibility="{x:Bind IsPricePerHour, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                                            <SymbolIcon Symbol="Tag"
+                                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                            <TextBlock x:Uid="Lessons/FlatRate"
+                                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                                         Style="{ThemeResource CaptionTextBlockStyle}" />
                                         </StackPanel>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1"
                                                 VerticalAlignment="Top">
-                                        <TextBlock Text="{x:Bind StudentName}"
+                                        <TextBlock Text="{x:Bind StudentName, Mode=OneWay}"
                                                     Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                     TextWrapping="NoWrap"
                                                     TextTrimming="CharacterEllipsis" />
 
-                                        <TextBlock Text="{x:Bind Name}"
+                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                     Style="{ThemeResource BodyTextBlockStyle}"
                                                     Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
                                                     TextWrapping="NoWrap"
                                                     TextTrimming="CharacterEllipsis"
                                                     Margin="0,2,0,4" />
 
-                                        <Border Style="{StaticResource PaidBadgeStyle}"
-                                                Visibility="{x:Bind IsPaid, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                            <TextBlock x:Uid="Paid"
-                                                        Style="{StaticResource PaidTextStyle}" />
-                                        </Border>
-                                        <Border Style="{StaticResource UnpaidBadgeStyle}"
-                                                Visibility="{x:Bind IsPaid, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                                            <TextBlock x:Uid="Unpaid"
-                                                        Style="{StaticResource UnpaidTextStyle}" />
-                                        </Border>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="6">
+                                            <Button Click="ChangePayment_Click"
+                                                    Padding="0"
+                                                    Background="Transparent"
+                                                    BorderThickness="0"
+                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
+                                                <ToolTipService.ToolTip>
+                                                    <ToolTip>
+                                                        <TextBlock x:Uid="Lessons/ChangePaymentMenuItem" />
+                                                    </ToolTip>
+                                                </ToolTipService.ToolTip>
+                                                <Grid>
+                                                    <Border Style="{StaticResource PaidBadgeStyle}"
+                                                            Visibility="{x:Bind IsPaid, Mode=OneWay}">
+                                                        <TextBlock x:Uid="Paid"
+                                                                    Style="{StaticResource PaidTextStyle}" />
+                                                    </Border>
+                                                    <Border Style="{StaticResource UnpaidBadgeStyle}"
+                                                            Visibility="{x:Bind IsPaid, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                                                        <TextBlock x:Uid="Unpaid"
+                                                                    Style="{StaticResource UnpaidTextStyle}" />
+                                                    </Border>
+                                                </Grid>
+                                            </Button>
+                                            <Border Style="{StaticResource LateCancellationBadgeStyle}"
+                                                    Visibility="{x:Bind IsLateCancellation, Mode=OneWay}">
+                                                <TextBlock x:Uid="LateCancellation"
+                                                            Style="{StaticResource LateCancellationTextStyle}" />
+                                            </Border>
+                                        </StackPanel>
 
-                                        <TextBlock Text="{x:Bind ShortNote}"
+                                        <TextBlock Text="{x:Bind ShortNote, Mode=OneWay}"
                                                     Style="{ThemeResource CaptionTextBlockStyle}"
                                                     FontStyle="Italic"
                                                     Margin="0,4,0,0"
-                                                    TextTrimming="CharacterEllipsis">
+                                                    TextTrimming="CharacterEllipsis"
+                                                    Visibility="{x:Bind ShortNote, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
                                             <ToolTipService.ToolTip>
-                                                <ToolTip Content="{x:Bind Notes}"
+                                                <ToolTip Content="{x:Bind Notes, Mode=OneWay}"
                                                                 MaxWidth="400" />
                                             </ToolTipService.ToolTip>
                                         </TextBlock>
@@ -154,24 +189,16 @@
                                     <StackPanel Grid.Column="2"
                                                 VerticalAlignment="Center"
                                                 HorizontalAlignment="Right">
-                                        <TextBlock Text="{x:Bind FinalPrice, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                        <TextBlock Text="{x:Bind FinalPrice, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                                     Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                     HorizontalAlignment="Right"
                                                     FontSize="16" />
-                                        <StackPanel Orientation="Horizontal"
-                                                    Spacing="4"
-                                                    Margin="0,4,0,0"
-                                                    HorizontalAlignment="Right">
-                                            <FontIcon Glyph="&#xE948;"
-                                                        FontSize="12"
-                                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                                            <TextBlock Text="{x:Bind Tip, Converter={StaticResource DecimalToCurrencyConverter}}"
-                                                        Style="{ThemeResource CaptionTextBlockStyle}" />
-                                        </StackPanel>
+
                                         <HyperlinkButton Click="InvoiceLink_Click"
-                                                         Margin="0,2,0,0">
+                                                         Margin="0,2,0,0"
+                                                         Visibility="{x:Bind BillingName, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
                                             <HyperlinkButton.Content>
-                                                <TextBlock Text="{x:Bind BillingName}"
+                                                <TextBlock Text="{x:Bind BillingName, Mode=OneWay}"
                                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                                            TextTrimming="CharacterEllipsis" />
 
@@ -186,21 +213,21 @@
                                                 VerticalAlignment="Center">
                                         <Button x:Uid="Lessons/RowActions"
                                                 Style="{StaticResource RowActionButtonStyle}"
-                                                IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsBusy, Converter={StaticResource InverseBooleanConverter}}">
+                                                IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
                                             <SymbolIcon Symbol="More" />
 
                                             <Button.Flyout>
                                                 <MenuFlyout>
                                                     <MenuFlyoutItem x:Uid="Lessons/EditLessonMenuItem"
                                                                     Click="EditLesson_Click"
-                                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsBusy, Converter={StaticResource InverseBooleanConverter}}">
+                                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
                                                         <MenuFlyoutItem.Icon>
                                                             <SymbolIcon Symbol="Edit" />
                                                         </MenuFlyoutItem.Icon>
                                                     </MenuFlyoutItem>
                                                     <MenuFlyoutItem x:Uid="Lessons/ChangePaymentMenuItem"
                                                                     Click="ChangePayment_Click"
-                                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsBusy, Converter={StaticResource InverseBooleanConverter}}">
+                                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
                                                         <MenuFlyoutItem.Icon>
                                                             <SymbolIcon Symbol="Shop" />
                                                         </MenuFlyoutItem.Icon>
@@ -208,7 +235,7 @@
                                                     <MenuFlyoutItem x:Uid="Lessons/DeleteLessonMenuItem"
                                                                     Style="{StaticResource RowDeleteMenuFlyoutItemStyle}"
                                                                     Click="DeleteLesson_Click"
-                                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsBusy, Converter={StaticResource InverseBooleanConverter}}">
+                                                                    IsEnabled="{Binding ElementName=PageRoot, Path=ViewModel.IsNotBusy}">
                                                         <MenuFlyoutItem.Icon>
                                                             <SymbolIcon Symbol="Delete" />
                                                         </MenuFlyoutItem.Icon>

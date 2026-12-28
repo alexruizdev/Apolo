@@ -1,6 +1,7 @@
 ﻿using Microsoft.Windows.ApplicationModel.Resources;
 using Microsoft.Windows.Globalization;
 using System;
+using Models;
 
 namespace Apolo.Services
 {

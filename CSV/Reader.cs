@@ -110,14 +110,34 @@ namespace CSV
             using var reader = new StreamReader(path);
             using var csv = new CsvReader(reader, Config);
             csv.Context.RegisterClassMap<LessonMap>();
-            var lessons = csv.GetRecords<LessonData>();
+            var lessonsList = csv.GetRecords<LessonData>().ToList();
 
-            Lessons.AddRange([.. lessons.Select(l => new Lesson(l.Date, l.Name, l.IsPaid, l.StudentId, l.BillingDocumentId,
-                l.IsPricePerHour, l.DurationMinutes, l.BasePrice, l.IsOnline, l.TravelAllowance, l.IsWeekendOrHoliday,
-                l.WeekendFee, l.Tip, l.Notes) 
+            Lessons.AddRange([.. lessonsList.Select(l =>
             {
-                Id = l.Id
+                // Backward compatibility: If an older CSV explicitly specifies IsPricePerHour == false,
+                // the lesson was flat-rate, so DurationMinutes should be null.
+                int? duration = (l.IsPricePerHour.HasValue && !l.IsPricePerHour.Value)
+                    ? null
+                    : l.DurationMinutes;
+
+                return new Lesson(l.Date, l.Name, l.IsPaid, l.StudentId, l.BillingDocumentId,
+                    duration, l.BasePrice, l.IsOnline, l.TravelAllowance, l.IsWeekendOrHoliday,
+                    l.WeekendFee, l.PriceRounding, l.Notes, l.IsLateCancellation)
+                {
+                    Id = l.Id
+                };
             })]);
+
+            // Convert older lesson tips to their corresponding billing document if document tip is not already set
+            foreach (var group in lessonsList.Where(l => l.BillingDocumentId.HasValue && l.Tip.HasValue && l.Tip.Value > 0)
+                                             .GroupBy(l => l.BillingDocumentId!.Value))
+            {
+                var bill = Bills.FirstOrDefault(b => b.Id == group.Key);
+                if (bill != null && bill.Tip == 0)
+                {
+                    bill.Tip = group.Sum(l => l.Tip!.Value);
+                }
+            }
         }
 
         private void ReadBills(string folder)
@@ -134,7 +154,10 @@ namespace CSV
                 Id = b.Id, 
                 Type = b.Type,
                 PayerId = b.PayerId,
-                SequenceNumber = b.SequenceNumber
+                SequenceNumber = b.SequenceNumber,
+                Tip = b.Tip,
+                IrpfPercent = b.IrpfPercent,
+                IvaPercent = b.IvaPercent
             })]);
         }
     }

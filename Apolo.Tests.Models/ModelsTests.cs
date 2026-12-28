@@ -57,8 +57,8 @@ namespace Apolo.Tests.Models
             var shortNote = "This is a long note, more than 70 characters, enough to test the funct...";
             var lesson = new LessonSummary(Id: Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson",
                 FinalPrice: 65, IsPaid: true, StudentId: Guid.NewGuid(), "Student", BillingDocumentId: Guid.NewGuid(),
-                "09-2025-0001", IsPricePerHour: true, DurationMinutes: 60, BasePrice: 30, IsOnline: false, TravelAllowance: 5,
-                IsWeekendOrHoliday: false, WeekendFee: 5, Tip: 0, longNote);
+                "09-2025-0001", false, DurationMinutes: 60, BasePrice: 30, IsOnline: false, TravelAllowance: 5,
+                IsWeekendOrHoliday: false, WeekendFee: 5, PriceRounding: 0.5m, longNote);
 
             Assert.AreEqual(shortNote, lesson.ShortNote);
         }
@@ -71,20 +71,20 @@ namespace Apolo.Tests.Models
             var billingDocumentId = Guid.NewGuid();
 
             var shortNote = "This is a short note.";
-            var lesson = new Lesson(date, "Lesson", isPaid: false, studentId, null, isPricePerHour: false,
-                durationMinutes: null, basePrice: 90, isOnline: true, travelAllowance: 5, isWeekendOrHoliday: true, weekendFee: 5, tip: 0,
+            var lesson = new Lesson(date, "Lesson", isPaid: false, studentId, null,
+                durationMinutes: null, basePrice: 90, isOnline: true, travelAllowance: 5, isWeekendOrHoliday: true, weekendFee: 5, priceRounding: 0.5m,
                 shortNote);
             Assert.AreEqual(95, lesson.FinalPrice);
 
-            Assert.Throws<ArgumentException>(() => lesson.Set(isPricePerHour: true, duration: null, price: 35, online: false,
-                travel: 5, weekend: false, fee: 5));
+            Assert.IsTrue(lesson.Set(duration: null, price: 35, online: false,
+                travel: 5, weekend: false, fee: 5, priceRounding: 0.5m));
+            Assert.AreEqual(40m, lesson.FinalPrice);
 
             Assert.IsEmpty(Lesson.Truncate(null, 10));
             Assert.AreEqual(shortNote, Lesson.Truncate(shortNote, 70));
 
-            Assert.IsTrue(lesson.Set(isPricePerHour: true, duration: 64, price: 35, online: false, travel: 7.5m,
-                weekend: false, fee: 7.5m));
-            Assert.IsTrue(lesson.IsPricePerHour);
+            Assert.IsTrue(lesson.Set(duration: 64, price: 35, online: false, travel: 7.5m,
+                weekend: false, fee: 7.5m, priceRounding: 0.5m));
             Assert.IsNotNull(lesson.DurationMinutes);
             Assert.AreEqual(64, lesson.DurationMinutes.Value);
             Assert.AreEqual(35, lesson.BasePrice);
@@ -95,15 +95,15 @@ namespace Apolo.Tests.Models
             Assert.AreEqual(45m, lesson.FinalPrice);
 
             lesson.IsPaid = true;
-            Assert.IsFalse(lesson.Set(isPricePerHour: true, duration: 90, price: 35, online: false, travel: 7.5m,
-                weekend: false, fee: 7.5m));
+            Assert.IsFalse(lesson.Set(duration: 90, price: 35, online: false, travel: 7.5m,
+                weekend: false, fee: 7.5m, priceRounding: 0.5m));
             Assert.IsNotNull(lesson.DurationMinutes);
             Assert.AreEqual(64, lesson.DurationMinutes.Value);
 
             lesson.IsPaid = false;
             lesson.BillingDocumentId = billingDocumentId;
-            Assert.IsFalse(lesson.Set(isPricePerHour: true, duration: 90, price: 35, online: false, travel: 7.5m,
-                weekend: false, fee: 7.5m));
+            Assert.IsFalse(lesson.Set(duration: 90, price: 35, online: false, travel: 7.5m,
+                weekend: false, fee: 7.5m, priceRounding: 0.5m));
             Assert.IsNotNull(lesson.DurationMinutes);
             Assert.AreEqual(64, lesson.DurationMinutes.Value);
         }
@@ -122,8 +122,10 @@ namespace Apolo.Tests.Models
             Assert.IsEmpty(profile.BankName);
             Assert.IsEmpty(profile.BankAccount);
             Assert.AreEqual(0, profile.IvaPercent);
+            Assert.AreEqual(0, profile.IrpfPercent);
             Assert.AreEqual(0, profile.TravelAllowance);
             Assert.AreEqual(0, profile.WeekendFee);
+            Assert.AreEqual(CurrencyHelper.DefaultCurrencyCode, profile.Currency);
         }
 
         [TestMethod]
@@ -153,7 +155,7 @@ namespace Apolo.Tests.Models
             Assert.AreEqual(service.Id, summary.Id);
             Assert.AreEqual(service.Name, summary.Name);
             Assert.AreEqual(service.IsPricePerHour, summary.IsPricePerHour);
-            Assert.AreEqual((double)service.Price, summary.Price);
+            Assert.AreEqual(service.Price, summary.Price);
         }
 
         [TestMethod]
@@ -483,18 +485,18 @@ namespace Apolo.Tests.Models
             // Price = 35/hr, 90 min (1.5h) => raw = 52.50
             // With 1.00 rounding => 53.00
             var priceRound1 = Lesson.GetPrice(isOnline: true, travelAllowance: 0, isWeekend: false, weekendFee: 0,
-                basePrice: 35.00m, isPricePerHour: true, duration: 90, priceRounding: 1.00m);
+                basePrice: 35.00m, duration: 90, priceRounding: 1.00m);
             Assert.AreEqual(53.00m, priceRound1);
 
             // With 0.50 rounding => 52.50
             var priceRoundHalf = Lesson.GetPrice(isOnline: true, travelAllowance: 0, isWeekend: false, weekendFee: 0,
-                basePrice: 35.00m, isPricePerHour: true, duration: 90, priceRounding: 0.50m);
+                basePrice: 35.00m, duration: 90, priceRounding: 0.50m);
             Assert.AreEqual(52.50m, priceRoundHalf);
 
             // Price = 33/hr, 70 min => raw = 38.50
             // With 5.00 rounding => 40.00
             var priceRound5 = Lesson.GetPrice(isOnline: true, travelAllowance: 0, isWeekend: false, weekendFee: 0,
-                basePrice: 33.00m, isPricePerHour: true, duration: 70, priceRounding: 5.00m);
+                basePrice: 33.00m, duration: 70, priceRounding: 5.00m);
             Assert.AreEqual(40.00m, priceRound5);
         }
 
@@ -503,14 +505,74 @@ namespace Apolo.Tests.Models
         {
             // Constructor with custom price rounding
             var lesson = new Lesson(DateOnly.FromDateTime(DateTime.Today), "Test", false, Guid.NewGuid(), null,
-                isPricePerHour: true, durationMinutes: 90, basePrice: 35.00m,
-                isOnline: true, travelAllowance: 0, isWeekendOrHoliday: false, weekendFee: 0, tip: 0, notes: null,
-                priceRounding: 1.00m);
+                durationMinutes: 90, basePrice: 35.00m,
+                isOnline: true, travelAllowance: 0, isWeekendOrHoliday: false, weekendFee: 0,
+                priceRounding: 1.00m, notes: null);
             Assert.AreEqual(53.00m, lesson.FinalPrice);
 
             // Set with disabled rounding
-            lesson.Set(isPricePerHour: true, duration: 90, price: 35.00m, online: true, travel: 0, weekend: false, fee: 0, priceRounding: 0m);
+            lesson.Set(duration: 90, price: 35.00m, online: true, travel: 0, weekend: false, fee: 0, priceRounding: 0m);
             Assert.AreEqual(52.50m, lesson.FinalPrice);
+        }
+
+        [TestMethod]
+        public void TestBillingDocument()
+        {
+            var now = DateTime.UtcNow;
+            var doc = new BillingDocument(now)
+            {
+                Type = DocumentType.Invoice,
+                SequenceNumber = 12,
+                PayerId = Guid.NewGuid(),
+                Tip = 15.50m,
+                IrpfPercent = 15.00m
+            };
+            Assert.AreEqual(15.50m, doc.Tip);
+            Assert.AreEqual(15.00m, doc.IrpfPercent);
+            Assert.AreEqual(DocumentType.Invoice, doc.Type);
+            Assert.AreEqual($"{now:MM-yyyy}-12", doc.DocumentNumber);
+        }
+
+        [TestMethod]
+        public void TestConvertToLessonSummary_SplitDurationAndPricePerHour()
+        {
+            var date = new DateOnly(2025, 11, 12);
+            var studentId = Guid.NewGuid();
+
+            // Null duration -> IsPricePerHour = false, DurationMinutes = 0
+            var lessonNullDuration = new Lesson(date, "Lesson Flat", isPaid: false, studentId, null,
+                durationMinutes: null, basePrice: 50, isOnline: true, travelAllowance: 0,
+                isWeekendOrHoliday: false, weekendFee: 0, priceRounding: 0.5m, null);
+            var summaryNull = Helper.ConvertToLessonSummary(lessonNullDuration, "Student Name", "DOC-001");
+            Assert.IsFalse(summaryNull.IsPricePerHour);
+            Assert.AreEqual(0, summaryNull.DurationMinutes);
+
+            // Non-null duration -> IsPricePerHour = true, DurationMinutes = duration
+            var lessonWithDuration = new Lesson(date, "Lesson Hourly", isPaid: false, studentId, null,
+                durationMinutes: 45, basePrice: 40, isOnline: true, travelAllowance: 0,
+                isWeekendOrHoliday: false, weekendFee: 0, priceRounding: 0.5m, null);
+            var summaryWithDuration = Helper.ConvertToLessonSummary(lessonWithDuration, "Student Name", "DOC-001");
+            Assert.IsTrue(summaryWithDuration.IsPricePerHour);
+            Assert.AreEqual(45, summaryWithDuration.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void TestCurrencyHelper()
+        {
+            Assert.AreEqual("EUR", CurrencyHelper.NormalizeCode(null));
+            Assert.AreEqual("EUR", CurrencyHelper.NormalizeCode(""));
+            Assert.AreEqual("EUR", CurrencyHelper.NormalizeCode("UNKNOWN"));
+            Assert.AreEqual("USD", CurrencyHelper.NormalizeCode("usd"));
+
+            Assert.AreEqual("€", CurrencyHelper.GetSymbol(null));
+            Assert.AreEqual("$", CurrencyHelper.GetSymbol("USD"));
+            Assert.AreEqual("£", CurrencyHelper.GetSymbol("GBP"));
+
+            var esCulture = new System.Globalization.CultureInfo("es-ES");
+            StringAssert.Contains(CurrencyHelper.Format(12.5m, "EUR", esCulture), "€");
+            StringAssert.Contains(CurrencyHelper.Format(12.5m, "USD", esCulture), "$");
+            Assert.AreEqual("€-.--", CurrencyHelper.GetPlaceholder("EUR"));
+            Assert.AreEqual("$-.--", CurrencyHelper.GetPlaceholder("USD"));
         }
     }
 }

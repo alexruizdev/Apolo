@@ -4,8 +4,10 @@ using Apolo.ViewModels;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Models;
+using Microsoft.UI.Xaml.Data;
 using System;
+using System.Threading.Tasks;
+using ViewModels;
 
 namespace Apolo.Pages
 {
@@ -33,91 +35,58 @@ namespace Apolo.Pages
 
         private async void EditPayer_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button btn)
-                return;
-            if (btn.DataContext is not PayerSummary item)
+            if (sender is not Button btn || btn.DataContext is not PayerViewModel item)
                 return;
 
-            // Prefill with the current names
-            var firstBox = new TextBox { Header = Loc.Common_FirstName, Text = item.FirstName, MinWidth = 300 };
-            var lastBox = new TextBox { Header = Loc.Common_LastName, Text = item.LastName, MinWidth = 300 };
-            var addressBox = new TextBox { Header = Loc.Common_Address, Text = item.Address, MinWidth = 300 };
-            var zipBox = new TextBox { Header = Loc.Common_ZipCode, Text = item.Zip, MinWidth = 300 };
-            var cityBox = new TextBox { Header = Loc.Common_City, Text = item.City, MinWidth = 300 };
-            var taxBox = new TextBox { Header = "NIF/CIF", Text = item.TaxId, MinWidth = 300 };
-
-
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(firstBox);
-            panel.Children.Add(lastBox);
-            panel.Children.Add(addressBox);
-            panel.Children.Add(zipBox);
-            panel.Children.Add(cityBox);
-            panel.Children.Add(taxBox);
-
-            var dialog = new ContentDialog()
+            var formControl = new PayerFormDialog(ViewModel, item);
+            if (await ShowFormDialogAsync(Loc.Buttons_Save, formControl, formControl.ViewModel))
             {
-                Title = Loc.Buttons_Edit,
-                Content = panel,
-                PrimaryButtonText = Loc.Buttons_Save,
-                CloseButtonText = Loc.Buttons_Cancel,
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
-            {
-                await ViewModel.UpdatePayerAsync(item.Id, firstBox.Text, lastBox.Text,
-                    addressBox.Text ?? string.Empty, zipBox.Text ?? string.Empty, 
-                    cityBox.Text ?? string.Empty, taxBox.Text ?? string.Empty);
+                await ViewModel.UpdatePayerAsync(formControl.ViewModel.Payer);
             }
-
         }
 
         private async void NewPayer_Click(object sender, RoutedEventArgs e)
         {
-            var firstNameBox = new TextBox { Header = Loc.Common_FirstName, MinWidth = 320 };
-            var lastNameBox = new TextBox { Header = Loc.Common_LastName, MinWidth = 320 };
-            var addressBox = new TextBox { Header = Loc.Common_Address, MinWidth = 320 };
-            var zipCodeBox = new TextBox { Header = Loc.Common_ZipCode, MinWidth = 320 };
-            var cityBox = new TextBox { Header = Loc.Common_City, MinWidth = 320 };
-            var idBox = new TextBox { Header = "CIF/NIF", MinWidth = 320 };
+            var formControl = new PayerFormDialog(ViewModel);
+            if (await ShowFormDialogAsync(Loc.Buttons_Create, formControl, formControl.ViewModel))
+            {
+                await ViewModel.AddPayerAsync(formControl.ViewModel.Payer);
+            }
+        }
 
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(firstNameBox);
-            panel.Children.Add(lastNameBox);
-            panel.Children.Add(addressBox);
-            panel.Children.Add(zipCodeBox);
-            panel.Children.Add(cityBox);
-            panel.Children.Add(idBox);
-
+        private async Task<bool> ShowFormDialogAsync(string primaryButtonText, UserControl formControl, object formViewModel)
+        {
             var dialog = new ContentDialog()
             {
-                Title = Loc.Buttons_Create,
-                Content = panel,
-                PrimaryButtonText = Loc.Buttons_Create,
+                PrimaryButtonText = primaryButtonText,
                 CloseButtonText = Loc.Buttons_Cancel,
                 DefaultButton = ContentDialogButton.Primary,
                 XamlRoot = Content.XamlRoot
             };
 
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
+            Binding operationsBinding = new()
             {
-                await ViewModel.AddPayerAsync(
-                    firstNameBox.Text,
-                    lastNameBox.Text,
-                    addressBox.Text,
-                    zipCodeBox.Text,
-                    cityBox.Text,
-                    idBox.Text);
-            }
+                Source = formViewModel,
+                Path = new PropertyPath("IsPrimaryButtonEnabled"),
+                Mode = BindingMode.OneWay
+            };
+            BindingOperations.SetBinding(dialog, ContentDialog.IsPrimaryButtonEnabledProperty, operationsBinding);
+
+            Binding dynamicTitleBinding = new()
+            {
+                Source = formViewModel,
+                Path = new PropertyPath("DialogTitle"),
+                Mode = BindingMode.OneWay
+            };
+            BindingOperations.SetBinding(dialog, ContentDialog.TitleProperty, dynamicTitleBinding);
+
+            dialog.Content = formControl;
+            return await dialog.ShowAsync() == ContentDialogResult.Primary;
         }
 
         private void OutstandingLink_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is FrameworkElement element && element.DataContext is PayerSummary clickedPayer)
+            if (sender is FrameworkElement element && element.DataContext is PayerViewModel clickedPayer)
             {
                 if (App.Current is App app && app.MainWindow is MainWindow mainWindow)
                 {

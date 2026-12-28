@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LiveChartsCore;
@@ -8,6 +7,7 @@ using LiveChartsCore.SkiaSharpView.Painting.Effects;
 using Repository;
 using SkiaSharp;
 using System.Globalization;
+using Models;
 
 namespace ViewModels
 {
@@ -44,13 +44,6 @@ namespace ViewModels
         [ObservableProperty] private Axis[] _topPayersXAxes = null!;
         [ObservableProperty] private ISeries[] _paidVsUnpaidSeries = null!;
 
-        // Messages 
-        protected static string Message_Load_Error => "Messages/Load_Dashboard_Error";
-        protected static string Message_Income => "Messages/Dashboard_Income";
-        protected static string Message_Total_Amount => "Messages/Dashboard_Total_Amount";
-        protected static string Message_Paid => "Messages/Paid";
-        protected static string Message_Unpaid => "Messages/Unpaid";
-        protected static string Message_New => "Messages/New";
 
         public DashboardViewModel(IDashboardRepository dashboardRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService)
             : base(stringLocalizer, userProfileService)
@@ -69,13 +62,9 @@ namespace ViewModels
         [RelayCommand]
         public async Task LoadAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Load_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Dashboard.LoadError)) return;
 
-            SetEnterFunction();
+            await RefreshProfileAsync();
 
             int year = SelectedYear;
             int month = SelectedMonth.Value;
@@ -101,7 +90,7 @@ namespace ViewModels
                 new LineSeries<decimal>
                 {
                     Values = currentYearIncomes,
-                    Name = $"{_loc.Get(Message_Income, year)}",
+                    Name = $"{_loc.Get(ResourceKeys.Dashboard.Income, year)}",
                     Fill = new SolidColorPaint(SKColors.LightBlue.WithAlpha(90)),
                     Stroke = new SolidColorPaint(SKColors.DodgerBlue) { StrokeThickness = 3 },
                     GeometrySize = 10
@@ -109,7 +98,7 @@ namespace ViewModels
                 new LineSeries<decimal>
                     {
                         Values = prevYearIncomes,
-                        Name = $"{_loc.Get(Message_Income, year - 1)}",
+                        Name = $"{_loc.Get(ResourceKeys.Dashboard.Income, year - 1)}",
                         Fill = null, // No fill for the comparison line to keep it clean
                         Stroke = new SolidColorPaint(SKColors.Gray)
                         {
@@ -127,11 +116,11 @@ namespace ViewModels
                 new ColumnSeries<decimal>
                 {
                     Values = [.. topPayers.Values],
-                    Name = _loc.Get(Message_Total_Amount),
+                    Name = _loc.Get(ResourceKeys.Dashboard.TotalAmount),
                     MaxBarWidth = 40, // Keeps the bars from getting too thick
                     DataLabelsPaint = new SolidColorPaint(new SKColor(30, 30, 30)),
                     DataLabelsPosition = LiveChartsCore.Measure.DataLabelsPosition.Right,
-                    DataLabelsFormatter = point => point.Model.ToString("C")
+                    DataLabelsFormatter = point => CurrencyHelper.Format(point.Model, Currency)
                 }
             ];
 
@@ -151,7 +140,7 @@ namespace ViewModels
             [
                 new Axis
                 {
-                    Labeler = value => value.ToString("C"), // Formats the bottom axis as currency
+                    Labeler = value => CurrencyHelper.Format(value, Currency), // Formats the bottom axis as currency
                     MinLimit = 0 // Ensures the bars always start exactly from 0
                 }
             ];
@@ -160,8 +149,8 @@ namespace ViewModels
             var (paid, unpaid) = await _dashboardRepository.GetPaidVsUnpaidCountThisMonthAsync(year, month);
             PaidVsUnpaidSeries =
             [
-                new PieSeries<int> { Values = [paid], Name = _loc.Get(Message_Paid) },
-                new PieSeries<int> { Values = [unpaid], Name = _loc.Get(Message_Unpaid) }
+                new PieSeries<int> { Values = [paid], Name = _loc.Get(ResourceKeys.Dashboard.Paid) },
+                new PieSeries<int> { Values = [unpaid], Name = _loc.Get(ResourceKeys.Dashboard.Unpaid) }
             ];
             SetExitFunction();
         }
@@ -170,7 +159,7 @@ namespace ViewModels
         {
             if (PreviousMonthEarnings == 0)
             {
-                EarningsTrend = CurrentMonthEarnings > 0 ? _loc.Get(Message_New) : "0%";
+                EarningsTrend = CurrentMonthEarnings > 0 ? _loc.Get(ResourceKeys.Dashboard.New) : "0%";
                 return;
             }
 

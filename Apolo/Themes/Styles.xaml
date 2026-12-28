@@ -47,6 +47,21 @@
         <Setter Property="FontWeight" Value="Bold"/>
     </Style>
 
+    <!-- LATE CANCELLATION Badge Style -->
+    <Style x:Key="LateCancellationBadgeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <Style x:Key="LateCancellationTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
     <!-- ONLINE Badge Style -->
     <Style x:Key="OnlineBadgeStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}" />
@@ -73,6 +88,21 @@
 
     <Style x:Key="WeekendTextStyle" TargetType="TextBlock">
         <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+    </Style>
+
+    <!-- CUSTOM PRICE Badge Style -->
+    <Style x:Key="CustomPriceBadgeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource SystemFillColorAttentionBackgroundBrush}" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <Style x:Key="CustomPriceTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorAttentionBrush}"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="FontWeight" Value="Bold"/>
     </Style>

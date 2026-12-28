@@ -1,7 +1,5 @@
 
 using System.Linq.Expressions;
-using System.Net;
-using System.Reflection.Emit;
 
 namespace Models
 {
@@ -26,6 +24,7 @@ namespace Models
                 BankAccount = "MC58 1122 2000 0101 2345 6789 030",
                 BankName = "CMB Monaco",
                 IvaPercent = 10,
+                IrpfPercent = 0,
                 BillingFolder = "\\somepath\\invented",
 
                 // Billing Document Configuration
@@ -68,7 +67,7 @@ namespace Models
 
                 // App Configuration
                 DeveloperMode = true,
-                PriceRounding = 0.5
+                PriceRounding = 0.5m
             };
 
         // ================================================================= //
@@ -212,7 +211,9 @@ namespace Models
         public List<LessonLine> LessonsLinesByBill (Guid billId)
             => [.. Lessons.Where(l => l.BillingDocumentId == billId).Select(l => Helper.ConvertToLessonLine(l, Students.First(s => s.Id == l.StudentId)))];
         public List<LessonSummary> LessonSummaries =>
-            [.. Lessons.Select(l => Helper.ConvertToLessonSummary(l, Students.FirstOrDefault(s => s.Id == l.StudentId), Bills.FirstOrDefault(b => b.Id == l.BillingDocumentId)))];
+            [.. Lessons.Select(l => Helper.ConvertToLessonSummary(l, 
+                Students.FirstOrDefault(s => s.Id == l.StudentId)?.FullName ?? string.Empty, 
+                Bills.FirstOrDefault(b => b.Id == l.BillingDocumentId)?.DocumentNumber ?? string.Empty))];
         public List<Lesson> Lessons;
         public List<Lesson> ArchiveLessons;
 
@@ -333,92 +334,92 @@ namespace Models
 
             Lessons =
             [
-                // ----------- date --- yyyy  mm  dd -- lesson name --------------- paid -- student ------- bill ---------- p/h --  min --- price - online travel - hols - fee - tip ----- notes
+                // ----------- date --- yyyy  mm  dd -- lesson name --------------- paid -- student ------- bill --------  min --- price - online travel - hols - fee - rounding - notes
 
-                new Lesson(new DateOnly(2024, 06, 10), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[0].Id,    true,   60,     40.00m, true,   5,      false,  0,      2,      null), // John Doe      - 40
-                new Lesson(new DateOnly(2024, 06, 15), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[0].Id,    true,   90,     45.00m, false,  5,      true,   0,      0,      null), // John Doe      - 72.5 
-                new Lesson(new DateOnly(2024, 10, 05), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[1].Id,    true,   60,     42.00m, true,   5,      false,  0,      2,      null), // John Doe      - 42
-                new Lesson(new DateOnly(2024, 10, 20), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[1].Id,    true,   90,     45.00m, false,  5,      false,  0,      0,      null), // John Doe      - 72.5
-                new Lesson(new DateOnly(2025, 03, 05), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[2].Id,    true,   90,     40.00m, true,   7.5m,   false,  0,      2,      null), // John Doe      - 60
-                new Lesson(new DateOnly(2025, 03, 20), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[2].Id,    true,   60,     45.00m, false,  7.5m,   false,  0,      0,      null), // John Doe      - 52.5
-                new Lesson(new DateOnly(2025, 08, 03), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[2].Id,    true,   60,     42.00m, true,   7.5m,   false,  0,      2,      null), // John Doe      - 42
-                new Lesson(new DateOnly(2025, 08, 18), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[2].Id,    true,   90,     45.00m, false,  7.5m,   true,   0,      0,      null), // John Doe      - 75
+                new Lesson(new DateOnly(2024, 06, 10), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[0].Id,   60,     40.00m, true,   5,      false,  0,      0.5m,   null), // John Doe      - 40
+                new Lesson(new DateOnly(2024, 06, 15), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[0].Id,   90,     45.00m, false,  5,      true,   0,      0.5m,   null), // John Doe      - 72.5 
+                new Lesson(new DateOnly(2024, 10, 05), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[1].Id,   60,     42.00m, true,   5,      false,  0,      0.5m,   null), // John Doe      - 42
+                new Lesson(new DateOnly(2024, 10, 20), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[1].Id,   90,     45.00m, false,  5,      false,  0,      0.5m,   null), // John Doe      - 72.5
+                new Lesson(new DateOnly(2025, 03, 05), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[2].Id,   90,     40.00m, true,   7.5m,   false,  0,      0.5m,   null), // John Doe      - 60
+                new Lesson(new DateOnly(2025, 03, 20), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[2].Id,   60,     45.00m, false,  7.5m,   false,  0,      0.5m,   null), // John Doe      - 52.5
+                new Lesson(new DateOnly(2025, 08, 03), "Math Tutoring - Alice",     true,   Students[0].Id, Bills[2].Id,   60,     42.00m, true,   7.5m,   false,  0,      0.5m,   null), // John Doe      - 42
+                new Lesson(new DateOnly(2025, 08, 18), "Science Tutoring - Bob",    true,   Students[1].Id, Bills[2].Id,   90,     45.00m, false,  7.5m,   true,   0,      0.5m,   null), // John Doe      - 75
 
-                new Lesson(new DateOnly(2024, 07, 01), "English Lessons - Charlie", true,   Students[2].Id, Bills[3].Id,    true,   60,     35.00m, true,   5,      false,  0,      3,      null), // Jane Smith    - 35
-                new Lesson(new DateOnly(2024, 07, 12), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[3].Id,    true,   120,    45.00m, false,  5,      true,   0,      5,      null), // Jane Smith    - 95
-                new Lesson(new DateOnly(2024, 11, 01), "English Lessons - Charlie", true,   Students[2].Id, Bills[4].Id,    true,   60,     35.00m, true,   5,      false,  0,      1,      null), // Jane Smith    - 35
-                new Lesson(new DateOnly(2024, 11, 15), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[4].Id,    true,   120,    48.00m, false,  5,      true,   0,      4,      null), // Jane Smith    - 101 
-                new Lesson(new DateOnly(2025, 04, 02), "English Lessons - Charlie", true,   Students[2].Id, Bills[5].Id,    true,   60,     35.00m, true,   7.5m,   false,  0,      2,      null), // Jane Smith    - 35
-                new Lesson(new DateOnly(2025, 04, 15), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[5].Id,    true,   120,    50.00m, false,  7.5m,   true,   0,      5,      null), // Jane Smith    - 107.5
-                new Lesson(new DateOnly(2025, 09, 01), "English Lessons - Charlie", true,   Students[2].Id, Bills[5].Id,    true,   60,     35.00m, true,   7.5m,   false,  0,      2,      null), // Jane Smith    - 35  
-                new Lesson(new DateOnly(2025, 09, 15), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[5].Id,    true,   120,    50.00m, false,  7.5m,   true,   0,      4,      null), // Jane Smith    - 107.5
+                new Lesson(new DateOnly(2024, 07, 01), "English Lessons - Charlie", true,   Students[2].Id, Bills[3].Id,   60,     35.00m, true,   5,      false,  0,      0.5m,   null), // Jane Smith    - 35
+                new Lesson(new DateOnly(2024, 07, 12), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[3].Id,   120,    45.00m, false,  5,      true,   0,      0.5m,   null), // Jane Smith    - 95
+                new Lesson(new DateOnly(2024, 11, 01), "English Lessons - Charlie", true,   Students[2].Id, Bills[4].Id,   60,     35.00m, true,   5,      false,  0,      0.5m,   null), // Jane Smith    - 35
+                new Lesson(new DateOnly(2024, 11, 15), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[4].Id,   120,    48.00m, false,  5,      true,   0,      0.5m,   null), // Jane Smith    - 101 
+                new Lesson(new DateOnly(2025, 04, 02), "English Lessons - Charlie", true,   Students[2].Id, Bills[5].Id,   60,     35.00m, true,   7.5m,   false,  0,      0.5m,   null), // Jane Smith    - 35
+                new Lesson(new DateOnly(2025, 04, 15), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[5].Id,   120,    50.00m, false,  7.5m,   true,   0,      0.5m,   null), // Jane Smith    - 107.5
+                new Lesson(new DateOnly(2025, 09, 01), "English Lessons - Charlie", true,   Students[2].Id, Bills[5].Id,   60,     35.00m, true,   7.5m,   false,  0,      0.5m,   null), // Jane Smith    - 35  
+                new Lesson(new DateOnly(2025, 09, 15), "Physics Coaching - Diana",  true,   Students[3].Id, Bills[5].Id,   120,    50.00m, false,  7.5m,   true,   0,      0.5m,   null), // Jane Smith    - 107.5
 
-                new Lesson(new DateOnly(2024, 07, 20), "Programming Basics - Luis", true,   Students[4].Id, Bills[6].Id,    true,   90,     60.00m, true,   5,      false,  0,      0,      null), // Carlos Gomez  - 90
-                new Lesson(new DateOnly(2024, 12, 01), "Programming Basics - Luis", true,   Students[4].Id, Bills[7].Id,    true,   90,     60.00m, true,   5,      false,  0,      0,      null), // Carlos Gomez  - 90  
-                new Lesson(new DateOnly(2025, 05, 3), "Programming Basics - Luis",  true,   Students[4].Id, Bills[8].Id,    true,   90,     60.00m, true,   7.5m,   false,  0,      0,      null), // Carlos Gomez  - 90
-                new Lesson(new DateOnly(2026, 01, 10), "Programming Basics - Luis", false,  Students[4].Id, null,           true,   90,     60.00m, true,   5,      false,  5,      0,      null), // Carlos Gomez  - 90
+                new Lesson(new DateOnly(2024, 07, 20), "Programming Basics - Luis", true,   Students[4].Id, Bills[6].Id,   90,     60.00m, true,   5,      false,  0,      0.5m,   null), // Carlos Gomez  - 90
+                new Lesson(new DateOnly(2024, 12, 01), "Programming Basics - Luis", true,   Students[4].Id, Bills[7].Id,   90,     60.00m, true,   5,      false,  0,      0.5m,   null), // Carlos Gomez  - 90  
+                new Lesson(new DateOnly(2025, 05, 3), "Programming Basics - Luis",  true,   Students[4].Id, Bills[8].Id,   90,     60.00m, true,   7.5m,   false,  0,      0.5m,   null), // Carlos Gomez  - 90
+                new Lesson(new DateOnly(2026, 01, 10), "Programming Basics - Luis", false,  Students[4].Id, null,          90,     60.00m, true,   5,      false,  5,      0.5m,   null), // Carlos Gomez  - 90
 
-                new Lesson(new DateOnly(2024, 08, 05), "Spanish Practice - Sofia",  true,   Students[5].Id, Bills[9].Id,    false,  null,   35.00m, true,   5,      false,  0,      1.5m,   null), // Maria Lopez   - 35
-                new Lesson(new DateOnly(2024, 12, 18), "Spanish Practice - Sofia",  true,   Students[5].Id, Bills[10].Id,   false,  null,   35.00m, true,   5,      false,  0,      2,      null), // Maria Lopez   - 35
-                new Lesson(new DateOnly(2025, 05, 18), "Spanish Practice - Sofia",  true,   Students[5].Id, Bills[10].Id,   false,  null,   35.00m, true,   7.5m,   false,  0,      1,      null), // Maria Lopez   - 35
-                new Lesson(new DateOnly(2026, 01, 25), "Spanish Practice - Sofia",  false,  Students[5].Id, Bills[11].Id,   false,  null,   35.00m, true,   10,     false,  5,      2,      null), // Maria Lopez   - 35
+                new Lesson(new DateOnly(2024, 08, 05), "Spanish Practice - Sofia",  true,   Students[5].Id, Bills[9].Id,   null,   35.00m, true,   5,      false,  0,      0.5m,   null), // Maria Lopez   - 35
+                new Lesson(new DateOnly(2024, 12, 18), "Spanish Practice - Sofia",  true,   Students[5].Id, Bills[10].Id,  null,   35.00m, true,   5,      false,  0,      0.5m,   null), // Maria Lopez   - 35
+                new Lesson(new DateOnly(2025, 05, 18), "Spanish Practice - Sofia",  true,   Students[5].Id, Bills[10].Id,  null,   35.00m, true,   7.5m,   false,  0,      0.5m,   null), // Maria Lopez   - 35
+                new Lesson(new DateOnly(2026, 01, 25), "Spanish Practice - Sofia",  false,  Students[5].Id, Bills[11].Id,  null,   35.00m, true,   10,     false,  5,      0.5m,   null), // Maria Lopez   - 35
 
-                new Lesson(new DateOnly(2024, 08, 18), "Fitness Session - Marco",   true,   Students[6].Id, Bills[12].Id,   true,   60,     50.00m, false,  5,      true,   0,      2,      null), // Luca Rossi    - 55
-                new Lesson(new DateOnly(2025, 01, 05), "Fitness Session - Marco",   true,   Students[6].Id, Bills[13].Id,   true,   60,     50.00m, false,  7.5m,   false,  0,      2,      null), // Luca Rossi    - 57.5
-                new Lesson(new DateOnly(2025, 06, 02), "Fitness Session - Marco",   true,   Students[6].Id, Bills[13].Id,   true,   60,     50.00m, false,  7.5m,   true,   0,      2,      null), // Luca Rossi    - 57.5
-                new Lesson(new DateOnly(2026, 02, 05), "Fitness Session - Marco",   false,  Students[6].Id, Bills[14].Id,   true,   60,     50.00m, false,  10,     true,   5,      3,      null), // Luca Rossi    - 65  
+                new Lesson(new DateOnly(2024, 08, 18), "Fitness Session - Marco",   true,   Students[6].Id, Bills[12].Id,   60,     50.00m, false,  5,      true,   0,      0.5m,   null), // Luca Rossi    - 55
+                new Lesson(new DateOnly(2025, 01, 05), "Fitness Session - Marco",   true,   Students[6].Id, Bills[13].Id,   60,     50.00m, false,  7.5m,   false,  0,      0.5m,   null), // Luca Rossi    - 57.5
+                new Lesson(new DateOnly(2025, 06, 02), "Fitness Session - Marco",   true,   Students[6].Id, Bills[13].Id,   60,     50.00m, false,  7.5m,   true,   0,      0.5m,   null), // Luca Rossi    - 57.5
+                new Lesson(new DateOnly(2026, 02, 05), "Fitness Session - Marco",   false,  Students[6].Id, Bills[14].Id,   60,     50.00m, false,  10,     true,   5,      0.5m,   null), // Luca Rossi    - 65  
 
-                new Lesson(new DateOnly(2024, 09, 02), "Business Coaching - Emily", true,   Students[7].Id, Bills[15].Id,   true,   120,    50.00m, true,   5,      false,  0,      0,      null), // Emma Brown    - 100
-                new Lesson(new DateOnly(2025, 01, 15), "Business Coaching - Emily", true,   Students[7].Id, Bills[16].Id,   true,   120,    55.00m, true,   7.5m,   false,  0,      0,      null), // Emma Brown    - 110
-                new Lesson(new DateOnly(2025, 06, 20), "Business Coaching - Emily", true,   Students[7].Id, Bills[16].Id,   true,   120,    55.00m, true,   7.5m,   false,  0,      0,      null), // Emma Brown    - 110
-                new Lesson(new DateOnly(2026, 02, 20), "Business Coaching - Emily", false,  Students[7].Id, Bills[17].Id,   true,   120,    55.00m, true,   10,     false,  5,      0,      null), // Emma Brown    - 110
+                new Lesson(new DateOnly(2024, 09, 02), "Business Coaching - Emily", true,   Students[7].Id, Bills[15].Id,   120,    50.00m, true,   5,      false,  0,      0.5m,   null), // Emma Brown    - 100
+                new Lesson(new DateOnly(2025, 01, 15), "Business Coaching - Emily", true,   Students[7].Id, Bills[16].Id,   120,    55.00m, true,   7.5m,   false,  0,      0.5m,   null), // Emma Brown    - 110
+                new Lesson(new DateOnly(2025, 06, 20), "Business Coaching - Emily", true,   Students[7].Id, Bills[16].Id,   120,    55.00m, true,   7.5m,   false,  0,      0.5m,   null), // Emma Brown    - 110
+                new Lesson(new DateOnly(2026, 02, 20), "Business Coaching - Emily", false,  Students[7].Id, Bills[17].Id,   120,    55.00m, true,   10,     false,  5,      0.5m,   null), // Emma Brown    - 110
 
-                new Lesson(new DateOnly(2024, 09, 10), "German Lessons - Leon",     true,   Students[8].Id, Bills[18].Id,   true,   60,     35.00m, true,   5,      false,  0,      1,      null), // Noah Muller   - 35
-                new Lesson(new DateOnly(2025, 02, 02), "German Lessons - Leon",     true,   Students[8].Id, Bills[19].Id,   true,   60,     35.00m, true,   7.5m,   false,  0,      1,      null), // Noah Muller   - 35
-                new Lesson(new DateOnly(2025, 07, 05), "German Lessons - Leon",     true,   Students[8].Id, Bills[19].Id,   true,   60,     35.00m, true,   7.5m,   false,  0,      2,      null), // Noah Muller   - 35
-                new Lesson(new DateOnly(2026, 03, 05), "German Lessons - Leon",     false,  Students[8].Id, Bills[20].Id,   true,   60,     35.00m, true,   10,     false,  5,      1,      null), // Noah Muller   - 35
+                new Lesson(new DateOnly(2024, 09, 10), "German Lessons - Leon",     true,   Students[8].Id, Bills[18].Id,   60,     35.00m, true,   5,      false,  0,      0.5m,   null), // Noah Muller   - 35
+                new Lesson(new DateOnly(2025, 02, 02), "German Lessons - Leon",     true,   Students[8].Id, Bills[19].Id,   60,     35.00m, true,   7.5m,   false,  0,      0.5m,   null), // Noah Muller   - 35
+                new Lesson(new DateOnly(2025, 07, 05), "German Lessons - Leon",     true,   Students[8].Id, Bills[19].Id,   60,     35.00m, true,   7.5m,   false,  0,      0.5m,   null), // Noah Muller   - 35
+                new Lesson(new DateOnly(2026, 03, 05), "German Lessons - Leon",     false,  Students[8].Id, Bills[20].Id,   60,     35.00m, true,   10,     false,  5,      0.5m,   null), // Noah Muller   - 35
 
-                new Lesson(new DateOnly(2024, 09, 25), "French Lessons - Chloe",    true,   Students[9].Id, Bills[21].Id,   true,   60,     35.00m, false,  5,      true,   0,      2,      null), // Olivia Dubois - 40
-                new Lesson(new DateOnly(2025, 02, 18), "French Lessons - Chloe",    true,   Students[9].Id, Bills[22].Id,   true,   60,     35.00m, false,  7.5m,   true,   0,      3,      null), // Olivia Dubois - 42.5
-                new Lesson(new DateOnly(2025, 07, 22), "French Lessons - Chloe",    true,   Students[9].Id, Bills[22].Id,   true,   60,     35.00m, false,  7.5m,   true,   0,      3,      null), // Olivia Dubois - 42.5
-                new Lesson(new DateOnly(2026, 03, 18), "French Lessons - Chloe",    false,  Students[9].Id, Bills[23].Id,   true,   60,     35.00m, false,  10,     true,   5,      2,      null), // Olivia Dubois - 50
+                new Lesson(new DateOnly(2024, 09, 25), "French Lessons - Chloe",    true,   Students[9].Id, Bills[21].Id,   60,     35.00m, false,  5,      true,   0,      0.5m,   null), // Olivia Dubois - 40
+                new Lesson(new DateOnly(2025, 02, 18), "French Lessons - Chloe",    true,   Students[9].Id, Bills[22].Id,   60,     35.00m, false,  7.5m,   true,   0,      0.5m,   null), // Olivia Dubois - 42.5
+                new Lesson(new DateOnly(2025, 07, 22), "French Lessons - Chloe",    true,   Students[9].Id, Bills[22].Id,   60,     35.00m, false,  7.5m,   true,   0,      0.5m,   null), // Olivia Dubois - 42.5
+                new Lesson(new DateOnly(2026, 03, 18), "French Lessons - Chloe",    false,  Students[9].Id, Bills[23].Id,   60,     35.00m, false,  10,     true,   5,      0.5m,   null), // Olivia Dubois - 50
 
-                new Lesson(new DateOnly(2026, 04, 01), "French Lessons - Chloe",    false,  Students[9].Id, null,           true,   60,     37.5m, false,  10,      true,   5,      2,      null), // Olivia Dubois - 52.5
-                new Lesson(new DateOnly(2026, 04, 10), "French Lessons - Chloe",    false,  Students[9].Id, null,           true,   60,     37.5m, false,  10,      true,   5,      3,      null), // Olivia Dubois - 52.5
-                new Lesson(new DateOnly(2026, 04, 15), "French Lessons - Chloe",    false,  Students[9].Id, null,           true,   60,     37.5m, false,  10,      true,   5,      3,      null), // Olivia Dubois - 52.5
-                new Lesson(new DateOnly(2026, 04, 23), "French Lessons - Chloe",    false,  Students[9].Id, null,           true,   60,     37.5m, false,  10,      true,   5,      2,      null), // Olivia Dubois - 52.5
+                new Lesson(new DateOnly(2026, 04, 01), "French Lessons - Chloe",    false,  Students[9].Id, null,           60,     37.5m, false,  10,      true,   5,      0.5m,   null), // Olivia Dubois - 52.5
+                new Lesson(new DateOnly(2026, 04, 10), "French Lessons - Chloe",    false,  Students[9].Id, null,           60,     37.5m, false,  10,      true,   5,      0.5m,   null), // Olivia Dubois - 52.5
+                new Lesson(new DateOnly(2026, 04, 15), "French Lessons - Chloe",    false,  Students[9].Id, null,           60,     37.5m, false,  10,      true,   5,      0.5m,   null), // Olivia Dubois - 52.5
+                new Lesson(new DateOnly(2026, 04, 23), "French Lessons - Chloe",    false,  Students[9].Id, null,           60,     37.5m, false,  10,      true,   5,      0.5m,   null), // Olivia Dubois - 52.5
             ];
 
             ArchiveLessons =
             [
-                // ----------- date --- yyyy  mm  dd -- lesson name ------------------- paid -- student ------------- bill -------------- p/h ---  min --- price - online travel -- hols - fee - tip -- notes
-                new Lesson(new DateOnly(2024, 03, 10), "Math Tutoring - Ethan",         true,  ArchiveStudents[0].Id, ArchiveBills[0].Id, true,     60,     37.5m,  true,   5,      false,  0,    2,    null), // Aiden Clarck
-                new Lesson(new DateOnly(2024, 03, 15), "Science Tutoring - Mia",        true,  ArchiveStudents[1].Id, ArchiveBills[0].Id, true,     90,     29.5m,  false,  5,      true,   0,    0,    null), // Aiden Clarck
-                new Lesson(new DateOnly(2024, 03, 05), "Chemist Tutoring - Lucas",      true,  ArchiveStudents[2].Id, ArchiveBills[0].Id, true,     60,     42.00m, true,   5,      false,  0,    2,    null), // Aiden Clarck
-                new Lesson(new DateOnly(2025, 06, 10), "Math Tutoring - Ethan",         true,  ArchiveStudents[0].Id, ArchiveBills[1].Id, true,     60,     37.5m,  true,   7.5m,   false,  0,    2,    null), // Aiden Clarck
-                new Lesson(new DateOnly(2025, 06, 15), "Science Tutoring - Mia",        true,  ArchiveStudents[1].Id, ArchiveBills[1].Id, true,     90,     29.5m,  false,  7.5m,   true,   0,    0,    null), // Aiden Clarck
-                new Lesson(new DateOnly(2025, 10, 05), "Chemist Tutoring - Lucar",      true,  ArchiveStudents[2].Id, ArchiveBills[1].Id, true,     60,     42.00m, true,   7.5m,   false,  0,    2,    null), // Aiden Clarck
+                // ----------- date --- yyyy  mm  dd -- lesson name ------------------- paid -- student ------------- bill -------------- p/h ---  min --- price - online travel -- hols - fee - rounding -- notes
+                new Lesson(new DateOnly(2024, 03, 10), "Math Tutoring - Ethan",         true,  ArchiveStudents[0].Id, ArchiveBills[0].Id,     60,     37.5m,  true,   5,      false,  0,    0.5m, null), // Aiden Clarck
+                new Lesson(new DateOnly(2024, 03, 15), "Science Tutoring - Mia",        true,  ArchiveStudents[1].Id, ArchiveBills[0].Id,     90,     29.5m,  false,  5,      true,   0,    0.5m, null), // Aiden Clarck
+                new Lesson(new DateOnly(2024, 03, 05), "Chemist Tutoring - Lucas",      true,  ArchiveStudents[2].Id, ArchiveBills[0].Id,     60,     42.00m, true,   5,      false,  0,    0.5m, null), // Aiden Clarck
+                new Lesson(new DateOnly(2025, 06, 10), "Math Tutoring - Ethan",         true,  ArchiveStudents[0].Id, ArchiveBills[1].Id,     60,     37.5m,  true,   7.5m,   false,  0,    0.5m, null), // Aiden Clarck
+                new Lesson(new DateOnly(2025, 06, 15), "Science Tutoring - Mia",        true,  ArchiveStudents[1].Id, ArchiveBills[1].Id,     90,     29.5m,  false,  7.5m,   true,   0,    0.5m, null), // Aiden Clarck
+                new Lesson(new DateOnly(2025, 10, 05), "Chemist Tutoring - Lucar",      true,  ArchiveStudents[2].Id, ArchiveBills[1].Id,     60,     42.00m, true,   7.5m,   false,  0,    0.5m, null), // Aiden Clarck
 
-                new Lesson(new DateOnly(2024, 04, 01), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[2].Id, true,     60,     35.00m, true,   5,      false,  0,    3,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2024, 03, 12), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[2].Id, true,     120,    29.5m,  false,  5,      true,   0,    5,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2024, 01, 01), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[2].Id, true,     60,     35.00m, true,   5,      false,  0,    1,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2024, 02, 15), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[2].Id, true,     120,    48.00m, false,  5,      true,   0,    4,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2025, 04, 02), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[3].Id, true,     60,     35.00m, true,   7.5m,   false,  0,    2,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2025, 04, 15), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[3].Id, true,     120,    50.00m, false,  7.5m,   true,   0,    5,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2025, 09, 01), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[3].Id, true,     60,     35.00m, true,   7.5m,   false,  0,    2,    null), // Sofia Martinez
-                new Lesson(new DateOnly(2025, 09, 15), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[3].Id, true,     120,    50.00m, false,  7.5m,   true,   0,    4,    null), // Sofia Martinez
+                new Lesson(new DateOnly(2024, 04, 01), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[2].Id,     60,     35.00m, true,   5,      false,  0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2024, 03, 12), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[2].Id,     120,    29.5m,  false,  5,      true,   0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2024, 01, 01), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[2].Id,     60,     35.00m, true,   5,      false,  0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2024, 02, 15), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[2].Id,     120,    48.00m, false,  5,      true,   0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2025, 04, 02), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[3].Id,     60,     35.00m, true,   7.5m,   false,  0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2025, 04, 15), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[3].Id,     120,    50.00m, false,  7.5m,   true,   0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2025, 09, 01), "English Lessons - Valentina",   true,  ArchiveStudents[3].Id, ArchiveBills[3].Id,     60,     35.00m, true,   7.5m,   false,  0,    0.5m, null), // Sofia Martinez
+                new Lesson(new DateOnly(2025, 09, 15), "English Lessons - Diego",       true,  ArchiveStudents[4].Id, ArchiveBills[3].Id,     120,    50.00m, false,  7.5m,   true,   0,    0.5m, null), // Sofia Martinez
 
-                new Lesson(new DateOnly(2024, 07, 20), "Programming Basics - Hana",     true,  ArchiveStudents[5].Id, ArchiveBills[4].Id, true,     90,     60.00m, true,   5,      false,  0,    0,    null), // Yuki Tanaza
-                new Lesson(new DateOnly(2024, 12, 01), "Programming Basics - Hana",     true,  ArchiveStudents[5].Id, ArchiveBills[4].Id, true,     90,     60.00m, true,   5,      false,  0,    0,    null), // Yuki Tanaza
-                new Lesson(new DateOnly(2025, 05, 03), "Programming Basics - Hana",     true,  ArchiveStudents[5].Id, ArchiveBills[5].Id, true,     90,     60.00m, true,   7.5m,   false,  0,    0,    null), // Yuki Tanaza
+                new Lesson(new DateOnly(2024, 07, 20), "Programming Basics - Hana",     true,  ArchiveStudents[5].Id, ArchiveBills[4].Id,     90,     60.00m, true,   5,      false,  0,    0.5m, null), // Yuki Tanaza
+                new Lesson(new DateOnly(2024, 12, 01), "Programming Basics - Hana",     true,  ArchiveStudents[5].Id, ArchiveBills[4].Id,     90,     60.00m, true,   5,      false,  0,    0.5m, null), // Yuki Tanaza
+                new Lesson(new DateOnly(2025, 05, 03), "Programming Basics - Hana",     true,  ArchiveStudents[5].Id, ArchiveBills[5].Id,     90,     60.00m, true,   7.5m,   false,  0,    0.5m, null), // Yuki Tanaza
 
-                new Lesson(new DateOnly(2024, 08, 05), "Spanish Practice - Noah",       true,  ArchiveStudents[6].Id, ArchiveBills[6].Id, false,    null,   35.00m, true,   5,      false,  0,    1.5m, null), // Oliver Wilson
-                new Lesson(new DateOnly(2024, 12, 18), "Spanish Practice - Noah",       true,  ArchiveStudents[6].Id, ArchiveBills[6].Id, false,    null,   35.00m, true,   5,      false,  0,    2,    null), // Oliver Wilson
-                new Lesson(new DateOnly(2025, 05, 18), "Spanish Practice - Noah",       true,  ArchiveStudents[6].Id, ArchiveBills[7].Id, false,    null,   35.00m, true,   7.5m,   false,  0,    1,    null), // Oliver Wilson
+                new Lesson(new DateOnly(2024, 08, 05), "Spanish Practice - Noah",       true,  ArchiveStudents[6].Id, ArchiveBills[6].Id,    null,   35.00m, true,   5,      false,  0,    0.5m, null), // Oliver Wilson
+                new Lesson(new DateOnly(2024, 12, 18), "Spanish Practice - Noah",       true,  ArchiveStudents[6].Id, ArchiveBills[6].Id,    null,   35.00m, true,   5,      false,  0,    0.5m, null), // Oliver Wilson
+                new Lesson(new DateOnly(2025, 05, 18), "Spanish Practice - Noah",       true,  ArchiveStudents[6].Id, ArchiveBills[7].Id,    null,   35.00m, true,   7.5m,   false,  0,    0.5m, null), // Oliver Wilson
 
-                new Lesson(new DateOnly(2024, 08, 18), "Fitness Session - Layla",       true,  ArchiveStudents[7].Id, ArchiveBills[8].Id, true,     60,     50.00m, false,  5,      true,   0,    2,    null), // Fatima Al-Farsi
-                new Lesson(new DateOnly(2025, 01, 05), "Fitness Session - Layla",       true,  ArchiveStudents[7].Id, ArchiveBills[9].Id, true,     60,     50.00m, false,  7.5m,   false,  0,    2,    null), // Fatima Al-Farsi
-                new Lesson(new DateOnly(2025, 06, 02), "Fitness Session - Layla",       true,  ArchiveStudents[7].Id, ArchiveBills[9].Id, true,     60,     50.00m, false,  7.5m,   true,   0,    2,    null), // Fatima Al-Farsi
+                new Lesson(new DateOnly(2024, 08, 18), "Fitness Session - Layla",       true,  ArchiveStudents[7].Id, ArchiveBills[8].Id,     60,     50.00m, false,  5,      true,   0,    0.5m, null), // Fatima Al-Farsi
+                new Lesson(new DateOnly(2025, 01, 05), "Fitness Session - Layla",       true,  ArchiveStudents[7].Id, ArchiveBills[9].Id,     60,     50.00m, false,  7.5m,   false,  0,    0.5m, null), // Fatima Al-Farsi
+                new Lesson(new DateOnly(2025, 06, 02), "Fitness Session - Layla",       true,  ArchiveStudents[7].Id, ArchiveBills[9].Id,     60,     50.00m, false,  7.5m,   true,   0,    0.5m, null), // Fatima Al-Farsi
             ];
         }
 
@@ -429,7 +430,7 @@ namespace Models
 
         // Service
         public static ServiceSummary ConvertToServiceSummary(Service service) =>
-            new(service.Id, service.Name, service.IsPricePerHour, (double)service.Price);
+            new(service.Id, service.Name, service.IsPricePerHour, service.Price);
 
         public static Expression<Func<Service, ServiceSummary>> AsServiceSummary =>
             s => ConvertToServiceSummary(s);
@@ -443,13 +444,13 @@ namespace Models
                 ? $"{p.FirstName} {p.LastName} - {c} lesson{(c == 1 ? "" : "s")}"
                 : $"{p.FirstName} {p.LastName}");
 
-        public static PayerActivityInfo ConvertToPayerActivityInfo(Payer payer, List<Lesson> lessons) 
+        public static PayerActivityInfo ConvertToPayerActivityInfo(Payer payer, List<Lesson> lessons)
             => new()
             {
-            PayerId = payer.Id,
-            PayerName = payer.FullName,
-            LastLessonDate = lessons.Max(l => (DateOnly?) l.Date)
-        };
+                PayerId = payer.Id,
+                PayerName = payer.FullName,
+                LastLessonDate = lessons.Max(l => (DateOnly?)l.Date)
+            };
 
         public static PayerSummary ConvertToPayerSummary(Payer payer, decimal outstanding) =>
             new(payer.Id, payer.FirstName, payer.LastName, outstanding, payer.Address, payer.ZipCode, payer.City, payer.TaxId);
@@ -463,20 +464,35 @@ namespace Models
 
         // Specifications
         public static SpecificationOption ConvertToSpecificationOption(Specification s)
-            => new(s.Id, s.Name, s.ServiceId, (double?)s.Price, s.DurationMinutes, s.IsOnline, s.IsWeekendOrHoliday);
+            => new(s.Id, s.Name, s.ServiceId, s.Price, s.DurationMinutes ?? 0, s.IsOnline, s.IsWeekendOrHoliday);
 
         public static SpecificationSummary ConvertToSpecificationSummary(Specification spec, Student student, Service service) =>
-            new(spec.Id, spec.Name, student.Id, student.FullName, service.Id, service.Name, spec.DurationMinutes, (double?)spec.Price, spec.IsOnline, spec.IsWeekendOrHoliday, spec.UsageCount);
+            new(spec.Id, spec.Name, student.Id, student.FullName, service.Id, service.Name, spec.DurationMinutes ?? 0, spec.Price, spec.IsOnline, spec.IsWeekendOrHoliday, spec.UsageCount, service.Price);
 
         // Invoices
         public static BillSummary ConverToBillSumary(BillingDocument? b) => b is null ?
-            new BillSummary(null, Guid.NewGuid(), DocumentType.Invoice, 0, string.Empty, new DateTime()) :
-            new BillSummary(b.Id, b.PayerId, b.Type, b.SequenceNumber, b.DocumentNumber, b.CreatedUTC);
+            new BillSummary(null, Guid.NewGuid(), DocumentType.Invoice, 0, string.Empty, new DateTime(), 0, 0) :
+            new BillSummary(
+                b.Id,
+                b.PayerId,
+                b.Type,
+                b.SequenceNumber,
+                b.DocumentNumber,
+                b.CreatedUTC,
+                b.Tip,
+                b.IrpfPercent,
+                b.Payer is null ? string.Empty : b.Payer.FullName,
+                b.Lines is null ? 0m : b.Lines.Sum(l => l.FinalPrice),
+                b.Lines is null ? 0 : b.Lines.Count,
+                b.Lines is not null && b.Lines.Count > 0 && b.Lines.All(l => l.IsPaid),
+                b.IvaPercent);
+
+        public static BillSummary NewBill() => new(Guid.NewGuid(), Guid.Empty, DocumentType.Invoice, 0, string.Empty, DateTime.Now, 0m, 0m);
 
         // Lessons
         public static LessonLine ConvertToLessonLine(Lesson l, Student s) =>
-            new(l.Id, l.StudentId, l.Date, l.Name, s.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes);
-        public static LessonSummary ConvertToLessonSummary(Lesson l, Student? s, BillingDocument? b) 
+            new(l.Id, l.StudentId, l.Date, l.Name, s.FullName, l.FinalPrice, l.IsPaid, l.DurationMinutes, l.IsLateCancellation);
+        public static LessonSummary ConvertToLessonSummary(Lesson l, string studentName, string documentNumber)
             => new(
                 l.Id,
                 l.Date,
@@ -484,19 +500,37 @@ namespace Models
                 l.FinalPrice,
                 l.IsPaid,
                 l.StudentId,
-                s == null ? string.Empty : s.FullName,
+                studentName,
                 l.BillingDocumentId,
-                b == null ? string.Empty : b.DocumentNumber,
-                l.IsPricePerHour,
-                l.DurationMinutes,
+                documentNumber,
+                l.DurationMinutes != null,
+                l.DurationMinutes ?? 0,
                 l.BasePrice,
                 l.IsOnline,
                 l.TravelAllowance,
                 l.IsWeekendOrHoliday,
                 l.WeekendFee,
-                l.Tip,
-                l.Notes);
+                l.PriceRounding,
+                l.Notes,
+                l.IsLateCancellation);
+
+        public static LessonSummary NewLesson() => new(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Now), string.Empty, 0,
+            false, Guid.Empty, string.Empty, null, string.Empty, false, 0, 0, false, 0, false, 0, 0, null);
+
+        public static LessonSummary NewLesson(SpecificationSummary s) => new(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Now), 
+            s.ServiceName, 0, false, s.StudentId, s.StudentName, null, string.Empty, s.DurationMinutes > 0, s.DurationMinutes,
+            (decimal)(s.Price ?? 0), s.IsOnline, 0, s.IsWeekendOrHoliday, 0, 0, null);
+
+        public static SpecificationSummary NewSpecification() => new(Guid.NewGuid(), string.Empty, Guid.Empty, string.Empty,
+            Guid.Empty, string.Empty, 0, null, false, false, 0, 0);
+
+        public static PayerSummary NewPayer() => new(Guid.NewGuid(), string.Empty, string.Empty, 0m, null, null, null, null);
+
+        public static StudentSummary NewStudent() => new(Guid.NewGuid(), string.Empty, string.Empty, Guid.Empty, string.Empty);
+
+        public static ServiceSummary NewService() => new(Guid.NewGuid(), string.Empty, true, 0m);
     }
+
     public interface ISummary
     {
         Guid Id { get; }

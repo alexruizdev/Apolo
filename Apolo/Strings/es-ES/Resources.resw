@@ -374,7 +374,7 @@
         <value>No se puede editar sesión</value>
     </data>
     <data name="Messages/Edit_Lesson_Success" xml:space="preserve">
-        <value>"Sesión '{0}' actualizada correctamente</value>
+        <value>Sesión '{0}' actualizada correctamente</value>
     </data>
     <data name="Messages/Clear Filters_Error" xml:space="preserve">
         <value>No se pueden borrar filtros</value>
@@ -385,10 +385,13 @@
         <value>No se puede cambiar la selección</value>
     </data>
     <data name="Messages/Edit_Bill_Error" xml:space="preserve">
-        <value>No se puede editar la facutra</value>
+        <value>No se puede editar la factura</value>
     </data>
     <data name="Messages/Edit_Bill_Success" xml:space="preserve">
         <value>Factura '{0}' editada correctamente</value>
+    </data>
+    <data name="Messages/Filter_Bill_Error" xml:space="preserve">
+        <value>No se puede filtrar la factura</value>
     </data>
     <data name="Messages/Load_Bill_Error" xml:space="preserve">
         <value>No se pueden cargar las sesiones para la factura</value>
@@ -433,7 +436,7 @@
         <value>Directorio '{0}' no existe (puedes configurarlo correctamente en la ventana de configuración)</value>
     </data>
     <data name="Messages/Generate_Bill_Success" xml:space="preserve">
-        <value>Factura '{0}' guardada en: {0}</value>
+        <value>Factura '{0}' guardada en: {1}</value>
     </data>
     <data name="Messages/Print_Bill_Error" xml:space="preserve">
         <value>No se puede imprimir la factura</value>
@@ -963,6 +966,9 @@
     <data name="Common/WeekendOrHoliday.Text" xml:space="preserve">
         <value>Fin de semana o festivo</value>
     </data>
+    <data name="Common/CustomPrice.Text" xml:space="preserve">
+        <value>Precio personalizado</value>
+    </data>
     <data name="Common/Notes" xml:space="preserve">
         <value>Notas</value>
     </data>
@@ -989,6 +995,9 @@
     </data>
     <data name="Common/TaxPercent.Header" xml:space="preserve">
         <value>IVA (VAT) Porcentaje</value>
+    </data>
+    <data name="Common/IrpfPercent.Header" xml:space="preserve">
+        <value>IRPF Porcentaje</value>
     </data>
     <data name="Common/Email.Header" xml:space="preserve">
         <value>Correo electrónico</value>
@@ -1025,6 +1034,9 @@
     </data>
 
     <!-- Lessons -->
+    <data name="Lessons/FlatRate.Text" xml:space="preserve">
+        <value>Tarifa plana</value>
+    </data>
     <data name="Lessons/Title.Text" xml:space="preserve">
         <value>Sesiones</value>
     </data>
@@ -1276,113 +1288,342 @@
     <data name="Settings/ShowProposalCancellationPolicy.Content" xml:space="preserve">
         <value>Incluir términos y condiciones en el PDF de presupuestos</value>
     </data>
-    
+
     <!-- Custom terms and invoice PDF -->
     <data name="Settings/CustomLessonTerm.Header" xml:space="preserve">
-      <value>Término personalizado 'Concepto'</value>
+        <value>Término personalizado 'Concepto'</value>
     </data>
     <data name="Settings/CustomLessonTerm.PlaceholderText" xml:space="preserve">
-      <value>Por defecto: Concepto</value>
+        <value>Por defecto: Concepto</value>
     </data>
     <data name="Settings/CustomStudentTerm.Header" xml:space="preserve">
-      <value>Término personalizado 'Cliente'</value>
+        <value>Término personalizado 'Cliente'</value>
     </data>
     <data name="Settings/CustomStudentTerm.PlaceholderText" xml:space="preserve">
-      <value>Por defecto: Cliente</value>
+        <value>Por defecto: Cliente</value>
     </data>
     <data name="Settings/HideStudentColumn.Content" xml:space="preserve">
-      <value>Ocultar columna 'Cliente' en el PDF</value>
+        <value>Ocultar columna 'Cliente' en el PDF</value>
     </data>
     <data name="Invoice/Date" xml:space="preserve">
-      <value>Fecha</value>
+        <value>Fecha</value>
     </data>
     <data name="Invoice/Lesson" xml:space="preserve">
-      <value>Concepto</value>
+        <value>Concepto</value>
     </data>
     <data name="Invoice/Student" xml:space="preserve">
-      <value>Cliente</value>
+        <value>Cliente</value>
     </data>
     <data name="Invoice/Duration" xml:space="preserve">
-      <value>Duración</value>
+        <value>Duración</value>
     </data>
     <data name="Invoice/Price" xml:space="preserve">
-      <value>Precio</value>
+        <value>Precio</value>
     </data>
-  <data name="Settings/DocumentConfiguration.Header" xml:space="preserve">
-    <value>Configuración de Documento de Facturación</value>
-  </data>
-  <data name="Settings/ProposalConfiguration.Header" xml:space="preserve">
-    <value>Configuración de Presupuestos</value>
-  </data>
-  <data name="Settings/ProposalCancellationPolicyTitle.Header" xml:space="preserve">
-    <value>Título de la Sección</value>
-  </data>
-  <data name="Settings/ProposalCancellationPolicyTitle.PlaceholderText" xml:space="preserve">
-    <value>ej. Términos y Condiciones, Política de Cancelación, etc.</value>
-  </data>
-  <data name="Settings/ProposalPolicySections.Text" xml:space="preserve">
-    <value>Secciones Personalizadas</value>
-  </data>
-  <data name="Settings/AddSectionButtonText.Text" xml:space="preserve">
-    <value>Añadir Sección</value>
-  </data>
-  <data name="Settings/PolicySectionSubtitle.Header" xml:space="preserve">
-    <value>Subtítulo / Encabezado</value>
-  </data>
-  <data name="Settings/PolicySectionSubtitle.PlaceholderText" xml:space="preserve">
-    <value>ej. Términos, Política de Clientes, Entrega...</value>
-  </data>
-  <data name="Settings/PolicySectionContent.Header" xml:space="preserve">
-    <value>Contenido / Cuerpo</value>
-  </data>
-  <data name="Settings/PolicySectionContent.PlaceholderText" xml:space="preserve">
-    <value>Texto del cuerpo del contenido...</value>
-  </data>
-  <data name="Settings/PolicySectionNote.Header" xml:space="preserve">
-    <value>Nota (Nota al pie opcional)</value>
-  </data>
-  <data name="Settings/PolicySectionNote.PlaceholderText" xml:space="preserve">
-    <value>ej. Observaciones o notas adicionales...</value>
-  </data>
-  <data name="Settings/PdfGeneralOptions.Text" xml:space="preserve">
-    <value>Opciones Generales</value>
-  </data>
-  <data name="Settings/CustomTerms.Text" xml:space="preserve">
-    <value>Términos Personalizados</value>
-  </data>
-  <data name="Settings/InvoiceColumns.Text" xml:space="preserve">
-    <value>Columnas de la Tabla de Factura</value>
-  </data>
-  <data name="Settings/TicketColumns.Text" xml:space="preserve">
-    <value>Columnas de la Tabla de Ticket</value>
-  </data>
-  <data name="Settings/ColumnDate.Content" xml:space="preserve">
-    <value>Fecha</value>
-  </data>
-  <data name="Settings/ColumnConcept.Content" xml:space="preserve">
-    <value>Concepto</value>
-  </data>
-  <data name="Settings/ColumnClient.Content" xml:space="preserve">
-    <value>Cliente</value>
-  </data>
-  <data name="Settings/ColumnDuration.Content" xml:space="preserve">
-    <value>Duración</value>
-  </data>
-  <data name="Settings/ColumnPrice.Content" xml:space="preserve">
-    <value>Precio</value>
-  </data>
-  <data name="Settings/PriceRounding.Text" xml:space="preserve">
-    <value>Redondeo de precios</value>
-  </data>
-  <data name="Settings/PriceRoundingDescription.Text" xml:space="preserve">
-    <value>Determina cómo se redondean los precios calculados de las sesiones, o desactiva el redondeo.</value>
-  </data>
-  <data name="Settings/PriceRoundingDisabled" xml:space="preserve">
-    <value>Desactivado</value>
-  </data>
-  <data name="Settings/PriceRoundingExample" xml:space="preserve">
-    <value>Ejemplo: {0} → {1}</value>
-  </data>
+    <data name="Invoice/LateCancellation" xml:space="preserve">
+        <value>Cancelación tardía</value>
+    </data>
+    <data name="LateCancellation.Text" xml:space="preserve">
+        <value>CANCELACIÓN TARDÍA</value>
+    </data>
+    <data name="Form/LateCancellation.Header" xml:space="preserve">
+        <value>Cancelación tardía:</value>
+    </data>
+    <data name="Form/LateCancellation.OnContent" xml:space="preserve">
+        <value>Cancelación tardía</value>
+    </data>
+    <data name="Form/LateCancellation.OffContent" xml:space="preserve">
+        <value>Sesión normal</value>
+    </data>
+    <data name="Settings/DocumentConfiguration.Header" xml:space="preserve">
+        <value>Configuración de Documento de Facturación</value>
+    </data>
+    <data name="Settings/ProposalConfiguration.Header" xml:space="preserve">
+        <value>Configuración de Presupuestos</value>
+    </data>
+    <data name="Settings/ProposalCancellationPolicyTitle.Header" xml:space="preserve">
+        <value>Título de la Sección</value>
+    </data>
+    <data name="Settings/ProposalCancellationPolicyTitle.PlaceholderText" xml:space="preserve">
+        <value>ej. Términos y Condiciones, Política de Cancelación, etc.</value>
+    </data>
+    <data name="Settings/ProposalPolicySections.Text" xml:space="preserve">
+        <value>Secciones Personalizadas</value>
+    </data>
+    <data name="Settings/AddSectionButtonText.Text" xml:space="preserve">
+        <value>Añadir Sección</value>
+    </data>
+    <data name="Settings/PolicySectionSubtitle.Header" xml:space="preserve">
+        <value>Subtítulo / Encabezado</value>
+    </data>
+    <data name="Settings/PolicySectionSubtitle.PlaceholderText" xml:space="preserve">
+        <value>ej. Términos, Política de Clientes, Entrega...</value>
+    </data>
+    <data name="Settings/PolicySectionContent.Header" xml:space="preserve">
+        <value>Contenido / Cuerpo</value>
+    </data>
+    <data name="Settings/PolicySectionContent.PlaceholderText" xml:space="preserve">
+        <value>Texto del cuerpo del contenido...</value>
+    </data>
+    <data name="Settings/PolicySectionNote.Header" xml:space="preserve">
+        <value>Nota (Nota al pie opcional)</value>
+    </data>
+    <data name="Settings/PolicySectionNote.PlaceholderText" xml:space="preserve">
+        <value>ej. Observaciones o notas adicionales...</value>
+    </data>
+    <data name="Settings/PdfGeneralOptions.Text" xml:space="preserve">
+        <value>Opciones Generales</value>
+    </data>
+    <data name="Settings/CustomTerms.Text" xml:space="preserve">
+        <value>Términos Personalizados</value>
+    </data>
+    <data name="Settings/InvoiceColumns.Text" xml:space="preserve">
+        <value>Columnas de la Tabla de Factura</value>
+    </data>
+    <data name="Settings/TicketColumns.Text" xml:space="preserve">
+        <value>Columnas de la Tabla de Ticket</value>
+    </data>
+    <data name="Settings/ColumnDate.Content" xml:space="preserve">
+        <value>Fecha</value>
+    </data>
+    <data name="Settings/ColumnConcept.Content" xml:space="preserve">
+        <value>Concepto</value>
+    </data>
+    <data name="Settings/ColumnClient.Content" xml:space="preserve">
+        <value>Cliente</value>
+    </data>
+    <data name="Settings/ColumnDuration.Content" xml:space="preserve">
+        <value>Duración</value>
+    </data>
+    <data name="Settings/ColumnPrice.Content" xml:space="preserve">
+        <value>Precio</value>
+    </data>
+    <data name="Settings/PriceRounding.Text" xml:space="preserve">
+        <value>Redondeo de precios</value>
+    </data>
+    <data name="Settings/PriceRoundingDescription.Text" xml:space="preserve">
+        <value>Determina cómo se redondean los precios calculados de las sesiones, o desactiva el redondeo.</value>
+    </data>
+    <data name="Settings/PriceRoundingDisabled" xml:space="preserve">
+        <value>Desactivado</value>
+    </data>
+    <data name="Settings/PriceRoundingExample" xml:space="preserve">
+        <value>Ejemplo: {0} → {1}</value>
+    </data>
+    <data name="Settings/Currency.Text" xml:space="preserve">
+        <value>Moneda</value>
+    </data>
+    <data name="Settings/CurrencyDescription.Text" xml:space="preserve">
+        <value>Símbolo de moneda utilizado para mostrar precios en clases, facturas, propuestas y el panel principal.</value>
+    </data>
+
+    <!-- Invoices Page & Billing Form -->
+    <data name="Messages/Create_Bill_Error" xml:space="preserve">
+        <value>No se puede crear la factura</value>
+    </data>
+    <data name="Messages/Create_Bill_Success" xml:space="preserve">
+        <value>Factura '{0}' creada correctamente</value>
+    </data>
+    <data name="Messages/Open_Folder" xml:space="preserve">
+        <value>Abrir carpeta</value>
+    </data>
+    <data name="Messages/Bill_Negative_Tip_Validation" xml:space="preserve">
+        <value>La propina no puede ser negativa.</value>
+    </data>
+    <data name="Messages/Bill_Invalid_Sequence_Validation" xml:space="preserve">
+        <value>El número de secuencia debe ser mayor que cero.</value>
+    </data>
+    <data name="Messages/Bill_Invalid_Irpf_Validation" xml:space="preserve">
+        <value>El porcentaje de IRPF debe estar entre 0 y 100.</value>
+    </data>
+    <data name="Messages/Bill_Invalid_Iva_Validation" xml:space="preserve">
+        <value>El porcentaje de IVA debe estar entre 0 y 100.</value>
+    </data>
+    <data name="Messages/Bill_No_Lessons_Validation" xml:space="preserve">
+        <value>Selecciona al menos una sesión para la factura.</value>
+    </data>
+    <data name="Messages/Bill_Sequence_Taken_Reason" xml:space="preserve">
+        <value>el número de secuencia ya está en uso, el siguiente disponible es {0}</value>
+    </data>
+    <data name="Invoices/Title.Text" xml:space="preserve">
+        <value>Facturación</value>
+    </data>
+    <data name="Invoices/DocumentTypeFilter.Header" xml:space="preserve">
+        <value>Tipo de documento</value>
+    </data>
+    <data name="Invoices/AllTypes.Content" xml:space="preserve">
+        <value>Todos</value>
+    </data>
+    <data name="Invoices/InvoiceType.Content" xml:space="preserve">
+        <value>Factura</value>
+    </data>
+    <data name="Invoices/TicketType.Content" xml:space="preserve">
+        <value>Ticket</value>
+    </data>
+    <data name="Invoices/TipLabel.Text" xml:space="preserve">
+        <value>Propina:</value>
+    </data>
+    <data name="Invoices/IvaLabel.Text" xml:space="preserve">
+        <value>IVA:</value>
+    </data>
+    <data name="Invoices/IrpfLabel.Text" xml:space="preserve">
+        <value>IRPF:</value>
+    </data>
+    <data name="Invoices/SessionsLabel.Text" xml:space="preserve">
+        <value>sesiones</value>
+    </data>
+    <data name="Invoices/PaidBadge.Text" xml:space="preserve">
+        <value>Pagado</value>
+    </data>
+    <data name="Invoices/UnpaidBadge.Text" xml:space="preserve">
+        <value>Pendiente</value>
+    </data>
+    <data name="Invoices/InvoiceBadge.Text" xml:space="preserve">
+        <value>Factura</value>
+    </data>
+    <data name="Invoices/TicketBadge.Text" xml:space="preserve">
+        <value>Ticket</value>
+    </data>
+    <data name="Invoices/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+        <value>Acciones de factura</value>
+    </data>
+    <data name="Invoices/ExportBillMenuItem.Text" xml:space="preserve">
+        <value>Exportar PDF</value>
+    </data>
+    <data name="Invoices/EditBillMenuItem.Text" xml:space="preserve">
+        <value>Editar factura</value>
+    </data>
+    <data name="Invoices/DeleteBillMenuItem.Text" xml:space="preserve">
+        <value>Eliminar factura</value>
+    </data>
+    <data name="BillingForm/BillDetailsHeader.Text" xml:space="preserve">
+        <value>Detalles de la Factura</value>
+    </data>
+    <data name="BillingForm/PayerCombo.Header" xml:space="preserve">
+        <value>Pagador</value>
+    </data>
+    <data name="BillingForm/PayerCombo.PlaceholderText" xml:space="preserve">
+        <value>Selecciona un pagador...</value>
+    </data>
+    <data name="BillingForm/PayerReadOnlyLabel.Text" xml:space="preserve">
+        <value>Pagador</value>
+    </data>
+    <data name="BillingForm/DocumentTypeLabel.Text" xml:space="preserve">
+        <value>Tipo de documento</value>
+    </data>
+    <data name="BillingForm/InvoiceRadio.Content" xml:space="preserve">
+        <value>Factura</value>
+    </data>
+    <data name="BillingForm/TicketRadio.Content" xml:space="preserve">
+        <value>Ticket</value>
+    </data>
+    <data name="BillingForm/DatePicker.Header" xml:space="preserve">
+        <value>Fecha de creación</value>
+    </data>
+    <data name="BillingForm/SequenceBox.Header" xml:space="preserve">
+        <value>Número de secuencia</value>
+    </data>
+    <data name="BillingForm/IvaBox.Header" xml:space="preserve">
+        <value>IVA (%)</value>
+    </data>
+    <data name="BillingForm/IrpfBox.Header" xml:space="preserve">
+        <value>IRPF (%)</value>
+    </data>
+    <data name="BillingForm/TipBox.Header" xml:space="preserve">
+        <value>Propina</value>
+    </data>
+    <data name="BillingForm/IncludedSessionsHeader.Text" xml:space="preserve">
+        <value>Sesiones Incluidas</value>
+    </data>
+    <data name="BillingForm/AvailableSessionsHeader.Text" xml:space="preserve">
+        <value>Sesiones Sin Facturar</value>
+    </data>
+    <data name="BillingForm/MarkAllPaidButton.Content" xml:space="preserve">
+        <value>Marcar todas pagadas</value>
+    </data>
+    <data name="BillingForm/MarkAllUnpaidButton.Content" xml:space="preserve">
+        <value>Marcar todas pendientes</value>
+    </data>
+    <data name="BillingForm/RemoveAllButton.Content" xml:space="preserve">
+        <value>Quitar todas</value>
+    </data>
+    <data name="BillingForm/AddAllButton.Content" xml:space="preserve">
+        <value>Añadir todas</value>
+    </data>
+    <data name="BillingForm/NoIncludedSessions.Text" xml:space="preserve">
+        <value>Aún no se han añadido sesiones a esta factura.</value>
+    </data>
+    <data name="BillingForm/NoAvailableSessions.Text" xml:space="preserve">
+        <value>No hay sesiones sin facturar para este pagador.</value>
+    </data>
+    <data name="BillingForm/SessionsTotalLabel.Text" xml:space="preserve">
+        <value>Subtotal sesiones</value>
+    </data>
+    <data name="BillingForm/IvaAmountLabel.Text" xml:space="preserve">
+        <value>Importe IVA</value>
+    </data>
+    <data name="BillingForm/IrpfAmountLabel.Text" xml:space="preserve">
+        <value>Importe IRPF</value>
+    </data>
+    <data name="BillingForm/BillTotalLabel.Text" xml:space="preserve">
+        <value>Total</value>
+    </data>
+
+    <!-- Payer, Client & Service Forms -->
+    <data name="PayerForm/DetailsHeader.Text" xml:space="preserve">
+        <value>Detalles del Pagador</value>
+    </data>
+    <data name="PayerForm/FirstName.Header" xml:space="preserve">
+        <value>Nombre</value>
+    </data>
+    <data name="PayerForm/LastName.Header" xml:space="preserve">
+        <value>Apellidos</value>
+    </data>
+    <data name="StudentForm/DetailsHeader.Text" xml:space="preserve">
+        <value>Detalles del Cliente</value>
+    </data>
+    <data name="StudentForm/FirstName.Header" xml:space="preserve">
+        <value>Nombre</value>
+    </data>
+    <data name="StudentForm/LastName.Header" xml:space="preserve">
+        <value>Apellidos</value>
+    </data>
+    <data name="StudentForm/PayerCombo.Header" xml:space="preserve">
+        <value>Pagador</value>
+    </data>
+    <data name="StudentForm/PayerCombo.PlaceholderText" xml:space="preserve">
+        <value>Selecciona uno o déjalo vacío para crearlo automáticamente</value>
+    </data>
+    <data name="StudentForm/ClearPayerButton.Content" xml:space="preserve">
+        <value>Limpiar</value>
+    </data>
+    <data name="ServiceForm/DetailsHeader.Text" xml:space="preserve">
+        <value>Detalles del Servicio</value>
+    </data>
+    <data name="ServiceForm/PriceBox.Header" xml:space="preserve">
+        <value>Precio</value>
+    </data>
+    <data name="ServiceForm/PerHourSwitch.Header" xml:space="preserve">
+        <value>Tipo de Tarifa</value>
+    </data>
+    <data name="ServiceForm/PerHourSwitch.OnContent" xml:space="preserve">
+        <value>Por Hora</value>
+    </data>
+    <data name="Payers/EditPayer.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Editar pagador</value>
+    </data>
+    <data name="Payers/DeletePayer.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Borrar pagador</value>
+    </data>
+    <data name="Services/EditService.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Editar servicio</value>
+    </data>
+    <data name="Services/DeleteService.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Borrar servicio</value>
+    </data>
+    <data name="ServiceForm/PerHourSwitch.OffContent" xml:space="preserve">
+        <value>Tarifa Fija</value>
+    </data>
 </root>
 
 

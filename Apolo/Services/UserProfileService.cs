@@ -8,7 +8,17 @@ namespace Apolo.Services
     public sealed class UserProfileService : IUserProfileService
     {
         private readonly ApplicationDataContainer _ls = ApplicationData.GetDefault().LocalSettings;
+        private UserProfile? _cachedProfile;
+
+        public UserProfile CurrentProfile => _cachedProfile ??= LoadProfileFromSettings();
+
         public Task<UserProfile> LoadProfileAsync()
+        {
+            _cachedProfile = LoadProfileFromSettings();
+            return Task.FromResult(_cachedProfile);
+        }
+
+        private UserProfile LoadProfileFromSettings()
         {
             // Load from local settings or file
             var v = _ls.Values;
@@ -37,9 +47,10 @@ namespace Apolo.Services
                 TaxId = v[nameof(UserProfile.TaxId)] as string ?? "",
                 BankName = v[nameof(UserProfile.BankName)] as string ?? "",
                 BankAccount = v[nameof(UserProfile.BankAccount)] as string ?? "",
-                IvaPercent = v[nameof(UserProfile.IvaPercent)] as double? ?? 0,
-                TravelAllowance = v[nameof(UserProfile.TravelAllowance)] as double? ?? 0,
-                WeekendFee = v[nameof(UserProfile.WeekendFee)] as double? ?? 0,
+                IvaPercent = GetDecimal(v[nameof(UserProfile.IvaPercent)], 0m),
+                IrpfPercent = GetDecimal(v[nameof(UserProfile.IrpfPercent)], 0m),
+                TravelAllowance = GetDecimal(v[nameof(UserProfile.TravelAllowance)], 0m),
+                WeekendFee = GetDecimal(v[nameof(UserProfile.WeekendFee)], 0m),
                 BillingFolder = v[nameof(UserProfile.BillingFolder)] as string ?? "",
                 BackupFolder = v[nameof(UserProfile.BackupFolder)] as string ?? "",
                 Language = v[nameof(UserProfile.Language)] as string ?? "",
@@ -61,10 +72,11 @@ namespace Apolo.Services
                 ShowTicketStudentColumn = v[nameof(UserProfile.ShowTicketStudentColumn)] as bool? ?? true,
                 ShowTicketDurationColumn = v[nameof(UserProfile.ShowTicketDurationColumn)] as bool? ?? true,
                 ShowTicketPriceColumn = v[nameof(UserProfile.ShowTicketPriceColumn)] as bool? ?? true,
-                PriceRounding = v[nameof(UserProfile.PriceRounding)] as double? ?? 0.5
+                PriceRounding = GetDecimal(v[nameof(UserProfile.PriceRounding)], 0.5m),
+                Currency = CurrencyHelper.NormalizeCode(v[nameof(UserProfile.Currency)] as string)
             };
 
-            return Task.FromResult(p);
+            return p;
         }
 
         public Task SaveAsync(UserProfile profile)
@@ -79,9 +91,10 @@ namespace Apolo.Services
             v[nameof(UserProfile.TaxId)] = profile.TaxId;
             v[nameof(UserProfile.BankName)] = profile.BankName;
             v[nameof(UserProfile.BankAccount)] = profile.BankAccount;
-            v[nameof(UserProfile.IvaPercent)] = profile.IvaPercent;
-            v[nameof(UserProfile.TravelAllowance)] = profile.TravelAllowance;
-            v[nameof(UserProfile.WeekendFee)] = profile.WeekendFee;
+            v[nameof(UserProfile.IvaPercent)] = (double)profile.IvaPercent;
+            v[nameof(UserProfile.IrpfPercent)] = (double)profile.IrpfPercent;
+            v[nameof(UserProfile.TravelAllowance)] = (double)profile.TravelAllowance;
+            v[nameof(UserProfile.WeekendFee)] = (double)profile.WeekendFee;
             v[nameof(UserProfile.BillingFolder)] = profile.BillingFolder;
             v[nameof(UserProfile.BackupFolder)] = profile.BackupFolder;
             v[nameof(UserProfile.Language)] = profile.Language;
@@ -103,9 +116,24 @@ namespace Apolo.Services
             v[nameof(UserProfile.ShowTicketStudentColumn)] = profile.ShowTicketStudentColumn;
             v[nameof(UserProfile.ShowTicketDurationColumn)] = profile.ShowTicketDurationColumn;
             v[nameof(UserProfile.ShowTicketPriceColumn)] = profile.ShowTicketPriceColumn;
-            v[nameof(UserProfile.PriceRounding)] = profile.PriceRounding;
+            v[nameof(UserProfile.PriceRounding)] = (double)profile.PriceRounding;
+            v[nameof(UserProfile.Currency)] = CurrencyHelper.NormalizeCode(profile.Currency);
+            _cachedProfile = profile;
 
             return Task.CompletedTask;
+        }
+
+        private static decimal GetDecimal(object? value, decimal defaultValue = 0m)
+        {
+            return value switch
+            {
+                double d => (decimal)d,
+                float f => (decimal)f,
+                int i => i,
+                long l => l,
+                string s when decimal.TryParse(s, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed) => parsed,
+                _ => defaultValue
+            };
         }
 
     }

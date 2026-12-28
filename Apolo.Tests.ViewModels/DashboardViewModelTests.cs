@@ -1,7 +1,7 @@
-﻿using Apolo.Services;
-using Moq;
+﻿using Moq;
 using Repository;
 using ViewModels;
+using Models;
 
 namespace Apolo.Tests.ViewModels
 {

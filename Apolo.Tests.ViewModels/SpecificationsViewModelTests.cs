@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using Apolo.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -16,7 +15,8 @@ namespace Apolo.Tests.ViewModels
         protected Mock<ILessonRepository> _mockLessonRepo = null!;
         protected Mock<IUserProfileService> _mockUserProfileService = null!;
         protected SpecificationsViewModel _viewModel = null!;
-        private Mock<IStringLocalizer> _localizerMock = null!;
+        protected Mock<IStringLocalizer> _localizerMock = null!;
+        protected UserSetting TestProfile => new(DummyData.Profile());
 
 
         [TestInitialize]
@@ -67,7 +67,7 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public void GetService()
         {
-            var service = new ServiceSummary(Guid.NewGuid(), "Old Service", false, 30);
+            var service = new ServiceSummary(Guid.NewGuid(), "Old Service", false, 30m);
             _viewModel.Services.Add(service);
             var (value, index) = _viewModel.GetService(service.Id);
             Assert.AreEqual(service.Name, value.Name);
@@ -91,13 +91,193 @@ namespace Apolo.Tests.ViewModels
         public void GetSpecification()
         {
             var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
-                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0);
-            _viewModel.Specifications.Add(spec);
-            var (value, index) = _viewModel.GetSpecification(spec.Id);
+                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+            _viewModel.Specifications.Add(new SpecificationViewModel(spec, TestProfile));
+            var value = _viewModel.GetSpecification(spec.Id);
             Assert.AreEqual(spec.Name, value.Name);
-            Assert.AreEqual(0, index);
             Assert.IsFalse(_viewModel.IsBusy);
             Assert.IsNull(_viewModel.InfoMessage);
+        }
+
+        // Validate specification
+
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow("   ")]
+        public void ValidateSpecification_InvalidName(string? invalidName)
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
+                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { Name = invalidName! };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsTrue(errors.Count > 0);
+        }
+
+        [TestMethod]
+        public void ValidateSpecification_InvalidDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
+                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = -5 };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsTrue(errors.Count > 0);
+        }
+
+        [TestMethod]
+        public void ValidateSpecification_InvalidPrice()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
+                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { Price = -10m };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsTrue(errors.Count > 0);
+        }
+
+        [TestMethod]
+        public void ValidateSpecification_Valid()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Old Default", Guid.NewGuid(), 
+                "Student", Guid.NewGuid(), "Service", 60, null, false, false, 0, 30m);
+            var vm = new SpecificationViewModel(spec, TestProfile);
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.AreEqual(0, errors.Count);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_Initialization_WhenDurationZero_SplitsIntoNotPricePerHourAndZeroDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Rate Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile);
+            Assert.IsFalse(vm.IsPricePerHour);
+            Assert.AreEqual(0, vm.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_Initialization_WhenDurationNotNull_SplitsIntoPricePerHourAndDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 45, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile);
+            Assert.IsTrue(vm.IsPricePerHour);
+            Assert.AreEqual(45, vm.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_GetLesson_WhenIsPricePerHour_ReturnsDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = 60 };
+            var lesson = vm.GetLesson(DateOnly.FromDateTime(DateTime.Today), null);
+            Assert.AreEqual(60, lesson.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_GetLesson_WhenNotPricePerHour_ReturnsNullDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
+            var lesson = vm.GetLesson(DateOnly.FromDateTime(DateTime.Today), null);
+            Assert.IsNull(lesson.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_GetSpec_WhenNotPricePerHour_ReturnsNullDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
+            var result = vm.GetSpec();
+            Assert.IsNull(result.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_ToSummary_WhenNotPricePerHour_ReturnsZeroDuration()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 60 };
+            var summary = vm.ToSummary();
+            Assert.AreEqual(0, summary.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void ValidateSpecification_FlatRateWithZeroDuration_IsValid()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Flat Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 0, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = false, DurationMinutes = 0 };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.AreEqual(0, errors.Count);
+        }
+
+        [TestMethod]
+        public void ValidateSpecification_PricePerHourWithZeroDuration_IsInvalid()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Hourly Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 60, 50m, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile) { IsPricePerHour = true, DurationMinutes = 0 };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsTrue(errors.Count > 0);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_Initialization_CalculatesFinalPrice_WhenPriceIsNull_UsesServicePrice()
+        {
+            // When Price is null: BasePrice = ServicePrice (50). Not online -> TravelAllowance (+10). Not weekend -> 0. Duration null (flat) -> 60.
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 0, null, false, false, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile);
+
+            Assert.IsNull(vm.Price);
+            Assert.AreEqual(60m, vm.FinalPrice);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_Initialization_CalculatesFinalPrice_WhenPriceIsNotNull_UsesSpecificationPrice()
+        {
+            // When Price is 40: BasePrice = Price (40). Online -> TravelAllowance (0). Weekend -> WeekendFee (+20). Flat -> 60.
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 0, 40m, true, true, 0, 50m);
+            var vm = new SpecificationViewModel(spec, TestProfile);
+
+            Assert.AreEqual(40m, vm.Price);
+            Assert.AreEqual(60m, vm.FinalPrice);
+        }
+
+        [TestMethod]
+        public void SpecificationViewModel_RecalculatePrice_WhenPropertiesChange()
+        {
+            var spec = new SpecificationSummary(Guid.NewGuid(), "Spec", Guid.NewGuid(),
+                "Student", Guid.NewGuid(), "Service", 60, null, true, false, 0, 60m);
+            var vm = new SpecificationViewModel(spec, TestProfile);
+            // 60m hourly, 60 min, online, not weekend -> 60m
+            Assert.AreEqual(60m, vm.FinalPrice);
+
+            // Change price
+            vm.Price = 80m;
+            Assert.AreEqual(80m, vm.FinalPrice);
+
+            // Change duration to 30 min (0.5 hour) -> 40m
+            vm.DurationMinutes = 30;
+            Assert.AreEqual(40m, vm.FinalPrice);
+
+            // Set to in-person (IsOnline = false) -> +10 TravelAllowance -> 50m
+            vm.IsOnline = false;
+            Assert.AreEqual(50m, vm.FinalPrice);
+
+            // Set to weekend -> +20 WeekendFee to hourly rate before duration
+            // (80 + 20) * 30/60 + 10 travel = 50 + 10 = 60m
+            vm.IsWeekendOrHoliday = true;
+            Assert.AreEqual(60m, vm.FinalPrice);
+
+            // Reset Price to null -> falls back to ServicePrice (60m)
+            // (60 + 20) * 30/60 + 10 travel = 40 + 10 = 50m
+            vm.Price = null;
+            Assert.AreEqual(50m, vm.FinalPrice);
         }
 
         // --- LoadAsync Tests ---
@@ -130,23 +310,23 @@ namespace Apolo.Tests.ViewModels
             };
             var firstServiceLoad = new List<ServiceSummary>
             {
-                new(Guid.NewGuid(), "Old Service", false, 30),
-                new(Guid.NewGuid(), "Old Contract", false, 30)
+                new(Guid.NewGuid(), "Old Service", false, 30m),
+                new(Guid.NewGuid(), "Old Contract", false, 30m)
             };
             var secondServiceLoad = new List<ServiceSummary>
             {
-                new(Guid.NewGuid(), "New Service", true, 50),
-                new(Guid.NewGuid(), "New Contract", true, 50)
+                new(Guid.NewGuid(), "New Service", true, 50m),
+                new(Guid.NewGuid(), "New Contract", true, 50m)
             };
             var firstSpecificationLoad = new List<SpecificationSummary>
             {
-                new(Guid.NewGuid(), "Old Default", firstStudentLoad[0].Id, firstStudentLoad[0].FullName, firstServiceLoad[0].Id, firstServiceLoad[0].Name, 60, null, false, false, 0),
-                new(Guid.NewGuid(), "Old Spec", firstStudentLoad[1].Id, firstStudentLoad[1].FullName, firstServiceLoad[1].Id, firstServiceLoad[1].Name, 60, null, false, false, 0)
+                new(Guid.NewGuid(), "Old Default", firstStudentLoad[0].Id, firstStudentLoad[0].FullName, firstServiceLoad[0].Id, firstServiceLoad[0].Name, 60, null, false, false, 0, 30m),
+                new(Guid.NewGuid(), "Old Spec", firstStudentLoad[1].Id, firstStudentLoad[1].FullName, firstServiceLoad[1].Id, firstServiceLoad[1].Name, 60, null, false, false, 0, 30m)
             };
             var secondSpecificationLoad = new List<SpecificationSummary>
             {
-                new(Guid.NewGuid(), "New Default", secondStudentLoad[0].Id, secondStudentLoad[0].FullName, secondServiceLoad[0].Id, secondServiceLoad[0].Name, 90, 50, true, true, 0),
-                new(Guid.NewGuid(), "New Spec", secondStudentLoad[1].Id, secondStudentLoad[1].FullName, secondServiceLoad[1].Id, secondServiceLoad[1].Name, 90, 50, true, true, 0)
+                new(Guid.NewGuid(), "New Default", secondStudentLoad[0].Id, secondStudentLoad[0].FullName, secondServiceLoad[0].Id, secondServiceLoad[0].Name, 90, 50m, true, true, 0, 50m),
+                new(Guid.NewGuid(), "New Spec", secondStudentLoad[1].Id, secondStudentLoad[1].FullName, secondServiceLoad[1].Id, secondServiceLoad[1].Name, 90, 50m, true, true, 0, 50m)
             };
 
             _mockStudentRepo.SetupSequence(r => r.GetStudentOptionsAsync())
@@ -161,8 +341,8 @@ namespace Apolo.Tests.ViewModels
              .ReturnsAsync(firstSpecificationLoad)
              .ReturnsAsync(secondSpecificationLoad);
 
-            await _viewModel.LoadAsync(); // test that Specifications.Clear() is working
-            await _viewModel.LoadAsync(); // If LoadAsync is called twice, you should not have duplicate items in your list
+            await _viewModel.LoadAsync();
+            await _viewModel.LoadAsync();
 
             // 1. Verify repository was called with correct data
             _mockStudentRepo.Verify(r => r.GetStudentOptionsAsync(), Times.Exactly(2));
@@ -188,7 +368,6 @@ namespace Apolo.Tests.ViewModels
                 .ReturnsAsync([]);
             _mockSpecificationRepo.SetupSequence(r => r.GetSpecificationsAsync())
                 .ReturnsAsync([]);
-
 
             await _viewModel.LoadAsync();
 
@@ -217,10 +396,9 @@ namespace Apolo.Tests.ViewModels
         {
             var firstSpecificationLoad = new List<SpecificationSummary>
             {
-                new(Guid.NewGuid(), "Spec 1", Guid.NewGuid(), "Student 1", Guid.NewGuid(), "Service 1", 60, null, false, false, 1),
-                new(Guid.NewGuid(), "Spec 2", Guid.NewGuid(), "Student 2", Guid.NewGuid(), "Service 2", 60, null, false, false, 3)
+                new(Guid.NewGuid(), "Spec 1", Guid.NewGuid(), "Student 1", Guid.NewGuid(), "Service 1", 60, null, false, false, 1, 30m),
+                new(Guid.NewGuid(), "Spec 2", Guid.NewGuid(), "Student 2", Guid.NewGuid(), "Service 2", 60, null, false, false, 3, 30m)
             };
-
 
             _mockSpecificationRepo.SetupSequence(r => r.GetSpecificationsAsync())
              .ReturnsAsync(firstSpecificationLoad);
@@ -233,79 +411,37 @@ namespace Apolo.Tests.ViewModels
 
         // --- AddSpecificationAsync Tests ---
 
+        private SpecificationViewModel CreateTestSpecVm(Guid studentId, Guid serviceId, string name = "Specification", int duration = 60, decimal? price = null)
+        {
+            var summary = new SpecificationSummary(Guid.NewGuid(), name, studentId, "Old Man", serviceId, "New Service", duration, price, false, false, 0, 50m);
+            return new SpecificationViewModel(summary, TestProfile);
+        }
+
         [TestMethod]
         public async Task AddSpecificationAsync_WhenAlreadyBusy()
         {
             _viewModel.IsBusy = true;
+            var specVm = CreateTestSpecVm(Guid.NewGuid(), Guid.NewGuid());
 
-            await _viewModel.AddSpecificationAsync("Specification", 60, null, false, false, Guid.NewGuid(), Guid.NewGuid());
+            await _viewModel.AddSpecificationAsync(specVm);
 
             VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, studentsCount: 0, servicesCount: 0, isBusy: true);
             _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Never);
         }
 
         [TestMethod]
-        [DataRow(null)]
-        [DataRow("")]
-        [DataRow("   ")]
-        public async Task AddSpecificationAsync_WhenNameIsInvalid(string invalidName)
-        {
-            var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50);
-            var student = new StudentOption(Guid.NewGuid(), "Old Man");
-            _viewModel.Services.Add(service);
-            _viewModel.Students.Add(student);
-
-            await _viewModel.AddSpecificationAsync(invalidName, 60, null, false, false, student.Id, service.Id);
-
-            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, studentsCount: 1, servicesCount: 1);
-            _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Never);
-        }
-
-        [TestMethod]
-        public async Task AddSpecificationAsync_WhenDurationIsInvalid()
-        {
-            await _viewModel.AddSpecificationAsync("Specification", -5, null, false, false, Guid.NewGuid(), Guid.NewGuid());
-
-            VerifyAction(InfoBarType.Warning, isOpen: true, specCount: 0, studentsCount: 0, servicesCount: 0);
-            _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Never);
-        }
-
-        [TestMethod]
-        public async Task AddSpecificationAsync_ServiceIsInvalid()
-        {
-            _viewModel.Services.Add(new ServiceSummary(Guid.NewGuid(), "New Service", true, 50));
-
-            await Assert.ThrowsAsync<InvalidDataException>(async () =>
-                await _viewModel.AddSpecificationAsync("Specification", 60, null, false, false, Guid.NewGuid(), Guid.NewGuid())
-            );
-
-            _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Never);
-        }
-
-        [TestMethod]
-        public async Task AddSpecificationAsync_StudentIsInvalid()
-        {
-            _viewModel.Students.Add(new StudentOption(Guid.NewGuid(), "Old Man"));
-
-            await Assert.ThrowsAsync<InvalidDataException>(async () =>
-                await _viewModel.AddSpecificationAsync("Specification", 60, null, false, false, Guid.NewGuid(), Guid.NewGuid())
-            );
-
-            _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Never);
-        }
-
-        [TestMethod]
         public async Task AddSpecificationAsync_WhenSpecificationRepositoryThrows()
         {
-            var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50);
+            var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50m);
             var student = new StudentOption(Guid.NewGuid(), "Old Man");
             _viewModel.Services.Add(service);
             _viewModel.Students.Add(student);
+            var specVm = CreateTestSpecVm(student.Id, service.Id);
 
             _mockSpecificationRepo.Setup(r => r.AddSpecificationAsync(It.IsAny<Specification>()))
                      .ThrowsAsync(new DbUpdateException("Database connection lost."));
 
-            await _viewModel.AddSpecificationAsync("Specification", 60, null, false, false, student.Id, service.Id);
+            await _viewModel.AddSpecificationAsync(specVm);
 
             VerifyAction(InfoBarType.Error, isOpen: true, specCount: 0, studentsCount: 1, servicesCount: 1);
             _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Once);
@@ -314,12 +450,13 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public async Task AddSpecificationAsync_ValidInput()
         {
-            var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50);
+            var service = new ServiceSummary(Guid.NewGuid(), "New Service", true, 50m);
             var student = new StudentOption(Guid.NewGuid(), "Old Man");
             _viewModel.Services.Add(service);
             _viewModel.Students.Add(student);
+            var specVm = CreateTestSpecVm(student.Id, service.Id);
 
-            await _viewModel.AddSpecificationAsync("Specification", 60, null, false, false, student.Id, service.Id);
+            await _viewModel.AddSpecificationAsync(specVm);
 
             VerifyAction(InfoBarType.Success, isOpen: true, specCount: 1, studentsCount: 1, servicesCount: 1);
             _mockSpecificationRepo.Verify(r => r.AddSpecificationAsync(It.IsAny<Specification>()), Times.Once);
@@ -342,14 +479,14 @@ namespace Apolo.Tests.ViewModels
         public async Task DeleteSpecificationAsync_WhenAlreadyBusy_AbortsAndSetsMessage()
         {
             // Arrange
-            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50);
+            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
             var student = new StudentOption(Guid.NewGuid(), "Student");
             var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", student.Id,
-                student.FullName, service.Id, service.Name, 60, null, false, false, 0);
+                student.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
             _viewModel.IsBusy = true;
             _viewModel.Services.Add(service);
             _viewModel.Students.Add(student);
-            _viewModel.Specifications.Add(itemToDelete);
+            _viewModel.Specifications.Add(new SpecificationViewModel(itemToDelete, TestProfile));
 
             // Act
             await _viewModel.DeleteSpecificationAsync(itemToDelete.Id);
@@ -363,16 +500,15 @@ namespace Apolo.Tests.ViewModels
         public async Task DeleteSpecificationAsync_WhenDatabaseFails_CatchesExceptionAndLeavesListIntact()
         {
             // Arrange
-            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50);
+            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
             var student = new StudentOption(Guid.NewGuid(), "Student");
             var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", student.Id,
-                student.FullName, service.Id, service.Name, 60, null, false, false, 0);
+                student.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
 
             _viewModel.Services.Add(service);
             _viewModel.Students.Add(student);
-            _viewModel.Specifications.Add(itemToDelete);
+            _viewModel.Specifications.Add(new SpecificationViewModel(itemToDelete, TestProfile));
 
-            // Force the mock database to fail (e.g., a Foreign Key constraint violation)
             _mockSpecificationRepo.Setup(r => r.DeleteAsync(itemToDelete.Id))
                      .ThrowsAsync(new DbUpdateException("Constraint failed."));
 
@@ -388,17 +524,17 @@ namespace Apolo.Tests.ViewModels
         public async Task DeleteSpecificationAsync_Valid_DeletesFromDatabaseAndRemovesFromUI()
         {
             // Arrange
-            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50);
+            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
             var student = new StudentOption(Guid.NewGuid(), "Student");
             var itemToDelete = new SpecificationSummary(Guid.NewGuid(), "Spec", student.Id,
-                student.FullName, service.Id, service.Name, 60, null, false, false, 0);
+                student.FullName, service.Id, service.Name, 60, null, false, false, 0, 50m);
             var itemToKeep = new SpecificationSummary(Guid.NewGuid(), "Spec to keep", student.Id,
-                student.FullName, service.Id, service.Name, 90, 35, true, true, 0);
+                student.FullName, service.Id, service.Name, 90, 35m, true, true, 0, 50m);
 
             _viewModel.Services.Add(service);
             _viewModel.Students.Add(student);
-            _viewModel.Specifications.Add(itemToDelete);
-            _viewModel.Specifications.Add(itemToKeep);
+            _viewModel.Specifications.Add(new SpecificationViewModel(itemToDelete, TestProfile));
+            _viewModel.Specifications.Add(new SpecificationViewModel(itemToKeep, TestProfile));
 
             // Act
             await _viewModel.DeleteSpecificationAsync(itemToDelete.Id);
@@ -406,199 +542,91 @@ namespace Apolo.Tests.ViewModels
             // Assert
             VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
             _mockSpecificationRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Once);
-            Assert.AreEqual("Spec to keep", _viewModel.Specifications[0].Name); // Only the kept item remains
+            Assert.AreEqual("Spec to keep", _viewModel.Specifications[0].Name);
         }
 
         // --- UpdateSpecificationAsync Tests ---
 
         private void ArrangeForUpdateTests(Guid targetId, Guid service2Id)
         {
-            // Arrange
-            var service1 = new ServiceSummary(Guid.NewGuid(), "Service1", true, 50);
-            var service2 = new ServiceSummary(service2Id, "Service2", false, 90);
+            var service1 = new ServiceSummary(Guid.NewGuid(), "Service1", true, 50m);
+            var service2 = new ServiceSummary(service2Id, "Service2", false, 90m);
             var student = new StudentOption(Guid.NewGuid(), "Student");
             var originalItem = new SpecificationSummary(targetId, "Spec", student.Id,
-                student.FullName, service1.Id, service1.Name, 60, null, false, false, 0);
+                student.FullName, service1.Id, service1.Name, 60, null, false, false, 0, 50m);
             var unrelatedItem = new SpecificationSummary(Guid.NewGuid(), "Keep Specification", student.Id,
-                student.FullName, service1.Id, service1.Name, 60, null, false, false, 0);
+                student.FullName, service1.Id, service1.Name, 60, null, false, false, 0, 50m);
 
             _viewModel.Students.Add(student);
             _viewModel.Services.Add(service1);
             _viewModel.Services.Add(service2);
-            _viewModel.Specifications.Add(originalItem);
-            _viewModel.Specifications.Add(unrelatedItem);
-        }
-
-        private async Task ActForUpdateTests(Guid targetId, Guid service2Id, string name = "Specification", int duration = 10)
-        {
-            await _viewModel.UpdateSpecificationAsync(targetId, name, duration, null, true, true, service2Id);
-        }
-
-        private void AssertUpdateTests(Guid targetId, Guid service2Id,
-            bool isBusy, InfoBarType severity, bool success, string name = "Specification", int duration = 10)
-        {
-            // 1. Verify Repo call
-            if (success)
-            {
-                _mockSpecificationRepo.Verify(r => r.UpdateAsync(targetId, service2Id, name, duration,
-                    null, true, true), Times.Once);
-            }
-            else
-            {
-                _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<int>(),
-                    It.IsAny<decimal?>(), It.IsAny<bool>(), It.IsAny<bool>()), Times.Never);
-            }
-
-            // 2. Verify UI Update
-            VerifyAction(severity, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2, isBusy: isBusy);
-
-            // The item at index 0 should be our updated record
-            var updatedItem = _viewModel.Specifications[0];
-            Assert.AreEqual(success ? "Specification" : "Spec", updatedItem.Name);
-            Assert.AreEqual(success ? "Service2" : "Service1", updatedItem.ServiceName);
-
-            // Unrelated item should be untouched
-            Assert.AreEqual("Keep Specification", _viewModel.Specifications[1].Name);
+            _viewModel.Specifications.Add(new SpecificationViewModel(originalItem, TestProfile));
+            _viewModel.Specifications.Add(new SpecificationViewModel(unrelatedItem, TestProfile));
         }
 
         [TestMethod]
         public async Task UpdateSpecificationAsync_WhenAlreadyBusy_AbortsAndSetsMessage()
         {
-            // Arrange
             var targetId = Guid.NewGuid();
             var service2Id = Guid.NewGuid();
             ArrangeForUpdateTests(targetId, service2Id);
-
             _viewModel.IsBusy = true;
+            var spec = _viewModel.Specifications[0];
 
-            // Act
-            await ActForUpdateTests(targetId, service2Id);
+            await _viewModel.UpdateSpecificationAsync(spec);
 
-            // Assert
-            AssertUpdateTests(targetId, service2Id, isBusy: true, success: false, severity: InfoBarType.Warning);
+            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2, isBusy: true);
+            _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.IsAny<Specification>()), Times.Never);
         }
 
         [TestMethod]
-        [DataRow(null)]
-        [DataRow("")]
-        [DataRow("   ")]
-        public async Task UpdateSpecificationAsync_WhenNameInvalid_AbortsAndSetsMessage(string invalidName)
+        public async Task UpdateSpecificationAsync_WhenDatabaseFails()
         {
-            // Arrange
             var targetId = Guid.NewGuid();
             var service2Id = Guid.NewGuid();
             ArrangeForUpdateTests(targetId, service2Id);
+            var spec = _viewModel.Specifications[0];
+            spec.Name = "Updated Name";
 
-            // Act
-            await ActForUpdateTests(targetId, service2Id, name: invalidName);
+            _mockSpecificationRepo.Setup(r => r.UpdateAsync(It.IsAny<Specification>()))
+                .ThrowsAsync(new DbUpdateException("DB error"));
 
-            // Assert
-            AssertUpdateTests(targetId, service2Id, isBusy: false, success: false, name: invalidName, severity: InfoBarType.Warning);
-        }
+            await _viewModel.UpdateSpecificationAsync(spec);
 
-        [TestMethod]
-        public async Task UpdateSpecificationAsync_WhenDurationInvalid_AbortsAndSetsMessage()
-        {
-            // Arrange
-            var targetId = Guid.NewGuid();
-            var service2Id = Guid.NewGuid();
-            ArrangeForUpdateTests(targetId, service2Id);
-
-            // Act
-            await ActForUpdateTests(targetId, service2Id, duration: -1);
-
-            // Assert
-            AssertUpdateTests(targetId, service2Id, isBusy: false, success: false, duration: -1, severity: InfoBarType.Warning);
-
+            VerifyAction(InfoBarType.Error, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2);
+            _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.IsAny<Specification>()), Times.Once);
         }
 
         [TestMethod]
         public async Task UpdateSpecificationAsync_HappyPath_UpdatesDatabaseAndReplacesUIItem()
         {
-            // Arrange
             var targetId = Guid.NewGuid();
             var service2Id = Guid.NewGuid();
             ArrangeForUpdateTests(targetId, service2Id);
+            var spec = _viewModel.Specifications[0];
+            spec.Name = "Updated Name";
 
-            // Act
-            await ActForUpdateTests(targetId, service2Id);
+            await _viewModel.UpdateSpecificationAsync(spec);
 
-            // Assert
-            AssertUpdateTests(targetId, service2Id, isBusy: false, success: true, severity: InfoBarType.Success);
+            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 2, specCount: 2);
+            _mockSpecificationRepo.Verify(r => r.UpdateAsync(It.Is<Specification>(s => s.Id == targetId && s.Name == "Updated Name")), Times.Once);
+            Assert.AreEqual("Updated Name", _viewModel.Specifications[0].Name);
+            Assert.AreEqual("Keep Specification", _viewModel.Specifications[1].Name);
         }
 
         // --- CreateLessonFromSpecificationAsync Tests ---
 
-        private void ArrangeForCreateLessonTests(Guid targetId, Guid studentId, bool hasPrice = false, bool invalidService = false)
+        private void ArrangeForCreateLessonTests(Guid targetId, Guid studentId, bool hasPrice = false)
         {
-            // Arrange
-            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50);
+            var service = new ServiceSummary(Guid.NewGuid(), "Service", true, 50m);
             var student = new StudentOption(studentId, "Student");
             var spec = new SpecificationSummary(targetId, "Spec", student.Id,
-                student.FullName, invalidService ? Guid.NewGuid() : service.Id, service.Name,
-                60, hasPrice ? 60 : null, false, false, 0);
+                student.FullName, service.Id, service.Name,
+                60, hasPrice ? 60m : null, false, false, 0, 50m);
 
             _viewModel.Students.Add(student);
             _viewModel.Services.Add(service);
-            _viewModel.Specifications.Add(spec);
-        }
-
-        private async Task ActForCreateLessonTests(Guid targetId, bool invalidTip = false)
-        {
-            var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
-            string notes = "Some notes";
-
-            await _viewModel.CreateLessonFromSpecificationAsync(targetId, date, invalidTip ? -10 : 10, notes);
-        }
-
-        private void ThrowExceptionForCreateLessonTests(Guid studentId, bool hasPrice = false)
-        {
-            var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
-            string notes = "Some notes";
-            List<Guid> ids = [studentId];
-            _mockLessonRepo.Setup(r => r.AddLessonAsync(date, "Service", false, studentId, null, 
-                    true, 60, hasPrice ? 60 : 50,
-                    false, 10, false, 20, 10,
-                    notes))
-                     .ThrowsAsync(new DbUpdateException("Constraint failed."));
-        }
-
-        private void AssertForCreateLessonTests(Guid targetId, Guid studentId, bool success, InfoBarType severity,
-            bool isBusy = false, bool hasPrice = false, bool dbError = false)
-        {
-            var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
-            string notes = "Some notes";
-            List<Guid> ids = [studentId];
-
-            // 1. Verify Repo call
-            if (success)
-            {
-                _mockLessonRepo.Verify(r => r.AddLessonAsync(date, "Service", false, studentId, null,
-                    true, 60, hasPrice ? 60 : 50,
-                    false, 10, false, 20, 10,
-                    notes), Times.Once);
-                _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
-            }
-            else if (dbError)
-            {
-                _mockLessonRepo.Verify(r => r.AddLessonAsync(date, "Service", false, studentId, null,
-                    true, 60, hasPrice ? 60 : 50,
-                    false, 10, false, 20, 10,
-                    notes), Times.Once);
-                _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
-            }
-            else
-            {
-                _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<DateOnly>(), It.IsAny<string>(), It.IsAny<bool>(),
-                    It.IsAny<Guid>(), It.IsAny<Guid?>(),
-                    It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<decimal>(),
-                    It.IsAny<bool>(), It.IsAny<decimal>(), It.IsAny<bool>(), It.IsAny<decimal>(), It.IsAny<decimal>(), 
-                    It.IsAny<string?>()), Times.Never);
-                _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
-            }
-
-            // 2. Verify UI Update
-            VerifyAction(severity, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1, isBusy: isBusy);
+            _viewModel.Specifications.Add(new SpecificationViewModel(spec, TestProfile));
         }
 
         [TestMethod]
@@ -607,55 +635,16 @@ namespace Apolo.Tests.ViewModels
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
             ArrangeForCreateLessonTests(targetId, studentId);
+            var spec = _viewModel.Specifications[0];
 
             _viewModel.IsBusy = true;
 
-            await ActForCreateLessonTests(targetId);
+            await _viewModel.CreateLessonFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
-            AssertForCreateLessonTests(targetId, studentId, success: false, isBusy: true, severity: InfoBarType.Warning);
+            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1, isBusy: true);
+            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<Lesson>()), Times.Never);
+            _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
-
-        [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_InvalidTip()
-        {
-            var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            ArrangeForCreateLessonTests(targetId, studentId);
-
-            await ActForCreateLessonTests(targetId, invalidTip: true);
-
-            AssertForCreateLessonTests(targetId, studentId, success: false, isBusy: false, severity: InfoBarType.Error);
-        }
-
-        [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_InvalidSpecificationId()
-        {
-            var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            var invalidId = Guid.NewGuid(); // This ID does not exist in the list
-            ArrangeForCreateLessonTests(targetId, studentId);
-
-            var exception = await Assert.ThrowsAsync<InvalidDataException>(() =>
-                 ActForCreateLessonTests(invalidId));
-
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsFalse(_viewModel.OpenInfoBar);
-        }
-
-        [TestMethod]
-        public async Task CreateLessonFromSpecificationAsync_InvalidServiceId()
-        {
-            var targetId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-            ArrangeForCreateLessonTests(targetId, studentId, invalidService: true);
-
-            var exception = await Assert.ThrowsAsync<InvalidDataException>(() =>
-                 ActForCreateLessonTests(targetId));
-
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsFalse(_viewModel.OpenInfoBar);
-        }
-
 
         [TestMethod]
         public async Task CreateLessonFromSpecificationAsync_WhenDatabaseFails_CatchesExceptionAndLeavesListIntact()
@@ -663,14 +652,16 @@ namespace Apolo.Tests.ViewModels
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
             ArrangeForCreateLessonTests(targetId, studentId);
+            var spec = _viewModel.Specifications[0];
 
-            // Force the mock database to fail (e.g., a Foreign Key constraint violation)
-            ThrowExceptionForCreateLessonTests(studentId);
+            _mockLessonRepo.Setup(r => r.AddLessonAsync(It.IsAny<Lesson>()))
+                .ThrowsAsync(new DbUpdateException("Constraint failed."));
 
-            await ActForCreateLessonTests(targetId);
+            await _viewModel.CreateLessonFromSpecificationAsync(spec, DateOnly.FromDateTime(DateTime.Today), "notes");
 
-            // Assert
-            AssertForCreateLessonTests(targetId, studentId, success: false, dbError: true, severity: InfoBarType.Error);
+            VerifyAction(InfoBarType.Error, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
+            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<Lesson>()), Times.Once);
+            _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(It.IsAny<Guid>()), Times.Never);
         }
 
         [TestMethod]
@@ -679,11 +670,14 @@ namespace Apolo.Tests.ViewModels
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
             ArrangeForCreateLessonTests(targetId, studentId, hasPrice: false);
+            var spec = _viewModel.Specifications[0];
+            var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
 
-            await ActForCreateLessonTests(targetId);
+            await _viewModel.CreateLessonFromSpecificationAsync(spec, date, "notes");
 
-            // Assert
-            AssertForCreateLessonTests(targetId, studentId, success: true, hasPrice: false, severity: InfoBarType.Success);
+            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
+            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.Is<Lesson>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 50m)), Times.Once);
+            _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
 
         [TestMethod]
@@ -692,11 +686,14 @@ namespace Apolo.Tests.ViewModels
             var targetId = Guid.NewGuid();
             var studentId = Guid.NewGuid();
             ArrangeForCreateLessonTests(targetId, studentId, hasPrice: true);
+            var spec = _viewModel.Specifications[0];
+            var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
 
-            await ActForCreateLessonTests(targetId);
+            await _viewModel.CreateLessonFromSpecificationAsync(spec, date, "notes");
 
-            // Assert
-            AssertForCreateLessonTests(targetId, studentId, success: true, hasPrice: true, severity: InfoBarType.Success);
+            VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, servicesCount: 1, specCount: 1);
+            _mockLessonRepo.Verify(r => r.AddLessonAsync(It.Is<Lesson>(l => l.Name == "Spec" && l.StudentId == studentId && l.Date == date && l.BasePrice == 60m)), Times.Once);
+            _mockSpecificationRepo.Verify(r => r.IncrementUsageAsync(targetId), Times.Once);
         }
     }
 }

@@ -1,4 +1,3 @@
-using Apolo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +12,7 @@ namespace Apolo.ViewModels
     {
         readonly ISpecificationRepository _specificationRepository;
 
-        public ObservableCollection<LessonSummary> Lessons { get; } = [];
+        public ObservableCollection<LessonViewModel> Lessons { get; } = [];
 
         // Filter
         [ObservableProperty] private string _filterStudentName = string.Empty;
@@ -30,7 +29,6 @@ namespace Apolo.ViewModels
             FilterStartDate.HasValue ||
             FilterEndDate.HasValue;
 
-
         public LessonsViewModel(ILessonRepository lessonRepository, IStudentRepository studentRepository, 
             IServiceRepository serviceRepository, ISpecificationRepository specificationRepository, IUserProfileService userProfile,
             IStringLocalizer stringLocalizer)
@@ -40,25 +38,10 @@ namespace Apolo.ViewModels
             FilterStartDate = DateTimeOffset.Now.AddMonths(-2);
         }
 
-        protected static string Message_Load_Error => "Messages/Load_Lesson_Error";
-        protected static string Message_Load_Success => "Messages/Load_Lesson_Success";
-        protected static string Message_Delete_Error => "Messages/Delete_Lesson_Error";
-        protected static string Message_Lesson_Assigned => "Messages/LessonIsAssigned";
-        protected static string Message_Delete_Success => "Messages/Delete_Lesson_Success";
-        protected static string Message_Edit_Error => "Messages/Edit_Lesson_Error";
-        protected static string Message_Edit_Success => "Messages/Edit_Lesson_Success";
-        protected static string Message_Clear_Filters_Error => "Messages/Clear Filters_Error";
-
         [RelayCommand]
         public override async Task LoadAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Load_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Lessons.LoadError)) return;
 
             await base.LoadAsync();
 
@@ -81,79 +64,46 @@ namespace Apolo.ViewModels
                 ? DateOnly.FromDateTime(FilterEndDate.Value.DateTime)
                 : null;
 
-            var items = await Task.Run(() => _lessonRepository.GetLessonsAsync(
+            var items = await _lessonRepository.GetLessonsAsync(
                 FilterStudentName,
                 FilterPayerName,
                 repoIsPaid,
                 repoStartDate,
-                repoEndDate));
+                repoEndDate);
 
             Lessons.Clear();
-            foreach (var item in items) Lessons.Add(item);
+            foreach (var item in items) Lessons.Add(new LessonViewModel(item));
 
             AreFiltersActive = CheckFilters;
 
-            SetExitFunction($"{_loc.Get(Message_Load_Success, Lessons.Count)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.LoadSuccess, Lessons.Count)}.", InfoBarType.Success);
         }
 
-        public (StudentOption item, int index) GetStudent(Guid id)
-        {
-            var student = Students.FirstOrDefault(s => s.Id == id);
-            if (student is null)
-            {
-                SetExitFunction();
-                throw new InvalidDataException(_loc.Get(Message_Student_Not_Loaded));
-            }
-            return (student, Students.IndexOf(student));
-        }
-
-        public bool ValidateLesson(LessonSummary l)
-        {
-            var errors = new List<string>();
-
-            if (l.IsPaid)
-                errors.Add(_loc.Get(Message_LessonPaidValidation));
-            if (l.BillingDocumentId != null)
-                errors.Add(_loc.Get(Message_LessonBillValidation));
-
-            if (errors.Count == 0)
-                return true;
-
-            SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
-            return false;
-        }
-        
-
-        public (LessonSummary lesson, int index) GetLesson(Guid id) 
+        public LessonViewModel GetLesson(Guid id) 
         {
             var lesson = Lessons.FirstOrDefault(l => l.Id == id);
             if (lesson is null)
             {
                 SetExitFunction();
-                throw new InvalidDataException(_loc.Get(Message_Lesson_Not_Loaded));
+                throw new InvalidDataException(_loc.Get(ResourceKeys.Common.LessonNotLoaded));
             }
-            return (lesson, Lessons.IndexOf(lesson));
+            return lesson;
         }
 
         public async Task ChangePayment(Guid id)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Change_Payment_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Common.ChangePaymentError)) return;
 
-            SetEnterFunction();
-
-            var (item, idx) = GetLesson(id);
+            var item = GetLesson(id);
             try
             {
                 await _lessonRepository.UpdateLessonsPayment([id], !item.IsPaid);
-                Lessons[idx] = item with { IsPaid = !item.IsPaid };
-                if (Lessons[idx].IsPaid)
-                    SetExitFunction($"{_loc.Get(Message_Mark_Paid, item.Name)}.", InfoBarType.Success);
+                item.ChangePayment();
+
+                if (item.IsPaid)
+                    SetExitFunction($"{_loc.Get(ResourceKeys.Common.MarkPaid, item.Name)}.", InfoBarType.Success);
                 else
-                    SetExitFunction($"{_loc.Get(Message_Mark_Unpaid, item.Name)}.", InfoBarType.Success);
+                    SetExitFunction($"{_loc.Get(ResourceKeys.Common.MarkUnpaid, item.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -163,18 +113,13 @@ namespace Apolo.ViewModels
 
         public async Task DeleteLessonAsync(Guid id)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Lessons.DeleteError)) return;
+            var oldItem = GetLesson(id);
 
-            SetEnterFunction();
-            var (oldItem, _) = GetLesson(id);
-
-            if (oldItem.BillingDocumentId is not null)
+            var errors = oldItem.IsDeletable(_loc);
+            if (errors.Count != 0)
             {
-                SetExitFunction($"{_loc.Get(Message_Delete_Error)}: {_loc.Get(Message_Lesson_Assigned, oldItem.Name, oldItem.StudentName, oldItem.BillingName)}'{oldItem.Name}'.", InfoBarType.Error);
+                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Error);
                 return;
             }
 
@@ -182,7 +127,7 @@ namespace Apolo.ViewModels
             {
                 await _lessonRepository.DeleteAsync(id);
                 Lessons.Remove(oldItem);
-                SetExitFunction($"{_loc.Get(Message_Delete_Success, oldItem.Name, oldItem.StudentName)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.DeleteSuccess, oldItem.Name, oldItem.StudentName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -190,87 +135,39 @@ namespace Apolo.ViewModels
             }
         }
 
-        public override async Task<Lesson?> AddLessonAsync(DateOnly date, string name, ServiceSummary service,
-            int? duration, decimal pricePerLesson, bool isOnline, bool isWeekendOrHoliday, decimal tip,
-            string? note, Guid studentId)
+        public override async Task AddLessonAsync(LessonViewModel l)
         {
-            var lesson = await base.AddLessonAsync(
-                date, name, service, duration, pricePerLesson, isOnline, isWeekendOrHoliday, tip, note, studentId);
+            await base.AddLessonAsync(l);
 
-            if (InfoBarType == InfoBarType.Success && lesson != null)
+            // Add to UI
+            if (InfoBarType == InfoBarType.Success)
             {
-                var (item, _) = GetStudent(studentId);
-
-                // Add to UI
-                Lessons.Insert(0, new LessonSummary(
-                    lesson.Id,
-                    lesson.Date,
-                    lesson.Name,
-                    lesson.FinalPrice,
-                    lesson.IsPaid,
-                    lesson.StudentId,
-                    item.FullName,
-                    lesson.BillingDocumentId,
-                    string.Empty,
-                    lesson.IsPricePerHour,
-                    lesson.DurationMinutes,
-                    lesson.BasePrice,
-                    lesson.IsOnline,
-                    lesson.TravelAllowance,
-                    lesson.IsWeekendOrHoliday,
-                    lesson.WeekendFee,
-                    lesson.Tip,
-                    lesson.Notes));
+                Lessons.Insert(0, l);
             }
-
-            return null;
         }
 
-        public override async Task UpdateLessonAsync(Guid id, DateOnly date, string name,
-            bool isPricePerHour, int? duration, decimal basePrice,
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip, string? note)
+        public override async Task UpdateLessonAsync(LessonViewModel l)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Edit_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Lessons.EditError)) return;
 
-            SetEnterFunction();
-
-            var (oldItem, idx) = GetLesson(id);
+            var lesson = GetLesson(l.Id);
 
             // Check if lesson can be edit
-            if (!ValidateLesson(oldItem))
+            var errors = l.IsEditable(_loc);
+            if (errors.Count != 0)
+            {
+                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
                 return;
-
-            // Check if new values are valid
-            if (!ValidateLessonInput(ref name, ref duration, isPricePerHour, basePrice, tip))
-                return;
+            }
 
             try
             {
-                var entity = await _lessonRepository.UpdateLesson(id, date, name, 
-                    isPricePerHour, duration, basePrice,
-                    isOnline, travelAllowance, isWeekendOrHoliday, weekendFee, tip, note, PriceRounding);
+                await _lessonRepository.UpdateLesson(l.GetLesson());
 
-                // Update item in UI list
-                Lessons[idx] = oldItem with
-                {
-                    Name = entity.Name,
-                    Date = entity.Date,
-                    FinalPrice = entity.FinalPrice,
-                    IsPricePerHour = entity.IsPricePerHour,
-                    DurationMinutes = entity.DurationMinutes,
-                    BasePrice = entity.BasePrice,
-                    IsOnline = entity.IsOnline,
-                    TravelAllowance = entity.TravelAllowance,
-                    IsWeekendOrHoliday = entity.IsWeekendOrHoliday,
-                    WeekendFee = entity.WeekendFee,
-                    Tip = entity.Tip,
-                    Notes = entity.Notes,
-                };
-                SetExitFunction($"{_loc.Get(Message_Edit_Success, entity.Name)}.", InfoBarType.Success);
+                if (!ReferenceEquals(lesson, l))
+                    lesson.UpdateFrom(l);
+
+                SetExitFunction($"{_loc.Get(ResourceKeys.Lessons.EditSuccess, l.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -286,13 +183,7 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task ClearFiltersAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Clear_Filters_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Lessons.ClearFiltersError)) return;
 
             FilterStudentName = string.Empty;
             FilterPayerName = string.Empty;
@@ -304,4 +195,5 @@ namespace Apolo.ViewModels
 
             await LoadAsync();
         }
-}}
+    }
+}

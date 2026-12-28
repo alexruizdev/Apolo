@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -8,47 +7,15 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class StudentsViewModel : BaseViewModel
+    public partial class StudentsViewModel(IStudentRepository studentRepository, IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) : BaseViewModel(stringLocalizer, userProfileService)
     {
-        IStudentRepository _studentRepository;
-        IPayerRepository _payerRepository;
+        readonly IStudentRepository _studentRepository = studentRepository;
+        readonly IPayerRepository _payerRepository = payerRepository;
 
-        public ObservableCollection<StudentSummary> Students { get; } = new();
-        public ObservableCollection<PayerOption> Payers { get; } = new();
+        public ObservableCollection<StudentViewModel> Students { get; } = [];
+        public ObservableCollection<PayerOption> Payers { get; } = [];
 
-        // Messages
-        private static string Message_Load_Students_Error => "Messages/Load_Students_Error";
-        private static string Message_Load_Students_Success => "Messages/Load_Students_Success";
-        private static string Message_Add_Student_Error => "Messages/Add_Student_Error";
-        private static string Message_Add_Student_Success => "Messages/Add_Student_Success";
-        private static string Message_Add_Student_Extra => "Messages/Add_Student_Extra";
-        private static string Message_Delete_Student_Error => "Messages/Delete_Student_Error";
-        private static string Message_Delete_Student_Success => "Messages/Delete_Student_Success";
-        private static string Message_Edit_Student_Error => "Messages/Edit_Student_Error";
-        private static string Message_Edit_Student_Success => "Messages/Edit_Student_Success";
-
-        public StudentsViewModel(IStudentRepository studentRepository, IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService)
-            : base(stringLocalizer, userProfileService)
-        {
-            _studentRepository = studentRepository;
-            _payerRepository = payerRepository;
-        }
-
-        public bool ValidateStudentInput(ref string firstName, ref string lastName)
-        {
-            firstName = (firstName ?? "").Trim();
-            lastName = (lastName ?? "").Trim();
-
-            if (string.IsNullOrWhiteSpace(firstName) && string.IsNullOrWhiteSpace(lastName))
-            {
-                SetExitFunction("Enter at least a first or last name.", InfoBarType.Warning);
-                return false;
-            }
-
-            return true;
-        }
-
-        public (StudentSummary value, int index) GetStudent(Guid id)
+        public (StudentViewModel value, int index) GetStudent(Guid id)
         {
             var student = Students.FirstOrDefault(s => s.Id == id);
             if (student is null)
@@ -62,13 +29,7 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task LoadAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Load_Students_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Students.LoadError)) return;
 
             // Payer options
             var payerItems = await _payerRepository.GetPayerOptionsAsync();
@@ -79,55 +40,50 @@ namespace Apolo.ViewModels
             // Students
             var studentItems = await _studentRepository.GetSudentsAsync();
             Students.Clear();
-            foreach (var s in studentItems) Students.Add(s);
+            foreach (var s in studentItems) Students.Add(new StudentViewModel(s));
 
-            SetExitFunction($"{_loc.Get(Message_Load_Students_Success, Students.Count)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Students.LoadSuccess, Students.Count)}.", InfoBarType.Success);
         }
 
-        public async Task AddStudentAsync(string firstName, string lastName, Guid? payerId)
+        public async Task AddStudentAsync(StudentViewModel s)
         {
-            if (IsBusy)
+            if (!SetEnterFunction(ResourceKeys.Students.AddError)) return;
+
+            var errors = s.Validate(_loc);
+            if (errors.Count > 0)
             {
-                SetExitBusy(Message_Add_Student_Error);
+                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
                 return;
             }
 
-            SetEnterFunction();
-
-            if (!ValidateStudentInput(ref firstName, ref lastName))
-                return;
+            s.TrimFields();
 
             try
             {
                 string additionalMessage = string.Empty;
                 // Create a payer if not selected
-                if (!payerId.HasValue)
+                if (s.PayerId == Guid.Empty)
                 {
                     var payer = new Payer
                     {
-                        FirstName = firstName,
-                        LastName = lastName
+                        FirstName = s.FirstName,
+                        LastName = s.LastName
                     };
 
                     await _payerRepository.AddAsync(payer);
                     Payers.Add(Helper.ConvertToPayerOption(payer));
-                    payerId = payer.Id;
-                    additionalMessage = $" {_loc.Get(Message_Add_Student_Extra)}.";
+                    s.PayerId = payer.Id;
+                    additionalMessage = $" {_loc.Get(ResourceKeys.Students.AddExtra)}.";
                 }
 
                 // Create student
-                var entity = new Student
-                {
-                    FirstName = firstName,
-                    LastName = lastName
-                };
-
-                entity.PayerId = payerId.Value;
+                var entity = s.ToEntity();
                 await _studentRepository.AddAsync(entity);
 
-                var payerName = Payers.First(p => p.Id == payerId.Value).FullName;
-                Students.Add(new StudentSummary(entity.Id, firstName, lastName, payerId.Value, payerName));
-                SetExitFunction($"{_loc.Get(Message_Add_Student_Success, entity.FullName)}.{additionalMessage}", InfoBarType.Success);
+                s.Id = entity.Id;
+                s.PayerName = Payers.First(p => p.Id == s.PayerId).FullName;
+                Students.Add(s);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Students.AddSuccess, entity.FullName)}.{additionalMessage}", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -138,22 +94,16 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task DeleteStudentAsync(Guid id)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Student_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Students.DeleteError)) return;
 
-            SetEnterFunction();
-
-            var (oldStudent, index) = GetStudent(id);
+            var (oldStudent, _) = GetStudent(id);
 
             try
             {
                 await _studentRepository.DeleteAsync(id);
 
                 Students.Remove(oldStudent);
-                SetExitFunction($"{_loc.Get(Message_Delete_Student_Success, oldStudent.Name)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Students.DeleteSuccess, oldStudent.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -161,34 +111,28 @@ namespace Apolo.ViewModels
             }
         }
 
-        public async Task UpdateStudentAsync (Guid id, string firstName,  string lastName, Guid newPayerId)
+        public async Task UpdateStudentAsync(StudentViewModel s)
         {
-            if (IsBusy)
+            if (!SetEnterFunction(ResourceKeys.Students.EditError)) return;
+
+            var errors = s.Validate(_loc, isEditMode: true);
+            if (errors.Count > 0)
             {
-                SetExitBusy(Message_Edit_Student_Error);
+                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
                 return;
             }
 
-            SetEnterFunction();
-
-            if (!ValidateStudentInput(ref firstName, ref lastName))
-                return;
-
-            var (oldStudent, index) = GetStudent(id);
+            s.TrimFields();
+            var (oldStudent, _) = GetStudent(s.Id);
+            var oldName = oldStudent.Name;
 
             try
             {
-                await _studentRepository.UpdateAsync(id, newPayerId, firstName, lastName);
+                await _studentRepository.UpdateAsync(s.Id, s.PayerId, s.FirstName, s.LastName);
 
-                var payerName = Payers.First(p => p.Id == newPayerId).FullName;
-                Students[index] = oldStudent with
-                {
-                    FirstName = firstName,
-                    LastName = lastName,
-                    PayerId = newPayerId,
-                    PayerName = payerName
-                }; 
-                SetExitFunction($"{_loc.Get(Message_Edit_Student_Success, oldStudent.Name)}.", InfoBarType.Success);
+                s.PayerName = Payers.First(p => p.Id == s.PayerId).FullName;
+                oldStudent.UpdateFrom(s);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Students.EditSuccess, oldName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {

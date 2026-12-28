@@ -1,4 +1,3 @@
-using Apolo.Services;
 using Apolo.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -66,15 +65,15 @@ namespace Apolo.Tests.ViewModels
         public void PriceRoundings_InitializesWithCorrectOptionsAndSelection()
         {
             Assert.HasCount(6, _viewModel.PriceRoundings);
-            Assert.AreEqual(0, _viewModel.PriceRoundings[0].Value);
-            Assert.AreEqual(0.05, _viewModel.PriceRoundings[1].Value);
-            Assert.AreEqual(0.10, _viewModel.PriceRoundings[2].Value);
-            Assert.AreEqual(0.25, _viewModel.PriceRoundings[3].Value);
-            Assert.AreEqual(0.50, _viewModel.PriceRoundings[4].Value);
-            Assert.AreEqual(1.00, _viewModel.PriceRoundings[5].Value);
+            Assert.AreEqual(0m, _viewModel.PriceRoundings[0].Value);
+            Assert.AreEqual(0.05m, _viewModel.PriceRoundings[1].Value);
+            Assert.AreEqual(0.10m, _viewModel.PriceRoundings[2].Value);
+            Assert.AreEqual(0.25m, _viewModel.PriceRoundings[3].Value);
+            Assert.AreEqual(0.50m, _viewModel.PriceRoundings[4].Value);
+            Assert.AreEqual(1.00m, _viewModel.PriceRoundings[5].Value);
 
             Assert.IsNotNull(_viewModel.SelectedPriceRounding);
-            Assert.AreEqual(0.50, _viewModel.SelectedPriceRounding.Value);
+            Assert.AreEqual(0.50m, _viewModel.SelectedPriceRounding.Value);
         }
 
         [TestMethod]
@@ -84,20 +83,20 @@ namespace Apolo.Tests.ViewModels
 
             await _viewModel.SaveProfileAsync();
 
-            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p => p.PriceRounding == 1.00)), Times.Once);
+            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p => p.PriceRounding == 1.00m)), Times.Once);
         }
 
         [TestMethod]
         public async Task RefreshProfileAsync_UpdatesPriceRoundingSelection()
         {
             var profile = DummyData.Profile();
-            profile.PriceRounding = 0.25;
+            profile.PriceRounding = 0.25m;
             _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(profile);
 
             await _viewModel.RefreshProfileAsync();
 
             Assert.IsNotNull(_viewModel.SelectedPriceRounding);
-            Assert.AreEqual(0.25, _viewModel.SelectedPriceRounding.Value);
+            Assert.AreEqual(0.25m, _viewModel.SelectedPriceRounding.Value);
         }
 
         [TestMethod]
@@ -107,8 +106,69 @@ namespace Apolo.Tests.ViewModels
                 .Returns<string, object[]>((key, args) => $"Example: {args[0]} -> {args[1]}");
 
             _viewModel.SelectedPriceRounding = _viewModel.PriceRoundings[5]; // 1.00
-            StringAssert.Contains(_viewModel.PriceRoundingExample, "23");
-            StringAssert.Contains(_viewModel.PriceRoundingExample, "->");
+            Assert.Contains("23", _viewModel.PriceRoundingExample);
+            Assert.Contains("->", _viewModel.PriceRoundingExample);
+        }
+
+        [TestMethod]
+        public void Currency_DefaultIsEuro()
+        {
+            Assert.IsNotNull(_viewModel.SelectedCurrency);
+            Assert.AreEqual("EUR", _viewModel.SelectedCurrency.Code);
+            Assert.AreEqual("EUR", _viewModel.Profile.Currency);
+        }
+
+        [TestMethod]
+        public async Task SaveAsync_SavesSelectedCurrency()
+        {
+            var usd = _viewModel.Currencies.First(c => c.Code == "USD");
+            _viewModel.SelectedCurrency = usd;
+
+            await _viewModel.SaveProfileAsync();
+
+            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p => p.Currency == "USD")), Times.Once);
+        }
+
+        [TestMethod]
+        public async Task RefreshProfileAsync_UpdatesSelectedCurrency()
+        {
+            var profile = DummyData.Profile();
+            profile.Currency = "GBP";
+            _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(profile);
+
+            await _viewModel.RefreshProfileAsync();
+
+            Assert.IsNotNull(_viewModel.SelectedCurrency);
+            Assert.AreEqual("GBP", _viewModel.SelectedCurrency.Code);
+        }
+
+        [TestMethod]
+        public void IrpfPercent_DefaultValueIsZero()
+        {
+            var settings = new UserSetting();
+            Assert.AreEqual(0, settings.IrpfPercent);
+        }
+
+        [TestMethod]
+        public async Task SaveAsync_SavesIrpfPercent()
+        {
+            _viewModel.Profile.IrpfPercent = 15;
+
+            await _viewModel.SaveProfileAsync();
+
+            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p => p.IrpfPercent == 15)), Times.Once);
+        }
+
+        [TestMethod]
+        public async Task RefreshProfileAsync_UpdatesIrpfPercent()
+        {
+            var profile = DummyData.Profile();
+            profile.IrpfPercent = 7;
+            _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(profile);
+
+            await _viewModel.RefreshProfileAsync();
+
+            Assert.AreEqual(7, _viewModel.Profile.IrpfPercent);
         }
 
         // Delete async
@@ -137,6 +197,7 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual(string.Empty, _viewModel.Profile.BankName);
             Assert.AreEqual(string.Empty, _viewModel.Profile.BankAccount);
             Assert.AreEqual(0, _viewModel.Profile.IvaPercent);
+            Assert.AreEqual(0, _viewModel.Profile.IrpfPercent);
             Assert.AreEqual(0, _viewModel.Profile.TravelAllowance);
             Assert.AreEqual(0, _viewModel.Profile.WeekendFee);
             Assert.AreEqual(string.Empty, _viewModel.Profile.BillingFolder);

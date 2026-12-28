@@ -46,7 +46,7 @@
                         <!-- Student -->
                         <AutoSuggestBox Grid.Column="0"
                                         x:Uid="Search_Student"
-                                        IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
+                                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                         QueryIcon="Find"
                                         Text="{x:Bind ViewModel.StudentSearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                         ItemsSource="{x:Bind ViewModel.FilteredStudents, Mode=OneWay}"
@@ -59,11 +59,11 @@
                         <!-- Specification -->
                         <ComboBox Grid.Column="1"
                                   x:Uid="Common/SpecificationName"
-                                  IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
+                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                   DisplayMemberPath="Display"
                                   SelectedValuePath="Id"
                                   HorizontalAlignment="Stretch"
-                                  Visibility="{x:Bind ViewModel.IsSpecificationEnabled, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                  Visibility="{x:Bind ViewModel.IsSpecificationEnabled, Mode=OneWay}"
                                   ItemsSource="{x:Bind ViewModel.Specifications, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedSpecification, Mode=TwoWay}" />
                     </Grid>
@@ -71,7 +71,7 @@
                     <!-- Lesson name -->
                     <TextBox x:Uid="Common/LessonName"
                              HorizontalAlignment="Stretch"
-                             Text="{x:Bind ViewModel.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                             Text="{x:Bind ViewModel.Lesson.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
@@ -86,12 +86,12 @@
                                             IsTodayHighlighted="True"
                                             HorizontalAlignment="Stretch"
                                             DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
-                                            Date="{x:Bind ViewModel.Date, Mode=TwoWay}" />
+                                            Date="{x:Bind ViewModel.Lesson.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
 
                         <!-- Service -->
                         <ComboBox Grid.Column="1"
                                   x:Uid="Common/Service"
-                                  IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
+                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
                                   SelectedValuePath="Name"
                                   DisplayMemberPath="Name"
@@ -124,32 +124,24 @@
                                        Margin="0,0,0,4" />
                             <NumberBox PlaceholderText="0.00"
                                        Style="{StaticResource PriceNumberBox}"
-                                       IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                       Value="{x:Bind ViewModel.Price, Mode=TwoWay}" />
+                                       IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                       Value="{x:Bind ViewModel.Lesson.BasePrice, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
                         </StackPanel>
 
                         <!-- Duration -->
                         <NumberBox Grid.Column="1"
                                    x:Uid="Common/DurationMinutes"
                                    Style="{StaticResource TimeNumberBox}"
-                                   IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                   Visibility="{x:Bind ViewModel.IsPricePerHour, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                   Value="{x:Bind ViewModel.Duration, Mode=TwoWay}" />
+                                   IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                   Visibility="{x:Bind ViewModel.Lesson.IsPricePerHour, Mode=OneWay}"
+                                   Value="{x:Bind ViewModel.Lesson.DurationMinutes, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
                     </Grid>
 
                     <!-- Price / hour -->
                     <ToggleSwitch x:Uid="Form/Price_Type"
-                                  IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                  Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                  IsOn="{x:Bind ViewModel.IsPricePerHour, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <!-- Tip -->
-                    <NumberBox x:Uid="Form/Tip"
-                               IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                               PlaceholderText="0.00"
-                               Style="{StaticResource PriceNumberBox}"
-                               VerticalAlignment="Bottom"
-                               Value="{x:Bind ViewModel.Tip, Mode=TwoWay}" />
+                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
+                                  IsOn="{x:Bind ViewModel.Lesson.IsPricePerHour, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                     <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
@@ -159,16 +151,16 @@
 
                         <!-- Online -->
                         <ToggleSwitch x:Uid="Form/Online"
-                                      IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                      IsOn="{x:Bind ViewModel.IsOnline, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      IsOn="{x:Bind ViewModel.Lesson.IsOnline, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <NumberBox x:Uid="Common/TravelAllowance"
                                    Grid.Column="1"
-                                   IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                   IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
                                    PlaceholderText="0.00"
                                    Style="{StaticResource PriceNumberBox}"
                                    VerticalAlignment="Bottom"
-                                   Value="{x:Bind ViewModel.TravelAllowance, Mode=TwoWay}" />
+                                   Value="{x:Bind ViewModel.Lesson.TravelAllowance, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
 
                     </Grid>
 
@@ -180,18 +172,23 @@
 
                         <!-- Weekend -->
                         <ToggleSwitch x:Uid="Form/Weekend"
-                                      IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                      IsOn="{x:Bind ViewModel.IsWeekendOrHoliday, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      IsOn="{x:Bind ViewModel.Lesson.IsWeekendOrHoliday, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <NumberBox x:Uid="Common/WeekendFee"
                                    Grid.Column="1"
-                                   IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
+                                   IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
                                    PlaceholderText="0.00"
                                    Style="{StaticResource PriceNumberBox}"
                                    VerticalAlignment="Bottom"
-                                   Value="{x:Bind ViewModel.WeekendFee, Mode=TwoWay}" />
+                                   Value="{x:Bind ViewModel.Lesson.WeekendFee, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
 
                     </Grid>
+
+                    <!-- Late Cancellation -->
+                    <ToggleSwitch x:Uid="Form/LateCancellation"
+                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                  IsOn="{x:Bind ViewModel.Lesson.IsLateCancellation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                 </StackPanel>
 
@@ -205,7 +202,7 @@
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              MinHeight="80"
-                             Text="{x:Bind ViewModel.Notes, Mode=TwoWay}" />
+                             Text="{x:Bind ViewModel.Lesson.Notes, Mode=TwoWay}" />
                 </StackPanel>
 
             </StackPanel>

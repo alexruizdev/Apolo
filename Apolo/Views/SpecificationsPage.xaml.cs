@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Navigation;
 using Models;
 using System;
+using ViewModels;
 
 namespace Apolo.Views;
 
@@ -20,10 +21,10 @@ public sealed partial class SpecificationsPage : Page
         DataContext = Ioc.Default.GetService<SpecificationsViewModel>();
     }
 
-    private async void Page_Loaded(object sender, RoutedEventArgs e) =>
+    private async void Page_Loaded(object _, RoutedEventArgs _1) =>
             await ViewModel.LoadAsync();
 
-    private async void DeleteSpecification_Click(object sender, RoutedEventArgs e)
+    private async void DeleteSpecification_Click(object sender, RoutedEventArgs _)
     {
         Guid? id = await ConfirmationDialog.ConfirmButtonItemAction(sender, Loc.Action_DeleteSpecification);
         if (id is not null)
@@ -32,9 +33,9 @@ public sealed partial class SpecificationsPage : Page
         }
     }
 
-    private async void EditSpecification_Click(object sender, RoutedEventArgs e)
+    private async void EditSpecification_Click(object sender, RoutedEventArgs _)
     {
-        if (sender is not Button b || b.DataContext is not SpecificationSummary s)
+        if (sender is not Button b || b.DataContext is not SpecificationViewModel s)
             return;
 
         var formControl = new SpecificationFormDialog(ViewModel, s);
@@ -68,20 +69,20 @@ public sealed partial class SpecificationsPage : Page
         var result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Primary)
         {
-            await formControl.ViewModel.EditSpecificationAsync();
+            await ViewModel.UpdateSpecificationAsync(formControl.ViewModel.Specification);
         }
 
     }
 
-    private async void CreateLesson_Click(object sender, RoutedEventArgs e)
+    private async void CreateLesson_Click(object sender, RoutedEventArgs _)
     {
         if (sender is not Button btn)
             return;
 
-        if (btn.DataContext is not SpecificationSummary item)
+        if (btn.DataContext is not SpecificationViewModel item)
             return;
 
-        var formControl = new LessonFormDialog(ViewModel, item);
+        var formControl = new LessonFormDialog(ViewModel, item.ToSummary());
 
         var dialog = new ContentDialog()
         {
@@ -112,12 +113,12 @@ public sealed partial class SpecificationsPage : Page
         var result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Primary)
         {
-            await formControl.ViewModel.SaveLessonAsync();
+            await ViewModel.AddLessonAsync(formControl.ViewModel.Lesson);
             await ViewModel.RefreshSpecifications(); // Refresh the specifications to update the usage count
         }
     }
 
-    private async void NewSpecification_Click(object sender, RoutedEventArgs e)
+    private async void NewSpecification_Click(object _, RoutedEventArgs _1)
     {
         var formControl = new SpecificationFormDialog(ViewModel);
 
@@ -150,7 +151,7 @@ public sealed partial class SpecificationsPage : Page
         var result = await dialog.ShowAsync();
         if (result == ContentDialogResult.Primary)
         {
-            await formControl.ViewModel.SaveSpecificationAsync();
+            await ViewModel.AddSpecificationAsync(formControl.ViewModel.Specification);
         }
     }
 

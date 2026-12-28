@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using Apolo.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -16,7 +15,7 @@ namespace Apolo.Tests.ViewModels
         protected Mock<ISpecificationRepository> _mockSpecificationRepo = null!;
         protected Mock<IUserProfileService> _mockUserProfileService = null!;
         protected LessonsViewModel _viewModel = null!;
-        private Mock<IStringLocalizer> _localizerMock = null!;
+        protected Mock<IStringLocalizer> _localizerMock = null!;
 
 
         [TestInitialize]
@@ -27,7 +26,7 @@ namespace Apolo.Tests.ViewModels
             _mockServiceRepo = new Mock<IServiceRepository>();
             _mockSpecificationRepo = new Mock<ISpecificationRepository>();
             _mockUserProfileService = new Mock<IUserProfileService>();
-            _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(Models.DummyData.Profile());
+            _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(DummyData.Profile());
             _localizerMock = new Mock<IStringLocalizer>();
 
             _viewModel = new LessonsViewModel(
@@ -150,109 +149,71 @@ namespace Apolo.Tests.ViewModels
             AssertForLoadAsyncTests(success: true, severity: InfoBarType.Success, isBusy: false, clear: true);
         }
 
-        // Get student ID
-
-        [TestMethod]
-        public void ValidateStudents_InvalidStudentIds()
-        {
-            var exception = Assert.Throws<InvalidDataException>(() => _viewModel.GetStudent(Guid.NewGuid()));
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsNull(_viewModel.InfoMessage);
-            Assert.IsFalse(_viewModel.OpenInfoBar);
-        }
-
-        [TestMethod]
-        public void ValidateStudents()
-        {
-            var studentId = Guid.NewGuid();
-            _viewModel.Students.Add(new StudentOption(studentId, "Old Student"));
-            _viewModel.Students.Add(new StudentOption(Guid.NewGuid(), "New Student"));
-            var (item, index) = _viewModel.GetStudent(studentId);
-            Assert.AreEqual(0, index);
-            Assert.AreEqual("Old Student", item.FullName);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsNull(_viewModel.InfoMessage);
-        }
-
         // Validate lesson
         [TestMethod]
         [DataRow(null)]
         [DataRow("")]
         [DataRow("   ")]
-        public void ValidateLesson_InvalidLessonName(string invalidName)
+        public void ValidateLesson_InvalidLessonName(string? invalidName)
         {
-            int? duration = 60;
-            decimal tip = 10.5m;
-            var result = _viewModel.ValidateLessonInput(ref invalidName, ref duration, isPricePerHour: true, basePrice: 30, tip);
-            Assert.IsFalse(result);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsTrue(_viewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Warning, _viewModel.InfoBarType);
-        }
-
-        [TestMethod]
-        public void ValidateLesson_InvalidTip()
-        {
-            var name = "Lesson";
-            decimal tip = -10.5m;
-            int? duration = null;
-            var result = _viewModel.ValidateLessonInput(ref name, ref duration, isPricePerHour: true, basePrice: 30, tip);
-            Assert.IsFalse(result);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsTrue(_viewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Warning, _viewModel.InfoBarType);
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), invalidName ?? string.Empty, 30m, false, Guid.NewGuid(), "Student", null, string.Empty, true, 60, 30m, false, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { Name = invalidName ?? string.Empty };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsNotEmpty(errors);
         }
 
         [TestMethod]
         public void ValidateLesson_InvalidLessonDurationRequired()
         {
-            var name = "Lesson";
-            decimal tip = 10.5m;
-            int? duration = null;
-            var result = _viewModel.ValidateLessonInput(ref name, ref duration, isPricePerHour: true, basePrice: 30, tip);
-            Assert.IsFalse(result);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsTrue(_viewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Warning, _viewModel.InfoBarType);
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson", 30m, false, Guid.NewGuid(), "Student", null, string.Empty, true, 0, 30m, false, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { IsPricePerHour = true, DurationMinutes = 0 };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsNotEmpty(errors);
         }
 
         [TestMethod]
         public void ValidateLesson_InvalidDuration()
         {
-            var name = "Lesson";
-            decimal tip = 10.5m;
-            int? duration = -30;
-            var result = _viewModel.ValidateLessonInput(ref name, ref duration, isPricePerHour: true, basePrice: 30, tip);
-            Assert.IsFalse(result);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsTrue(_viewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Warning, _viewModel.InfoBarType);
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson", 30m, false, Guid.NewGuid(), "Student", null, string.Empty, true, -30, 30m, false, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { IsPricePerHour = true, DurationMinutes = -30 };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsNotEmpty(errors);
         }
 
         [TestMethod]
         public void ValidateLesson_InvalidPrice()
         {
-            int? duration = 30;
-            decimal tip = 10.5m;
-            var name = "Lesson";
-            var result = _viewModel.ValidateLessonInput(ref name, ref duration, isPricePerHour: true, basePrice: -30, tip);
-            Assert.IsFalse(result);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsTrue(_viewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Warning, _viewModel.InfoBarType);
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson", 30m, false, Guid.NewGuid(), "Student", null, string.Empty, true, 30, -30m, false, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { BasePrice = -30m };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsNotEmpty(errors);
         }
 
         [TestMethod]
-        public void ValidateLesson_DeleteDuration()
+        public void ValidateLesson_FlatRate_Valid()
         {
-            int? duration = 30;
-            decimal tip = 10.5m;
-            var name = "Lesson";
-            var result = _viewModel.ValidateLessonInput(ref name, ref duration, isPricePerHour: false, basePrice: 30, tip);
-            Assert.IsTrue(result);
-            Assert.IsFalse(_viewModel.IsBusy);
-            Assert.IsNull(duration);
-            Assert.IsFalse(_viewModel.OpenInfoBar);
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson", 30m, false, Guid.NewGuid(), "Student", null, string.Empty, false, 0, 30m, false, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { IsPricePerHour = false, DurationMinutes = 0, BasePrice = 30m };
+            var errors = vm.Validate(_localizerMock.Object);
+            Assert.IsEmpty(errors);
+        }
+
+        [TestMethod]
+        public void LessonViewModel_GetLesson_WhenIsPricePerHour_ReturnsDuration()
+        {
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson", 40m, false, Guid.NewGuid(), "Student", null, string.Empty, true, 60, 40m, true, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { IsPricePerHour = true, DurationMinutes = 60 };
+            var lesson = vm.GetLesson();
+            Assert.AreEqual(60, lesson.DurationMinutes);
+        }
+
+        [TestMethod]
+        public void LessonViewModel_GetLesson_WhenNotPricePerHour_ReturnsNullDuration()
+        {
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Lesson", 40m, false, Guid.NewGuid(), "Student", null, string.Empty, false, 60, 40m, true, 0, false, 0, 0.5m, null);
+            var vm = new LessonViewModel(summary) { IsPricePerHour = false, DurationMinutes = 60 };
+            var lesson = vm.GetLesson();
+            Assert.IsNull(lesson.DurationMinutes);
         }
 
         // Get Lesson
@@ -269,11 +230,11 @@ namespace Apolo.Tests.ViewModels
         public void GetLesson()
         {
             var student = new StudentOption(Guid.NewGuid(), "Old Man");
-            var lesson = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Old Lesson 1", 30, false, student.Id, student.FullName, null, string.Empty, false, null, 30, false, 5, false, 5, 0, null);
+            var summary = new LessonSummary(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Today), "Old Lesson 1", 30m, false, student.Id, student.FullName, null, string.Empty, false, 0, 30m, false, 5m, false, 5m, 0.5m, null);
+            var lesson = new LessonViewModel(summary);
             _viewModel.Lessons.Add(lesson);
             var result = _viewModel.GetLesson(lesson.Id);
-            Assert.AreEqual(lesson.Name, result.lesson.Name);
-            Assert.AreEqual(0, result.index);
+            Assert.AreEqual(lesson.Name, result.Name);
             Assert.IsFalse(_viewModel.IsBusy);
         }
 
@@ -281,47 +242,36 @@ namespace Apolo.Tests.ViewModels
         private void ArrangeForAddLessonTests(Guid studentId)
         {
             var student = new StudentOption(studentId, "Old Man");
-            var service = new ServiceSummary(Guid.NewGuid(), "Old Service", false, 30);
+            var service = new ServiceSummary(Guid.NewGuid(), "Old Service", false, 30m);
             _viewModel.Students.Add(student);
             _viewModel.Services.Add(service);
         }
 
-        private async Task ActForAddLessonTests(Guid studentId, ServiceSummary service,
-            bool invalidLesson = false, bool dbError = false, bool invalidStudent = false)
+        private async Task ActForAddLessonTests(Guid studentId, ServiceSummary service, bool dbError = false)
         {
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
-            var name = invalidLesson ? "" : "Lesson";
-            decimal tip = 10;
+            var name = "Lesson";
             string notes = "Some notes";
-            Lesson result = new(date, name, isPaid: false, studentId, null, service.IsPricePerHour, null, 30, true, 10, false, 20, 10, notes);
-            if (invalidStudent)
-                studentId = Guid.NewGuid();
+            var summary = new LessonSummary(Guid.NewGuid(), date, name, 30m, false, studentId, "Old Man", null, string.Empty, false, 0, 30m, true, 10m, false, 20m, 0.5m, notes);
+            var lessonVm = new LessonViewModel(summary);
 
             //Mock
             if (dbError)
             {
-                _mockLessonRepo.Setup(r => r.AddLessonAsync(
-                    date, name, false, studentId, null, service.IsPricePerHour, null, 30, true, 10, false, 20, 10, notes))
-                .ThrowsAsync(new DbUpdateException("Constraint failed."));
+                _mockLessonRepo.Setup(r => r.AddLessonAsync(It.IsAny<Lesson>()))
+                    .ThrowsAsync(new DbUpdateException("Constraint failed."));
             }
             else
             {
-                _mockLessonRepo.Setup(r => r.AddLessonAsync(
-                    date, name, false, studentId, null, service.IsPricePerHour, null, 30, true, 10, false, 20, 10, notes))
-                 .ReturnsAsync(result);
+                _mockLessonRepo.Setup(r => r.AddLessonAsync(It.IsAny<Lesson>()))
+                    .Returns(Task.CompletedTask);
             }
             // Act
-            if (invalidStudent)
-            {
-                await Assert.ThrowsAsync<InvalidDataException>(async () =>
-                    await _viewModel.AddLessonAsync(date, name, service, 60, 30, true, false, tip, notes, studentId));
-            }
-            else 
-                await _viewModel.AddLessonAsync(date, name, service, 60, 30, true, false, tip, notes, studentId);
+            await _viewModel.AddLessonAsync(lessonVm);
         }
 
-        private void AssertForAddLessonTests(Guid studentId, bool success, InfoBarType severity,  bool isBusy = false, 
-            bool dbError = false, bool invalidStudent = false)
+        private void AssertForAddLessonTests(Guid studentId, bool success, InfoBarType severity, bool isBusy = false, 
+            bool dbError = false)
         {
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
             string notes = "Some notes";
@@ -329,18 +279,13 @@ namespace Apolo.Tests.ViewModels
 
             if (success || dbError)
             {
-                _mockLessonRepo.Verify(r => r.AddLessonAsync(date, "Lesson", false, studentId, null,
-                    false, null, 30, true, 10, false, 20, 10, notes), Times.Once);
+                _mockLessonRepo.Verify(r => r.AddLessonAsync(It.Is<Lesson>(l => l.Name == "Lesson" && l.StudentId == studentId)), Times.Once);
             }
             else
             {
-                _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<DateOnly>(), It.IsAny<string>(), It.IsAny<bool>(),
-                    It.IsAny<Guid>(), It.IsAny<Guid?>(),
-                    It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<decimal>(),
-                    It.IsAny<bool>(), It.IsAny<decimal>(), It.IsAny<bool>(), It.IsAny<decimal>(), It.IsAny<decimal>(),
-                    It.IsAny<string?>()), Times.Never);
+                _mockLessonRepo.Verify(r => r.AddLessonAsync(It.IsAny<Lesson>()), Times.Never);
             }
-            VerifyAction(severity, isOpen: !invalidStudent, studentsCount: 1, servicesCount: 1, 
+            VerifyAction(severity, isOpen: true, studentsCount: 1, servicesCount: 1, 
                 lessonCount: success ? 1 : 0, isBusy: isBusy);
 
             if (success)
@@ -350,12 +295,12 @@ namespace Apolo.Tests.ViewModels
                 Assert.AreEqual("Lesson", addedLesson.Name);
                 Assert.AreEqual(date, addedLesson.Date);
                 Assert.IsFalse(addedLesson.IsPricePerHour);
-                Assert.IsNull(addedLesson.DurationMinutes);
-                Assert.AreEqual(30, addedLesson.BasePrice);
+                Assert.AreEqual(0, addedLesson.DurationMinutes);
+                Assert.AreEqual(30m, addedLesson.BasePrice);
                 Assert.IsTrue(addedLesson.IsOnline);
-                Assert.AreEqual(10, addedLesson.TravelAllowance);
+                Assert.AreEqual(10m, addedLesson.TravelAllowance);
                 Assert.IsFalse(addedLesson.IsWeekendOrHoliday);
-                Assert.AreEqual(20, addedLesson.WeekendFee);
+                Assert.AreEqual(20m, addedLesson.WeekendFee);
                 Assert.AreEqual(notes, addedLesson.Notes);
             }
         }
@@ -370,23 +315,6 @@ namespace Apolo.Tests.ViewModels
             AssertForAddLessonTests(_viewModel.Students[0].Id, success: false, severity: InfoBarType.Warning, isBusy: true);
         }
 
-        [TestMethod]
-        public async Task AddLesson_InvalidStudent()
-        {
-            var studentId = Guid.NewGuid();
-            ArrangeForAddLessonTests(studentId);
-            await ActForAddLessonTests(studentId, _viewModel.Services[0], invalidStudent: true);
-            AssertForAddLessonTests(studentId, success: false, severity: InfoBarType.Success, invalidStudent: true);
-        }
-
-        [TestMethod]
-        public async Task AddLesson_InvalidName()
-        {
-            var studentId = Guid.NewGuid();
-            ArrangeForAddLessonTests(studentId);
-            await ActForAddLessonTests(studentId, _viewModel.Services[0], invalidLesson: true);
-            AssertForAddLessonTests(studentId, success: false, severity: InfoBarType.Warning);
-        }
         [TestMethod]
         public async Task AddLesson_DBException()
         {
@@ -410,79 +338,60 @@ namespace Apolo.Tests.ViewModels
         private void ArrangeForUpdateLessonTests(Guid lessonId, Guid studentId)
         {
             var student = new StudentOption(studentId, "Student");
-            var service = new ServiceSummary(Guid.NewGuid(), "Service", false, 30);
+            var service = new ServiceSummary(Guid.NewGuid(), "Service", false, 30m);
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
             var originalLesson = new LessonSummary
-            (lessonId, date, "Old lesson", 25, false, studentId, student.FullName, null, string.Empty, false, 60, 25, false, 5, false, 10, 0, null);
+            (lessonId, date, "Old lesson", 25m, false, studentId, student.FullName, null, string.Empty, false, 60, 25m, false, 5m, false, 10m, 0.5m, null);
             var otherLesson = new LessonSummary
-            (Guid.NewGuid(), date, "Other lesson", 25, false, studentId, student.FullName, null, string.Empty, false, 60, 25, false, 5, false, 10, 0, null);
-            _viewModel.Lessons.Add(otherLesson);
-            _viewModel.Lessons.Add(originalLesson);
+            (Guid.NewGuid(), date, "Other lesson", 25m, false, studentId, student.FullName, null, string.Empty, false, 60, 25m, false, 5m, false, 10m, 0.5m, null);
+            _viewModel.Lessons.Add(new LessonViewModel(otherLesson));
+            _viewModel.Lessons.Add(new LessonViewModel(originalLesson));
             _viewModel.Students.Add(student);
             _viewModel.Services.Add(service);
         }
 
-        private async Task ActForUpdateLessonTests(Guid lessonId, Guid studentId,
-            bool invalidLesson = false, bool dbError = false)
+        private async Task ActForUpdateLessonTests(Guid lessonId, Guid studentId, bool dbError = false)
         {
-            var date = DateOnly.FromDateTime(new DateTime(1999, 8, 17));
-            var name = invalidLesson ? "" : "Lesson";
-            bool isPricePerHour = false;
-            int? duration = null;
-            decimal basePrice = 30;
-            bool isOnline = true;
-            decimal travelAllowance = 10;
-            bool isWeekendOrHoliday = true;
-            decimal weekendFee = 20;
-            decimal tip = 0;
-            string notes = "Some notes";
-            Lesson result = new(date, name, false, studentId, null, isPricePerHour, duration, basePrice, isOnline, 
-                travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes);
+            var lessonVm = _viewModel.Lessons.First(l => l.Id == lessonId);
+            lessonVm.Date = DateOnly.FromDateTime(new DateTime(1999, 8, 17));
+            lessonVm.Name = "Lesson";
+            lessonVm.IsPricePerHour = false;
+            lessonVm.DurationMinutes = 0;
+            lessonVm.BasePrice = 30m;
+            lessonVm.IsOnline = true;
+            lessonVm.TravelAllowance = 10m;
+            lessonVm.IsWeekendOrHoliday = true;
+            lessonVm.WeekendFee = 20m;
+            lessonVm.Notes = "Some notes";
 
             //Mock
             if (dbError)
             {
-                _mockLessonRepo.Setup(r => r.UpdateLesson(lessonId, date, name, isPricePerHour, duration, basePrice,
-                    isOnline, travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes))
-                .ThrowsAsync(new DbUpdateException("Constraint failed."));
+                _mockLessonRepo.Setup(r => r.UpdateLesson(It.IsAny<Lesson>()))
+                    .ThrowsAsync(new DbUpdateException("Constraint failed."));
             }
             else
             {
-                _mockLessonRepo.Setup(r => r.UpdateLesson(lessonId, date, name, isPricePerHour, duration, basePrice,
-                    isOnline, travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes))
-                 .ReturnsAsync(result);
+                _mockLessonRepo.Setup(r => r.UpdateLesson(It.IsAny<Lesson>()))
+                    .Returns(Task.CompletedTask);
             }
             // Act
-            await _viewModel.UpdateLessonAsync(lessonId, date, name, isPricePerHour, duration, basePrice, isOnline,
-                travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes);
+            await _viewModel.UpdateLessonAsync(lessonVm);
         }
 
         private void AssertForUpdateLessonTests(Guid lessonId, bool success, InfoBarType severity, bool isBusy = false, 
             bool dbError = false)
         {
             var date = DateOnly.FromDateTime(new DateTime(1999, 8, 17));
-            var name = "Lesson";
-            bool isPricePerHour = false;
-            int? duration = null;
-            decimal basePrice = 30;
-            bool isOnline = true;
-            decimal travelAllowance = 10;
-            bool isWeekendOrHoliday = true;
-            decimal weekendFee = 20;
-            decimal tip = 0;
             string notes = "Some notes";
 
             if (success || dbError)
             {
-                _mockLessonRepo.Verify(r => r.UpdateLesson(lessonId, date, name, isPricePerHour, duration, basePrice,
-                    isOnline, travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes), Times.Once);
+                _mockLessonRepo.Verify(r => r.UpdateLesson(It.Is<Lesson>(l => l.Id == lessonId)), Times.Once);
             }
             else
             {
-                _mockLessonRepo.Verify(r => r.UpdateLesson(It.IsAny<Guid>(), It.IsAny<DateOnly>(), It.IsAny<string>(),
-                    It.IsAny<bool>(), It.IsAny<int?>(), It.IsAny<decimal>(),
-                    It.IsAny<bool>(), It.IsAny<decimal>(), It.IsAny<bool>(), It.IsAny<decimal>(), It.IsAny<decimal>(),
-                    It.IsAny<string?>()), Times.Never);
+                _mockLessonRepo.Verify(r => r.UpdateLesson(It.IsAny<Lesson>()), Times.Never);
             }
             VerifyAction(severity, isOpen: true, studentsCount: 1, servicesCount: 1, lessonCount: 2, isBusy: isBusy);
 
@@ -492,14 +401,14 @@ namespace Apolo.Tests.ViewModels
                 Assert.AreEqual("Lesson", addedLesson.Name);
                 Assert.AreEqual(date, addedLesson.Date);
                 Assert.IsFalse(addedLesson.IsPricePerHour);
-                Assert.IsNull(addedLesson.DurationMinutes);
-                Assert.AreEqual(30, addedLesson.BasePrice);
+                Assert.AreEqual(0, addedLesson.DurationMinutes);
+                Assert.AreEqual(30m, addedLesson.BasePrice);
                 Assert.IsTrue(addedLesson.IsOnline);
-                Assert.AreEqual(10, addedLesson.TravelAllowance);
+                Assert.AreEqual(10m, addedLesson.TravelAllowance);
                 Assert.IsTrue(addedLesson.IsWeekendOrHoliday);
-                Assert.AreEqual(20, addedLesson.WeekendFee);
+                Assert.AreEqual(20m, addedLesson.WeekendFee);
                 Assert.AreEqual(notes, addedLesson.Notes);
-                Assert.AreEqual(50, addedLesson.FinalPrice);
+                Assert.AreEqual(50m, addedLesson.FinalPrice);
             }
         }
 
@@ -513,17 +422,6 @@ namespace Apolo.Tests.ViewModels
             _viewModel.IsBusy = true;
             await ActForUpdateLessonTests(lessonId, studentId);
             AssertForUpdateLessonTests(lessonId, success: false, severity: InfoBarType.Warning, isBusy: true);
-        }
-
-        [TestMethod]
-        public async Task UpdateLessonAsync_InvalidLesson()
-        {
-            var lessonId = Guid.NewGuid();
-            var studentId = Guid.NewGuid();
-
-            ArrangeForUpdateLessonTests(lessonId, studentId);
-            await ActForUpdateLessonTests(lessonId, studentId, invalidLesson: true);
-            AssertForUpdateLessonTests(lessonId, success: false, severity: InfoBarType.Warning);
         }
 
         [TestMethod]
@@ -576,11 +474,11 @@ namespace Apolo.Tests.ViewModels
             var service = new ServiceSummary(Guid.NewGuid(), "Service", false, 30);
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
             var lessonWithBill = new LessonSummary
-            (lessonIdWithBill, date, "Lesson with bill", 25, false, student.Id, student.FullName, Guid.NewGuid(), "Invoice_Name", false, 60, 25, false, 5, false, 10, 0, null);
+            (lessonIdWithBill, date, "Lesson with bill", 25, false, student.Id, student.FullName, Guid.NewGuid(), "Invoice_Name", false, 60, 25, false, 5, false, 10, 0.5m, null);
             var lessonWithoutBill = new LessonSummary
-            (lessonIdWithoutBill, date, "Lesson without bill", 25, false, student.Id, student.FullName, null, string.Empty, false, 60, 25, false, 5, false, 10, 0, null);
-            _viewModel.Lessons.Add(lessonWithBill);
-            _viewModel.Lessons.Add(lessonWithoutBill);
+            (lessonIdWithoutBill, date, "Lesson without bill", 25, false, student.Id, student.FullName, null, string.Empty, false, 60, 25, false, 5, false, 10, 0.5m, null);
+            _viewModel.Lessons.Add(new LessonViewModel(lessonWithBill));
+            _viewModel.Lessons.Add(new LessonViewModel(lessonWithoutBill));
             _viewModel.Students.Add(student);
             _viewModel.Services.Add(service);
         }
@@ -667,11 +565,11 @@ namespace Apolo.Tests.ViewModels
             var service = new ServiceSummary(Guid.NewGuid(), "Service", false, 30);
             var date = DateOnly.FromDateTime(new DateTime(1993, 8, 17));
             var lessonWithBill = new LessonSummary
-            (lessonIdWithBill, date, "Lesson with bill", 25, true, student.Id, student.FullName, Guid.NewGuid(), "Invoice_Name", false, 60, 25, false, 5, false, 10, 0, null);
+            (lessonIdWithBill, date, "Lesson with bill", 25, true, student.Id, student.FullName, Guid.NewGuid(), "Invoice_Name", false, 60, 25, false, 5, false, 10, 0.5m, null);
             var lessonWithoutBill = new LessonSummary
-            (lessonIdWithoutBill, date, "Lesson without bill", 25, false, student.Id, student.FullName, null, string.Empty, false, 60, 25, false, 5, false, 10, 0, null);
-            _viewModel.Lessons.Add(lessonWithBill);
-            _viewModel.Lessons.Add(lessonWithoutBill);
+            (lessonIdWithoutBill, date, "Lesson without bill", 25, false, student.Id, student.FullName, null, string.Empty, false, 60, 25, false, 5, false, 10, 0.5m, null);
+            _viewModel.Lessons.Add(new LessonViewModel(lessonWithBill));
+            _viewModel.Lessons.Add(new LessonViewModel(lessonWithoutBill));
             _viewModel.Students.Add(student);
             _viewModel.Services.Add(service);
         }

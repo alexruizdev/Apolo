@@ -26,11 +26,23 @@ namespace Repository.Migrations
                     b.Property<DateTime>("CreatedUTC")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("IrpfPercent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("IvaPercent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("PayerId")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SequenceNumber")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Tip")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
@@ -70,13 +82,13 @@ namespace Repository.Migrations
                     b.Property<decimal>("FinalPrice")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsLateCancellation")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsOnline")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsPaid")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("IsPricePerHour")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsWeekendOrHoliday")
@@ -89,11 +101,11 @@ namespace Repository.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("StudentId")
-                        .HasPrecision(18, 2)
+                    b.Property<decimal>("PriceRounding")
                         .HasColumnType("TEXT");
 
-                    b.Property<decimal>("Tip")
+                    b.Property<Guid>("StudentId")
+                        .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("TravelAllowance")
@@ -174,7 +186,7 @@ namespace Repository.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("DurationMinutes")
+                    b.Property<int?>("DurationMinutes")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsOnline")

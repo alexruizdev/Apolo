@@ -1,4 +1,4 @@
-﻿using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using System;
 using ViewModels;
@@ -34,7 +34,7 @@ namespace Apolo.Converters
                     _ => InfoBarType.Info
                 };
             }
-            return InfoBarSeverity.Informational;
+            return InfoBarType.Info;
         }
     }
 }

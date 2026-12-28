@@ -3,14 +3,9 @@ using Models;
 
 namespace Repository
 {
-    public sealed class LessonRepository : ILessonRepository
+    public sealed class LessonRepository(ApoloContext context) : ILessonRepository
     {
-        private readonly ApoloContext _context;
-
-        public LessonRepository(ApoloContext context)
-        {
-            _context = context;
-        }
+        private readonly ApoloContext _context = context;
 
         public async Task<IEnumerable<LessonSummary>> GetLessonsAsync(string studentName,
             string payerName,
@@ -66,57 +61,42 @@ namespace Repository
                     l.Student.FullName,
                     l.BillingDocumentId,
                     l.BillingDocument == null ? string.Empty : l.BillingDocument.DocumentNumber,
-                    l.IsPricePerHour,
-                    l.DurationMinutes,
+                    l.DurationMinutes != null, // is price per hour
+                    l.DurationMinutes ?? 0,
                     l.BasePrice,
                     l.IsOnline,
                     l.TravelAllowance,
                     l.IsWeekendOrHoliday,
                     l.WeekendFee,
-                    l.Tip,
-                    l.Notes))
+                    l.PriceRounding,
+                    l.Notes,
+                    l.IsLateCancellation))
                 .ToListAsync();
         }
 
-        public async Task<Lesson> AddLessonAsync(DateOnly date, string name, bool isPaid, Guid studentId,
-            Guid? billingDocumentId, bool isPricePerHour, int? duration, decimal basePrice,
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip,
-            string? notes, decimal priceRounding = 0.5m)
+        public async Task AddLessonAsync(Lesson l)
         {
-            var lesson = new Lesson(date, name, isPaid, studentId, billingDocumentId, isPricePerHour, duration, basePrice,
-                isOnline, travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes, priceRounding);
-
-            _context.Lessons.Add(lesson);
+            _context.Lessons.Add(l);
             await _context.SaveChangesAsync();
-
-            return lesson;
         }
 
-        public async Task<Lesson> UpdateLesson(Guid id, DateOnly date, string name, 
-            bool isPricePerHour, int? duration, decimal pricePerStudent,
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip, string? note,
-            decimal priceRounding = 0.5m)
+        public async Task UpdateLesson(Lesson l)
         {
-            var entity = await _context.Lessons.FirstOrDefaultAsync(i => i.Id == id);
-
-            if (entity is null)
+            var entity = await _context.Lessons.FirstOrDefaultAsync(i => i.Id == l.Id) ?? 
                 throw new InvalidDataException("Lesson not found.");
 
-            entity.Date = date;
-            entity.Name = name;
-            var canEdit = entity.Set(isPricePerHour, duration, pricePerStudent, isOnline, travelAllowance,
-                isWeekendOrHoliday, weekendFee, priceRounding);
+            entity.Date = l.Date;
+            entity.Name = l.Name;
+            var canEdit = entity.Set(l.DurationMinutes, l.BasePrice, l.IsOnline, l.TravelAllowance,
+                l.IsWeekendOrHoliday, l.WeekendFee, l.PriceRounding, l.IsLateCancellation);
             if (!canEdit)
             {
                 var reason = entity.IsPaid ? "is marked as paid." : "is assigned to a ticket/invoice.";
                 throw new InvalidDataException($"Lesson {entity.Name} can't be edited because {reason}");
             }
-            entity.Tip = tip;
-            entity.Notes = note;
+            entity.Notes = l.Notes;
 
             await _context.SaveChangesAsync();
-
-            return entity;
         }
 
         public async Task UpdateLessonsPayment(IEnumerable<Guid> lessonsIds, bool isPaid)

@@ -57,7 +57,7 @@
                             
                             <!-- Service -->
                             <ComboBox x:Uid="Common/Service"
-                                      IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                       SelectedValuePath="Name"
                                       DisplayMemberPath="Name"
                                       HorizontalAlignment="Stretch"
@@ -78,17 +78,17 @@
                                                Margin="0,0,0,4" />
                                     <NumberBox PlaceholderText="0.00"
                                                Style="{StaticResource PriceNumberBox}"
-                                               IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                               Value="{x:Bind ViewModel.BasePrice, Mode=TwoWay}" />
+                                               IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                               Value="{x:Bind ViewModel.BasePrice, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
                                 </StackPanel>
                                 
                                 <!-- Duration -->
                                 <NumberBox Grid.Column="1"
                                            Header="Duration (minutes):"
                                            Style="{StaticResource TimeNumberBox}"
-                                           IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                           Visibility="{x:Bind ViewModel.IsPricePerHour, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"
-                                           Value="{x:Bind ViewModel.Duration, Mode=TwoWay}" />
+                                           IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                           Visibility="{x:Bind ViewModel.IsPricePerHour, Mode=OneWay}"
+                                           Value="{x:Bind ViewModel.Duration, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
                             </Grid>
                             
                             
@@ -169,11 +169,11 @@
 
                             <!-- Price break down -->
                             <StackPanel Spacing="10"
-                                        Visibility="{x:Bind ViewModel.Report.ShowDetailsBreakdown, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        Visibility="{x:Bind ViewModel.Report.ShowDetailsBreakdown, Mode=OneWay}">
 
                                 <!-- Base price -->
                                 <Grid ColumnSpacing="12"
-                                      Visibility="{x:Bind ViewModel.Report.ShowBasePrice, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                      Visibility="{x:Bind ViewModel.Report.ShowBasePrice, Mode=OneWay}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -184,18 +184,18 @@
 
                                 <!-- Weekend fee -->
                                 <Grid ColumnSpacing="12"
-                                      Visibility="{x:Bind ViewModel.Report.ShowWeekendFee, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                      Visibility="{x:Bind ViewModel.Report.ShowWeekendFee, Mode=OneWay}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" x:Uid="Proposal/WeekendHolidayFee" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Report.WeekendFeeApplied, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}, TargetNullValue='+ $0.00'}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource SystemFillColorAttentionBrush}" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Report.WeekendFeeApplied, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource SystemFillColorAttentionBrush}" HorizontalAlignment="Right" />
                                 </Grid>
 
                                 <!-- Duration multiplier -->
                                 <Grid ColumnSpacing="12"
-                                      Visibility="{x:Bind ViewModel.Report.ShowDurationMultiplier, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                      Visibility="{x:Bind ViewModel.Report.ShowDurationMultiplier, Mode=OneWay}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -217,7 +217,7 @@
 
                                 <!-- Subtotal -->
                                 <StackPanel Spacing="10"
-                                            Visibility="{x:Bind ViewModel.Report.ShowSubtotal, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                            Visibility="{x:Bind ViewModel.Report.ShowSubtotal, Mode=OneWay}">
                                     <MenuFlyoutSeparator Margin="0,2,0,2" />
                                     <Grid ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
@@ -231,7 +231,7 @@
 
                                 <!-- Travel allowance -->
                                 <Grid ColumnSpacing="12"
-                                      Visibility="{x:Bind ViewModel.Report.ShowTravelAllowance, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                      Visibility="{x:Bind ViewModel.Report.ShowTravelAllowance, Mode=OneWay}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />

@@ -1,4 +1,3 @@
-using Apolo.Services;
 using Models;
 using Moq;
 using ViewModels;
@@ -30,9 +29,9 @@ namespace Apolo.Tests.ViewModels
             // Arrange
             var userProfile = new UserProfile
             {
-                TravelAllowance = 15,
-                WeekendFee = 25,
-                PriceRounding = 1.00
+                TravelAllowance = 15m,
+                WeekendFee = 25m,
+                PriceRounding = 1.00m
             };
             _mockUserProfileService.Setup(r => r.LoadProfileAsync())
                 .ReturnsAsync(userProfile);

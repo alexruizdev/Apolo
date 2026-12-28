@@ -1,378 +1,278 @@
-using Apolo.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Models;
 using System.Collections.ObjectModel;
-using System.Globalization;
+using System.ComponentModel;
 
 namespace ViewModels
 {
-    public partial class LessonFormViewModel : BaseViewModel
+    public partial class LessonFormViewModel : BaseFormViewModel
     {
+        private readonly Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? _getSpecificationsAsync;
 
-        private readonly LessonsBaseViewModel _parentViewModel;
+        public ObservableCollection<SpecificationOption> Specifications { get; } = [];
 
-        // Dropdown Items Sources
-        public ObservableCollection<StudentOption> Students => _parentViewModel.Students;
-        public ObservableCollection<ServiceSummary> Services => _parentViewModel.Services;
-
-        public ObservableCollection<SpecificationOption> Specifications = [];
-        public ObservableCollection<StudentOption> FilteredStudents { get; } = [];
-
-        // Form Fields
-        [ObservableProperty] private StudentOption? _selectedStudent;
+        [ObservableProperty] private LessonViewModel _lesson;
         [ObservableProperty] private SpecificationOption? _selectedSpecification;
-        [ObservableProperty] private ServiceSummary? _selectedService;
-
-        [ObservableProperty] private string _name = string.Empty;
-        [ObservableProperty] private DateTimeOffset _date = DateTimeOffset.Now;
-        [ObservableProperty] private double _duration = 60;
-        [ObservableProperty] private bool _isOnline;
-        [ObservableProperty] private bool _isWeekendOrHoliday;
-        [ObservableProperty] private double _price;
-        [ObservableProperty] private double _tip;
-        [ObservableProperty] private string _notes = string.Empty;
-        [ObservableProperty] private bool _isPricePerHour;
-        [ObservableProperty] private double _travelAllowance;
-        [ObservableProperty] private double _weekendFee;
-
-        // Dynamic UI Configurations
-        [ObservableProperty] private string _priceHeader;
-        [ObservableProperty] private string _studentSearchText = string.Empty;
         [ObservableProperty] private bool _isSpecificationEnabled;
-        [ObservableProperty] private bool _isPrimaryButtonEnabled;
-        [ObservableProperty] private bool _isEditMode = false;
 
-        [ObservableProperty] private string _dialogTitle = string.Empty;
-        private readonly Guid? _studentId;
-
-        // Messages
-        protected static string Message_Edit_Title => "Message/Edit_Lesson";
-        protected static string Message_New_Title => "Message/New_Lesson";
-
-        public LessonFormViewModel(LessonsBaseViewModel parentViewModel)
-            : base(parentViewModel._loc, parentViewModel._userProfileService)
+        public LessonFormViewModel(
+            IStringLocalizer stringLocalizer,
+            IUserProfileService userProfileService,
+            IEnumerable<StudentOption> students,
+            IEnumerable<ServiceSummary> services,
+            Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
+            : base(stringLocalizer, userProfileService, students, services, editMode: false)
         {
-            _parentViewModel = parentViewModel;
-            IsEditMode = false;
+            _getSpecificationsAsync = getSpecificationsAsync;
+            _editTitle = ResourceKeys.Lessons.EditTitle;
+            _newTitle = ResourceKeys.Lessons.NewTitle;
 
-            TravelAllowance = _parentViewModel.Profile.TravelAllowance;
-            WeekendFee = _parentViewModel.Profile.WeekendFee;
+            Lesson = new LessonViewModel(Helper.NewLesson())
+            {
+                TravelAllowance = Profile.TravelAllowance,
+                WeekendFee = Profile.WeekendFee,
+                PriceRounding = Profile.PriceRounding
+            };
 
-            PriceHeader = _loc.Get(Header_Price);
+            _isUpdating = true;
+            try
+            {
+                if (Services.Count > 0)
+                {
+                    SelectedService = Services[0];
+                    UpdateServiceDerivedFields(null);
+                }
+            }
+            finally
+            {
+                _isUpdating = false;
+            }
 
-            foreach (var student in Students) FilteredStudents.Add(student);
-
-            // Set initial defaults
-            if (Services.Count > 0)
-                SelectedService = Services[0];
-
-            Validate();
+            UpdatePriceHeader();
+            ValidateForm();
         }
 
-        public LessonFormViewModel(LessonsBaseViewModel parentViewModel, LessonSummary lesson)
-            : base(parentViewModel._loc, parentViewModel._userProfileService)
+        public LessonFormViewModel(
+            IStringLocalizer stringLocalizer,
+            IUserProfileService userProfileService,
+            IEnumerable<StudentOption> students,
+            IEnumerable<ServiceSummary> services,
+            LessonSummary lesson,
+            Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
+            : base(stringLocalizer, userProfileService, students, services, editMode: true)
         {
-            _parentViewModel = parentViewModel;
+            _getSpecificationsAsync = getSpecificationsAsync;
+            _editTitle = ResourceKeys.Lessons.EditTitle;
+            _newTitle = ResourceKeys.Lessons.NewTitle;
+            Lesson = new LessonViewModel(lesson);
 
-            PriceHeader = _loc.Get(Header_Price);
-
-            IsEditMode = true;
-            Name = lesson.Name;
-            Date = new DateTimeOffset(lesson.Date.ToDateTime(TimeOnly.MinValue));
-            Duration = lesson.DurationMinutes ?? 0;
-            IsOnline = lesson.IsOnline;
-            TravelAllowance = (double)lesson.TravelAllowance;
-            IsWeekendOrHoliday = lesson.IsWeekendOrHoliday;
-            WeekendFee = (double)lesson.WeekendFee;
-            IsPricePerHour = lesson.IsPricePerHour;
-            Price = (double)lesson.BasePrice;
-            Tip = (double)lesson.Tip;
-            Notes = lesson.Notes ?? string.Empty;
-
-            _studentId = lesson.Id;
-
-            Validate();
+            UpdatePriceHeader();
+            ValidateForm();
         }
 
-        public LessonFormViewModel(LessonsBaseViewModel parentViewModel, SpecificationSummary spec)
-            : base(parentViewModel._loc, parentViewModel._userProfileService)
+        public LessonFormViewModel(
+            IStringLocalizer stringLocalizer,
+            IUserProfileService userProfileService,
+            IEnumerable<StudentOption> students,
+            IEnumerable<ServiceSummary> services,
+            LessonViewModel lesson,
+            Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
+            : this(stringLocalizer, userProfileService, students, services, lesson.ToSummary(), getSpecificationsAsync)
         {
-            _parentViewModel = parentViewModel;
+        }
 
-            IsEditMode = false;
+        public LessonFormViewModel(
+            IStringLocalizer stringLocalizer,
+            IUserProfileService userProfileService,
+            IEnumerable<StudentOption> students,
+            IEnumerable<ServiceSummary> services,
+            SpecificationSummary spec,
+            Func<List<Guid>, Task<IEnumerable<SpecificationOption>>>? getSpecificationsAsync = null)
+            : base(stringLocalizer, userProfileService, students, services, editMode: false)
+        {
+            _getSpecificationsAsync = getSpecificationsAsync;
+            _editTitle = ResourceKeys.Lessons.EditTitle;
+            _newTitle = ResourceKeys.Lessons.NewTitle;
 
-            TravelAllowance = _parentViewModel.Profile.TravelAllowance;
-            WeekendFee = _parentViewModel.Profile.WeekendFee;
+            Lesson = new LessonViewModel(Helper.NewLesson(spec))
+            {
+                TravelAllowance = Profile.TravelAllowance,
+                WeekendFee = Profile.WeekendFee,
+                PriceRounding = Profile.PriceRounding
+            };
 
-            PriceHeader = _loc.Get(Header_Price);
+            _isUpdating = true;
+            try
+            {
+                SelectedStudent = Students.FirstOrDefault(s => s.Id == spec.StudentId);
+                SelectedService = Services.FirstOrDefault(s => s.Id == spec.ServiceId);
+                StudentSearchText = spec.StudentName;
+                if (SelectedStudent != null)
+                {
+                    Lesson.StudentId = SelectedStudent.Id;
+                    Lesson.StudentName = SelectedStudent.FullName;
+                }
+            }
+            finally
+            {
+                _isUpdating = false;
+            }
 
-            foreach (var student in Students) FilteredStudents.Add(student);
-
-            // Edit lesson with specification
-            SelectedStudent = Students.First(s => s.Id == spec.StudentId);
-            SelectedService = Services.First(s => s.Id == spec.ServiceId);
-            Name = spec.ServiceName;
-            StudentSearchText = spec.StudentName;
-            Duration = spec.DurationMinutes;
-            if (spec.Price != null)
-                Price = spec.Price.Value;
-            IsOnline = spec.IsOnline;
-            IsWeekendOrHoliday = spec.IsWeekendOrHoliday;
-
-            Validate();
+            UpdatePriceHeader();
+            ValidateForm();
         }
 
         // --- CASCADING LOGIC ---
 
-        async partial void OnSelectedStudentChanged(StudentOption? value)
+        partial void OnLessonChanged(LessonViewModel? oldValue, LessonViewModel newValue)
         {
-            SetEnterFunction();
-
-            if (_parentViewModel != null)
+            if (oldValue != null)
+                oldValue.PropertyChanged -= OnLessonPropertyChanged;
+            if (newValue != null)
             {
+                newValue.PropertyChanged += OnLessonPropertyChanged;
+                UpdatePriceHeader();
+            }
+        }
 
-                Specifications.Clear();
+        private void OnLessonPropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (_isUpdating) return;
 
-                if (value == null)
-                {
-                    IsSpecificationEnabled = false;
-                    SetExitFunction();
-                    Validate();
-                    return;
-                }
+            switch (e.PropertyName)
+            {
+                case nameof(LessonViewModel.IsPricePerHour):
+                    UpdatePriceHeader();
+                    ValidateForm();
+                    break;
 
-                var ids = new List<Guid> { value.Id };
-                var specs = await _parentViewModel.GetSpecificationOptionsAsync(ids);
+                case nameof(LessonViewModel.Name):
+                case nameof(LessonViewModel.BasePrice):
+                case nameof(LessonViewModel.DurationMinutes):
+                    ValidateForm();
+                    break;
 
-                foreach (var spec in specs) Specifications.Add(spec);
+                case nameof(LessonViewModel.FinalPrice):
+                    // Validity didn't change, but title price needs update
+                    UpdateTitle(!IsPrimaryButtonEnabled);
+                    break;
+            }
+        }
 
-                IsSpecificationEnabled = Specifications.Any();
-                SetExitFunction();
+        override public void ValidateItem(ref List<string> errors)
+        {
+            if (Lesson != null)
+            {
+                errors.AddRange(Lesson.Validate(_loc));
+            }
+        }
+
+        override protected void UpdatePriceHeader()
+        {
+            if (Lesson == null) return;
+
+            PriceHeader = Lesson.IsPricePerHour
+                ? _loc.Get(ResourceKeys.Common.PricePerHour)
+                : _loc.Get(ResourceKeys.Common.Price);
+        }
+
+        protected override async Task OnStudentChangedAsync(StudentOption? value)
+        {
+            if (value != null)
+            {
+                Lesson.StudentId = value.Id;
+                Lesson.StudentName = value.FullName;
+            }
+            else
+            {
+                Lesson.StudentId = Guid.Empty;
+                Lesson.StudentName = string.Empty;
             }
 
-            Validate();
+            Specifications.Clear();
+
+            if (value == null)
+            {
+                IsSpecificationEnabled = false;
+                if (!_isUpdating)
+                {
+                    ValidateForm();
+                }
+                return;
+            }
+
+            if (_getSpecificationsAsync != null)
+            {
+                try
+                {
+                    var ids = new List<Guid> { value.Id };
+                    var specs = await _getSpecificationsAsync(ids);
+                    foreach (var spec in specs)
+                    {
+                        Specifications.Add(spec);
+                    }
+                    IsSpecificationEnabled = Specifications.Count > 0;
+                }
+                catch
+                {
+                    IsSpecificationEnabled = false;
+                }
+            }
+
+            if (!_isUpdating)
+            {
+                ValidateForm();
+            }
+        }
+
+        protected override void OnServiceChangedCore(ServiceSummary? value)
+        {
+            SelectedSpecification = null;
         }
 
         partial void OnSelectedSpecificationChanged(SpecificationOption? value)
         {
-            if (value == null)
-                return;
+            if (value == null) return;
 
-            SetEnterFunction();
+            _isUpdating = true;
+            try
+            {
+                SelectedService = Services.FirstOrDefault(x => x.Id == value.ServiceId);
+                Lesson.DurationMinutes = value.DurationMinutes ?? 0;
+                Lesson.IsOnline = value.IsOnline;
+                Lesson.IsWeekendOrHoliday = value.IsWeekend;
+                UpdateServiceDerivedFields(value.Price);
+            }
+            finally
+            {
+                _isUpdating = false;
+            }
 
-            SelectedService = Services.FirstOrDefault(x => x.Id == value.ServiceId);
-            Duration = value.DurationMinutes;
-            IsOnline = value.IsOnline;
-            IsWeekendOrHoliday = value.IsWeekend;
-
-            SetExitFunction();
-
-            UpdateServiceDerivedFields(value.Price);
-            Validate();
-
+            UpdatePriceHeader();
+            ValidateForm();
         }
 
-        partial void OnSelectedServiceChanged(ServiceSummary? value)
+        override protected void UpdateServiceDerivedFields(decimal? forcedPrice)
         {
-            UpdateServiceDerivedFields(null);
-
-            SetEnterFunction();
-
-            SelectedSpecification = null; // Clear specification selection to avoid confusion
-
-            SetExitFunction();
-
-            Validate();
-        }
-
-        private void UpdateServiceDerivedFields(double? forcedPrice)
-        {
-            SetEnterFunction();
-
             if (SelectedService is ServiceSummary s)
             {
-                Name = s.Name;
-                Price = forcedPrice ?? (double)s.Price;
-                IsPricePerHour = s.IsPricePerHour;
-                
+                Lesson.Name = s.Name;
+                Lesson.BasePrice = forcedPrice ?? s.Price;
+
+                Lesson.IsPricePerHour = s.IsPricePerHour;
+                if (s.IsPricePerHour && Lesson.DurationMinutes <= 0)
+                {
+                    Lesson.DurationMinutes = 60;
+                }
             }
             else
             {
-                Name = string.Empty;
-                Price = 0;
-                IsPricePerHour = false;
-            }
-            SetExitFunction();
-        }
-
-        partial void OnStudentSearchTextChanged(string value)
-        {
-            FilteredStudents.Clear();
-
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                SelectedStudent = null;
-
-                foreach (var student in Students) FilteredStudents.Add(student);
-                return;
-            }
-
-            // Perform case-insensitive containment filter
-            var matches = Students.Where(s => s.FullName.Contains(value, StringComparison.OrdinalIgnoreCase));
-            foreach (var student in matches)
-            {
-                FilteredStudents.Add(student);
-            }
-
-            if (SelectedStudent != null && !string.Equals(SelectedStudent.FullName, value, StringComparison.OrdinalIgnoreCase))
-            {
-                SelectedStudent = null;
+                Lesson.Name = string.Empty;
+                Lesson.BasePrice = 0;
+                Lesson.IsPricePerHour = false;
             }
         }
 
-        partial void OnPriceChanged(double value) => Validate();
-        partial void OnTipChanged(double value) => Validate();
-        partial void OnIsWeekendOrHolidayChanged(bool value) => Validate();
-        partial void OnIsOnlineChanged(bool value) => Validate();
-        partial void OnDurationChanged(double value) => Validate();
-        partial void OnNameChanged(string value) => Validate();
-
-        partial void OnTravelAllowanceChanged(double value) => Validate();
-        partial void OnWeekendFeeChanged(double value) => Validate();
-
-        partial void OnIsPricePerHourChanged(bool value)
-        {
-            PriceHeader = IsPricePerHour ? PriceHeader = _loc.Get(Header_PricePerHour) : PriceHeader = _loc.Get(Header_Price); 
-        }
-
-        // --- UPDATE FINAL PRICE ---
-
-        private void UpdateNewDialogTitle(bool errors)
-        {
-            if (SelectedService == null || errors)
-            {
-                DialogTitle = $"{_loc.Get(Message_New_Title, "€-.--")}";
-                return;
-            }
-
-            // Convert double properties to decimal for precise currency calculation
-            decimal basePrice = double.IsNaN(Price) ? 0 : (decimal)Price;
-
-            decimal finalPrice = Lesson.GetPrice(IsOnline, _parentViewModel.TravelAllowance,
-                IsWeekendOrHoliday, _parentViewModel.WeekendFee,
-                basePrice, IsPricePerHour, (int)Duration, _parentViewModel.PriceRounding);
-
-
-            // Update the string property bound to the dialog title
-            DialogTitle = $"{_loc.Get(Message_New_Title, finalPrice.ToString("C2", CultureInfo.CurrentCulture))}";
-        }
-
-        private void UpdateEditDialogTitle(bool errors)
-        {
-            if (errors)
-            {
-                DialogTitle = $"{_loc.Get(Message_Edit_Title, "€-.--")}";
-                return;
-            }
-
-            // Convert double properties to decimal for precise currency calculation
-            decimal basePrice = double.IsNaN(Price) ? 0 : (decimal)Price;
-
-            decimal finalPrice = Lesson.GetPrice(IsOnline, (decimal)TravelAllowance,
-                IsWeekendOrHoliday, (decimal)WeekendFee,
-                basePrice, IsPricePerHour, (int)Duration, _parentViewModel.PriceRounding);
-
-
-            // Update the string property bound to the dialog title
-            DialogTitle = $"{_loc.Get(Message_Edit_Title, finalPrice.ToString("C2", CultureInfo.CurrentCulture))}";
-        }
-
-        // --- VALIDATION LOGIC ---
-
-        private void ValidateNewLesson(ref List<string> errors)
-        {
-            IsPricePerHour = SelectedService != null && SelectedService.IsPricePerHour;
-
-            if (SelectedStudent == null)
-                errors.Add(_loc.Get(Message_SelectStudentValidation));
-            if (SelectedService == null)
-                errors.Add(_loc.Get(Message_SelectServiceValidation));
-        }
-
-        private void Validate()
-        {
-            SetEnterFunction();
-
-            var errors = new List<string>();
-
-            if (!IsEditMode)
-                ValidateNewLesson(ref errors);
-            
-            if (IsPricePerHour && (double.IsNaN(Duration) || Duration <= 0))
-                errors.Add(_loc.Get(Message_DurationValueValidation));
-            if (Price <= 0)
-                errors.Add(_loc.Get(Message_PriceValidation));
-            if (Tip < 0)
-                errors.Add(_loc.Get(Message_TipValidation));
-            if (string.IsNullOrWhiteSpace(Name))
-                errors.Add(_loc.Get(Message_LessonNameValidation));
-
-            IsPrimaryButtonEnabled = errors.Count == 0;
-
-            if (IsEditMode)
-                UpdateEditDialogTitle(!IsPrimaryButtonEnabled);
-            else
-                UpdateNewDialogTitle(!IsPrimaryButtonEnabled);
-
-            if (IsPrimaryButtonEnabled)
-                SetExitFunction();
-            else
-                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Error);
-        }
-
-        // --- SAVE EXECUTION ---
-        public DateOnly GetLessonDate() => DateOnly.FromDateTime(Date.DateTime);
-        public int? GetDuration() => (int?)Duration;
-        public decimal GetBasePrice() => (decimal)Price;
-        public decimal GetTip() => double.IsNaN(Tip) ? 0 : (decimal)Tip;
-
-        public async Task SaveLessonAsync()
-        {
-            if (SelectedStudent == null || SelectedService == null) return;
-
-            await _parentViewModel.AddLessonAsync(
-                GetLessonDate(),
-                Name,
-                SelectedService,
-                GetDuration(),
-                GetBasePrice(),
-                IsOnline,
-                IsWeekendOrHoliday,
-                GetTip(),
-                Notes,
-                SelectedStudent.Id
-            );
-        }
-
-
-        public async Task EditLessonAsync()
-        {
-            if (_studentId == null) return;
-
-            await _parentViewModel.UpdateLessonAsync(
-                _studentId.Value,
-                GetLessonDate(),
-                Name,
-                IsPricePerHour,
-                GetDuration(),
-                GetBasePrice(),
-                IsOnline,
-                (decimal)TravelAllowance,
-                IsWeekendOrHoliday,
-                (decimal)WeekendFee,
-                GetTip(),
-                Notes
-            );
-        }
+        override protected decimal GetFinalPrice() => Lesson?.FinalPrice ?? 0;
     }
 }

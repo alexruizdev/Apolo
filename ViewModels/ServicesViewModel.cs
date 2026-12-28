@@ -1,6 +1,4 @@
-﻿using Apolo.Services;
 using CommunityToolkit.Mvvm.Input;
-using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.EntityFrameworkCore;
 using Models;
 using Repository;
@@ -14,41 +12,15 @@ namespace Apolo.ViewModels
     {
         readonly IServiceRepository _repository = serviceRepository;
 
-        public ObservableCollection<ServiceSummary> Services { get; } = [];
+        public ObservableCollection<ServiceViewModel> Services { get; } = [];
 
-        private static string Message_Load_Services_Error => "Message/Load_Services_Error";
-        private static string Message_Add_Service_Error => "Message/Add_Service_Error";
-        private static string Message_Repeated_Service_Reason => "Message/Service_Repeated_Reason";
-        private static string Message_Add_Service_Success => "Message/Add_Service_Success";
-        private static string Message_Delete_Service_Error => "Message/Delete_Service_Error";
-        private static string Message_Delete_Service_Success => "Message/Delete_Service_Success";
-        private static string Message_Edit_Service_Error => "Message/Edit_Service_Error";
-        private static string Message_Edit_Service_Success => "Message/Edit_Service_Success";
-
-        public bool ValidateServiceInput(ref string name, decimal price)
-        {
-            var errors = new List<string>();
-
-            name = (name ?? "").Trim();
-            if (string.IsNullOrEmpty(name))
-                errors.Add(_loc.Get(Message_ServiceNameValidation));
-            if (price < 0)
-                errors.Add(_loc.Get(Message_PriceValidation));
-
-            if (errors.Count == 0)
-                return  true;
-
-            SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
-            return false;
-        }
-
-        public (ServiceSummary service, int index) GetService(Guid id)
+        public (ServiceViewModel service, int index) GetService(Guid id)
         {
             var service = Services.FirstOrDefault(s => s.Id == id);
             if (service is null)
             {
                 SetExitFunction();
-                throw new InvalidDataException(_loc.Get(Message_Service_Not_Loaded, id.ToString()));
+                throw new InvalidDataException(_loc.Get(ResourceKeys.Common.ServiceNotLoaded, id.ToString()));
             }
             return (service, Services.IndexOf(service));
         }
@@ -56,49 +28,39 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task LoadAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Load_Services_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Services.LoadError)) return;
 
             var items = await _repository.GetServicesAsync();
             Services.Clear();
-            foreach (var item in items) Services.Add(item);
+            foreach (var item in items) Services.Add(new ServiceViewModel(item));
             SetExitFunction();
         }
 
-        public async Task AddServiceAsync(string name, bool isPricePerHour, decimal price)
+        public async Task AddServiceAsync(ServiceViewModel s)
         {
-            if (IsBusy)
+            if (!SetEnterFunction(ResourceKeys.Services.AddError)) return;
+
+            var errors = s.Validate(_loc);
+            if (errors.Count > 0)
             {
-                SetExitBusy(Message_Add_Service_Error);
+                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
                 return;
             }
 
-            SetEnterFunction();
-
-            if (!ValidateServiceInput(ref name, price))
-                return;
+            s.TrimFields();
 
             try
             {
-                var entity = new Service
-                {
-                    Name = name,
-                    IsPricePerHour = isPricePerHour,
-                    Price = price
-                };
+                var entity = s.ToEntity();
                 await _repository.AddAsync(entity);
-                
-                Services.Add(Helper.ConvertToServiceSummary(entity));
-                SetExitFunction($"{_loc.Get(Message_Add_Service_Success, name)}.", InfoBarType.Success);
+
+                s.Id = entity.Id;
+                Services.Add(s);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Services.AddSuccess, s.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
-                SetExitFunction($"{_loc.Get(Message_Add_Service_Error)}: {_loc.Get(Message_Repeated_Service_Reason, name, ex.Message)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Services.AddError)}: {_loc.Get(ResourceKeys.Services.RepeatedServiceReason, s.Name, ex.Message)}.",
                     InfoBarType.Error);
             }
         }
@@ -106,13 +68,7 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task DeleteServiceAsync(Guid id)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Service_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Services.DeleteError)) return;
             var (oldItem, _) = GetService(id);
 
             try
@@ -120,7 +76,7 @@ namespace Apolo.ViewModels
                 await _repository.DeleteAsync(id);
 
                 Services.Remove(oldItem);
-                SetExitFunction($"{_loc.Get(Message_Delete_Service_Success, oldItem.Name)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Services.DeleteSuccess, oldItem.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -128,27 +84,26 @@ namespace Apolo.ViewModels
             }
         }
 
-        public async Task UpdateServiceAsync (Guid id, string name, bool isPricePerHour, decimal price)
+        public async Task UpdateServiceAsync(ServiceViewModel s)
         {
-            if (IsBusy)
+            if (!SetEnterFunction(ResourceKeys.Services.EditError)) return;
+
+            var errors = s.Validate(_loc);
+            if (errors.Count > 0)
             {
-                SetExitBusy(Message_Edit_Service_Error);
+                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
                 return;
             }
 
-            SetEnterFunction();
-
-            if (!ValidateServiceInput(ref name, price))
-                return;
-
-            var (oldItem, idx) = GetService(id);
+            s.TrimFields();
+            var (oldItem, _) = GetService(s.Id);
 
             // Only check uniqueness if the name is DIFFERENT from the current one
-            if (oldItem.Name.ToLower().Trim() != name.ToLower().Trim())
+            if (oldItem.Name.ToLower().Trim() != s.Name.ToLower().Trim())
             {
-                if (Services.Any(s => s.Id != id && s.Name.ToLower().Trim() == name.ToLower().Trim()))
+                if (Services.Any(other => other.Id != s.Id && other.Name.ToLower().Trim() == s.Name.ToLower().Trim()))
                 {
-                    SetExitFunction($"{_loc.Get(Message_Edit_Service_Error)}: {_loc.Get(Message_Repeated_Service_Reason, name, string.Empty)}.",
+                    SetExitFunction($"{_loc.Get(ResourceKeys.Services.EditError)}: {_loc.Get(ResourceKeys.Services.RepeatedServiceReason, s.Name, string.Empty)}.",
                         InfoBarType.Error);
                     return;
                 }
@@ -156,18 +111,10 @@ namespace Apolo.ViewModels
 
             try
             {
-                await _repository.UpdateAsync(id, name, isPricePerHour, price);
+                await _repository.UpdateAsync(s.Id, s.Name, s.IsPricePerHour, s.Price);
 
-                // Update item in UI list
-               
-                var index = Services.IndexOf(oldItem);
-                Services[index] = oldItem with
-                {
-                    Name = name,
-                    IsPricePerHour = isPricePerHour,
-                    Price = (double)price
-                }; 
-                SetExitFunction($"{_loc.Get(Message_Edit_Service_Success, name)}.", InfoBarType.Success);
+                oldItem.UpdateFrom(s);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Services.EditSuccess, s.Name)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {

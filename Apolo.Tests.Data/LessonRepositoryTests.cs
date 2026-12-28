@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Models;
 using Repository;
 
@@ -35,7 +35,6 @@ namespace Apolo.Tests.Data
             // Assert
             Assert.HasCount(2, results);
             Assert.AreEqual("Math Tutoring - Alice", results[0].Name);
-            Assert.IsTrue(results[0].IsPricePerHour);
             Assert.AreEqual(60, results[0].DurationMinutes);
             Assert.AreEqual(42, results[0].BasePrice);
             Assert.IsTrue(results[0].IsOnline);
@@ -44,7 +43,7 @@ namespace Apolo.Tests.Data
             Assert.AreEqual(0, results[0].WeekendFee);
             Assert.IsNull(results[0].Notes);
             Assert.IsTrue(results[0].IsPaid);
-            Assert.AreEqual(2, results[0].Tip);
+            Assert.AreEqual(0.5m, results[0].PriceRounding);
         }
 
         // --- CREATE TESTS ---
@@ -53,22 +52,22 @@ namespace Apolo.Tests.Data
         public async Task AddLessonAsync_CreatesLessonAndLessons()
         {
             // Act
-            var lesson = await _repository.AddLessonAsync(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", isPaid: false, 
-                _data.Students[0].Id, null, false, 60, 25.0m, false, 0, false, 0, 10, "Note");
+            var lesson = new Lesson(new DateOnly(2024, 06, 10), "Guitar Class", isPaid: false, _data.Students[0].Id, null,
+                60, 25.0m, false, 0, false, 0, 0.5m, "Note");
+            await _repository.AddLessonAsync(lesson);
+            var dbLesson = await _context.Lessons.FirstAsync(l => l.Id == lesson.Id, TestContext.CancellationToken);
 
             // Assert
-            Assert.AreEqual("Guitar Class", lesson.Name);
-            Assert.IsFalse(lesson.IsPricePerHour);
-            Assert.AreEqual(25.0m, lesson.FinalPrice);
-            Assert.AreEqual(60, lesson.DurationMinutes);
-            Assert.AreEqual(25.0m, lesson.BasePrice);
-            Assert.IsFalse(lesson.IsOnline);
-            Assert.AreEqual(0, lesson.TravelAllowance);
-            Assert.IsFalse(lesson.IsWeekendOrHoliday);
-            Assert.AreEqual(0, lesson.WeekendFee);
-            Assert.AreEqual(10, lesson.Tip);
-            Assert.AreEqual("Note", lesson.Notes);
-            var dbLesson = await _context.Lessons.FirstAsync(l => l.Id == lesson.Id, TestContext.CancellationToken);
+            Assert.AreEqual("Guitar Class", dbLesson.Name);
+            Assert.AreEqual(25.0m, dbLesson.FinalPrice);
+            Assert.AreEqual(60, dbLesson.DurationMinutes);
+            Assert.AreEqual(25.0m, dbLesson.BasePrice);
+            Assert.IsFalse(dbLesson.IsOnline);
+            Assert.AreEqual(0, dbLesson.TravelAllowance);
+            Assert.IsFalse(dbLesson.IsWeekendOrHoliday);
+            Assert.AreEqual(0, dbLesson.WeekendFee);
+            Assert.AreEqual(0.5m, dbLesson.PriceRounding);
+            Assert.AreEqual("Note", dbLesson.Notes);
             Assert.AreEqual(_data.Students[0].Id, dbLesson.StudentId);
         }
 
@@ -80,20 +79,27 @@ namespace Apolo.Tests.Data
             // Arrange
             await Assert.ThrowsAsync<InvalidDataException>(async () =>
             {
-                await _repository.UpdateLesson(Guid.NewGuid(), DateOnly.FromDateTime(DateTime.Now), "Guitar Class",
-                false, 60, 25.0m, 
-                false, 0, false, 0, 15.5m, "Note");
+                var l = new Lesson(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", false, _data.Students[0].Id, null,
+                    60, 25.0m, false, 0, false, 0, 0.5m, "Note")
+                {
+                    Id = Guid.NewGuid()
+                };
+                await _repository.UpdateLesson(l);
             });
         }
 
         [TestMethod]
         public async Task UpdateLessonAsync()
         {
-            var updatedLesson = await _repository.UpdateLesson(_data.Lessons[19].Id, DateOnly.FromDateTime(DateTime.Now), "Guitar Class",
-                false, 60, 25.0m, false, 0, false, 0, 15.5m, "Updated note");
-            var dbLesson = await _context.Lessons.FirstAsync(l => l.Id == updatedLesson.Id, TestContext.CancellationToken);
+            var targetLesson = _data.Lessons[19];
+            var l = new Lesson(DateOnly.FromDateTime(DateTime.Now), "Guitar Class", false, targetLesson.StudentId, null,
+                60, 25.0m, false, 0, false, 0, 0.5m, "Updated note")
+            {
+                Id = targetLesson.Id
+            };
+            await _repository.UpdateLesson(l);
+            var dbLesson = await _context.Lessons.FirstAsync(item => item.Id == l.Id, TestContext.CancellationToken);
             Assert.AreEqual("Guitar Class", dbLesson.Name);
-            Assert.IsFalse(dbLesson.IsPricePerHour);
             Assert.AreEqual("Updated note", dbLesson.Notes);
             Assert.AreEqual(60, dbLesson.DurationMinutes);
             Assert.AreEqual(25.0m, dbLesson.BasePrice);
@@ -101,7 +107,7 @@ namespace Apolo.Tests.Data
             Assert.AreEqual(0, dbLesson.TravelAllowance);
             Assert.IsFalse(dbLesson.IsWeekendOrHoliday);
             Assert.AreEqual(0, dbLesson.WeekendFee);
-            Assert.AreEqual(15.5m, dbLesson.Tip);
+            Assert.AreEqual(0.5m, dbLesson.PriceRounding);
         }
 
         [TestMethod]
@@ -139,6 +145,58 @@ namespace Apolo.Tests.Data
             {
                 Assert.IsNull(lesson.BillingDocumentId);
             }
+        }
+
+        [TestMethod]
+        public async Task AddAndUpdateLesson_PreservesIsLateCancellation()
+        {
+            var studentId = _data.Students[0].Id;
+            var lesson = new Lesson(
+                new DateOnly(2026, 5, 1),
+                "Late Cancel Test",
+                false,
+                studentId,
+                null,
+                60,
+                40m,
+                true,
+                0m,
+                false,
+                0m,
+                0.5m,
+                null,
+                isLateCancellation: true);
+
+            await _repository.AddLessonAsync(lesson);
+
+            var summaries = await _repository.GetLessonsAsync("", "", null, new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 1));
+            var added = summaries.FirstOrDefault(s => s.Id == lesson.Id);
+            Assert.IsNotNull(added);
+            Assert.IsTrue(added.IsLateCancellation);
+
+            var updatedLesson = new Lesson(
+                lesson.Date,
+                lesson.Name,
+                false,
+                studentId,
+                null,
+                60,
+                40m,
+                true,
+                0m,
+                false,
+                0m,
+                0.5m,
+                null,
+                isLateCancellation: false)
+            {
+                Id = lesson.Id
+            };
+            await _repository.UpdateLesson(updatedLesson);
+
+            var dbLesson = await _context.Lessons.FindAsync(lesson.Id);
+            Assert.IsNotNull(dbLesson);
+            Assert.IsFalse(dbLesson.IsLateCancellation);
         }
 
         public TestContext TestContext { get; set; }

@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Navigation;
 using Models;
 using System;
+using ViewModels;
 
 namespace Apolo.Views
 {
@@ -58,7 +59,7 @@ namespace Apolo.Views
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
             {
-                await formControl.ViewModel.SaveLessonAsync();
+                await ViewModel.AddLessonAsync(formControl.ViewModel.Lesson);
             }
 
         }
@@ -73,13 +74,13 @@ namespace Apolo.Views
 
         private async void ChangePayment_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuFlyoutItem b || b.DataContext is not LessonSummary row) return;
+            if (sender is not FrameworkElement element || element.DataContext is not LessonViewModel row) return;
             await ViewModel.ChangePayment(row.Id);
         }
 
         private async void EditLesson_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not MenuFlyoutItem b || b.DataContext is not LessonSummary row) return;
+            if (sender is not MenuFlyoutItem b || b.DataContext is not LessonViewModel row) return;
 
             var formControl = new LessonFormDialog(ViewModel, row);
 
@@ -112,7 +113,7 @@ namespace Apolo.Views
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
             {
-                await formControl.ViewModel.EditLessonAsync();
+                await ViewModel.UpdateLessonAsync(formControl.ViewModel.Lesson);
             }
 
         }
@@ -130,7 +131,7 @@ namespace Apolo.Views
 
         private void InvoiceLink_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is FrameworkElement element && element.DataContext is LessonSummary clickedLesson)
+            if (sender is FrameworkElement element && element.DataContext is LessonViewModel clickedLesson)
             {
                 if (clickedLesson.BillingDocumentId == null) return;
 

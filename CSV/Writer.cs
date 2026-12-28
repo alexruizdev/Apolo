@@ -109,14 +109,14 @@ namespace CSV
                 lesson.IsPaid,
                 Notes = lesson.Notes ?? string.Empty,
                 BillName = lesson.BillingDocumentId.HasValue && billLookup.TryGetValue(lesson.BillingDocumentId.Value, out var b) ? b.DocumentNumber : "",
-                lesson.IsPricePerHour,
                 lesson.DurationMinutes,
                 lesson.BasePrice,
                 lesson.IsOnline,
                 lesson.TravelAllowance,
                 lesson.IsWeekendOrHoliday,
                 lesson.WeekendFee,
-                lesson.Tip,
+                lesson.PriceRounding,
+                lesson.IsLateCancellation,
                 lesson.StudentId,
                 BillId = lesson.BillingDocumentId
             });
@@ -141,6 +141,9 @@ namespace CSV
                 CreatedUTC = bill.CreatedUTC.ToString("dd-MM-yyyy HH:mm:ss"),
                 PayerName = payerLookup.TryGetValue(bill.PayerId, out var pName) ? pName : "",
                 Total = billLookup.TryGetValue(bill.Id, out var total) ? total : 0m,
+                bill.Tip,
+                bill.IrpfPercent,
+                bill.IvaPercent,
                 bill.PayerId,
                 bill.Id,
                 bill.SequenceNumber

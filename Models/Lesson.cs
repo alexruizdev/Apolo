@@ -11,7 +11,8 @@ namespace Models
         string StudentName,
         decimal FinalPrice,
         bool IsPaid,
-        int? DurationMinutes)
+        int? DurationMinutes,
+        bool IsLateCancellation = false)
     { }
 
     public sealed record LessonSummary (
@@ -25,14 +26,15 @@ namespace Models
         Guid? BillingDocumentId,
         string BillingName,
         bool IsPricePerHour,
-        int? DurationMinutes,
+        int DurationMinutes,
         decimal BasePrice,
         bool IsOnline,
         decimal TravelAllowance,
         bool IsWeekendOrHoliday,
         decimal WeekendFee,
-        decimal Tip,
-        string? Notes) : ISummary
+        decimal PriceRounding,
+        string? Notes,
+        bool IsLateCancellation = false)
     {
         public string ShortNote => Lesson.Truncate(Notes, 70);
     }
@@ -52,7 +54,6 @@ namespace Models
         public Student Student { get; set; } = null!;
         public Guid? BillingDocumentId { get; set; }
         public BillingDocument? BillingDocument { get; set; }
-        public bool IsPricePerHour { get; private set; } // When true, pricePerHour is the total price for the lesson, regardless of duration
         public int? DurationMinutes { get; private set; }
         [Precision(18, 2)]
         public decimal BasePrice { get; private set; }
@@ -60,74 +61,60 @@ namespace Models
         public decimal TravelAllowance { get; private set; }
         public bool IsWeekendOrHoliday{ get; private set; }
         public decimal WeekendFee { get; private set; }
-        public decimal Tip { get; set; }
+        public decimal PriceRounding { get; private set; }
         public string? Notes { get; set; }
+        public bool IsLateCancellation { get; private set; }
 
         public Lesson(DateOnly date, string name, bool isPaid, Guid studentId, Guid? billingDocumentId, 
-            bool isPricePerHour, int? durationMinutes, decimal basePrice, 
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip, string? notes)
-            : this(date, name, isPaid, studentId, billingDocumentId, isPricePerHour, durationMinutes, basePrice,
-                  isOnline, travelAllowance, isWeekendOrHoliday, weekendFee, tip, notes, 0.5m)
-        {
-        }
-
-        public Lesson(DateOnly date, string name, bool isPaid, Guid studentId, Guid? billingDocumentId, 
-            bool isPricePerHour, int? durationMinutes, decimal basePrice, 
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip, string? notes,
-            decimal priceRounding)
+            int? durationMinutes, decimal basePrice, 
+            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal priceRounding, string? notes, bool isLateCancellation = false)
         {
             Date = date;
             Name = name;
             IsPaid = isPaid;
             StudentId = studentId;
             BillingDocumentId = billingDocumentId;
-            IsPricePerHour = isPricePerHour;
             DurationMinutes = durationMinutes;
             BasePrice = basePrice;
             IsOnline = isOnline;
             TravelAllowance = travelAllowance;
             IsWeekendOrHoliday = isWeekendOrHoliday;
             WeekendFee = weekendFee;
-            Tip = tip;
+            PriceRounding = priceRounding;
             Notes = notes;
-            FinalPrice = GetPrice(priceRounding);
+            IsLateCancellation = isLateCancellation;
+            FinalPrice = GetPrice();
         }
 
         // We allow to update lesson core information when is not paid
-        public bool Set(bool isPricePerHour, int? duration, decimal price, bool online, decimal travel, bool weekend, decimal fee)
-            => Set(isPricePerHour, duration, price, online, travel, weekend, fee, 0.5m);
-
-        public bool Set(bool isPricePerHour, int? duration, decimal price, bool online, decimal travel, bool weekend, decimal fee, decimal priceRounding)
+        public bool Set(int? duration, decimal price, bool online, decimal travel, bool weekend, decimal fee, decimal priceRounding, bool isLateCancellation = false)
         {
             if (IsPaid || BillingDocumentId is not null)
                 return false;
-            IsPricePerHour = isPricePerHour;
             DurationMinutes = duration;
             BasePrice = price;
             IsOnline = online;
             TravelAllowance = travel;
             IsWeekendOrHoliday = weekend;
             WeekendFee = fee;
-            FinalPrice = GetPrice(priceRounding);
+            PriceRounding = priceRounding;
+            IsLateCancellation = isLateCancellation;
+            FinalPrice = GetPrice();
             return true;
         }
 
-        private decimal GetPrice(decimal priceRounding = 0.5m) => GetPrice(IsOnline, TravelAllowance, IsWeekendOrHoliday, WeekendFee,
-            BasePrice, IsPricePerHour, DurationMinutes, priceRounding);
+        private decimal GetPrice() => GetPrice(IsOnline, TravelAllowance, IsWeekendOrHoliday, WeekendFee,
+            BasePrice, DurationMinutes, PriceRounding);
 
         public static decimal GetPrice(bool isOnline, decimal travelAllowance,
             bool isWeekend, decimal weekendFee, 
-            decimal basePrice, bool isPricePerHour, int? duration,
-            decimal priceRounding = 0.5m)
+            decimal basePrice, int? duration,
+            decimal priceRounding)
         {
             decimal travel = isOnline ? 0 : travelAllowance;
             decimal price = isWeekend ? weekendFee + basePrice : basePrice;
-            if (isPricePerHour)
+            if (duration is not null && duration > 0)
             {
-                if (duration is null)
-                    throw new ArgumentException("Duration is required when price is per hour.");
-                if (duration <= 0)
-                    throw new ArgumentException("Duration must be a positive value.");
                 price *= duration.Value / 60m;
             }
             decimal total = travel + price;

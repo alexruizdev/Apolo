@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using Apolo.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -17,13 +16,19 @@ namespace Apolo.Tests.ViewModels
         private Mock<IStringLocalizer> _localizerMock = null!;
         private Mock<IUserProfileService> _userProfileMock = null!;
 
-
         [TestInitialize]
         public void TestInit()
         {
             _mockStudentRepo = new Mock<IStudentRepository>();
             _mockPayerRepo = new Mock<IPayerRepository>();
             _localizerMock = new Mock<IStringLocalizer>();
+            _localizerMock
+                .Setup(l => l.Get(It.IsAny<string>()))
+                .Returns((string key) => key);
+            _localizerMock
+                .Setup(l => l.Get(It.IsAny<string>(), It.IsAny<object[]>()))
+                .Returns((string key, object[] args) => args.Length > 0 ? $"{key}:{string.Join("|", args)}" : key);
+
             _userProfileMock = new Mock<IUserProfileService>();
             _userProfileMock.Setup(u => u.LoadProfileAsync()).ReturnsAsync(Models.DummyData.Profile());
             _viewModel = new StudentsViewModel(_mockStudentRepo.Object, _mockPayerRepo.Object, _localizerMock.Object, _userProfileMock.Object);
@@ -38,36 +43,13 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual(severity, _viewModel.InfoBarType);
         }
 
-        // --- ValidateStudentInput Tests ---
-
-        [TestMethod]
-        [DataRow(null)]
-        [DataRow("")]
-        [DataRow("   ")]
-        public async Task ValidateStudentInput_WhenNameIsInvalid(string invalidName)
-        {
-            // Act
-            var result = _viewModel.ValidateStudentInput(ref invalidName, ref invalidName);
-
-            // Assert
-            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 0, payersCount: 0);
-            Assert.IsFalse(result);
-        }
-
-        [TestMethod]
-        public async Task ValidateStudentInput()
-        {
-            var firstName = "Student ";
-            var lastName = "X ";
-            // Act
-            var result = _viewModel.ValidateStudentInput(ref firstName, ref lastName);
-
-            // Assert
-            VerifyAction(InfoBarType.Success, isOpen: false, studentsCount: 0, payersCount: 0);
-            Assert.IsTrue(result);
-            Assert.AreEqual("Student", firstName);
-            Assert.AreEqual("X", lastName);
-        }
+        private static StudentViewModel CreateStudentVm(
+            Guid? id = null,
+            string? firstName = "New",
+            string? lastName = "Student",
+            Guid? payerId = null,
+            string? payerName = "")
+            => new(new StudentSummary(id ?? Guid.Empty, firstName ?? string.Empty, lastName ?? string.Empty, payerId ?? Guid.Empty, payerName ?? string.Empty));
 
         // Get Student
 
@@ -84,7 +66,7 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public void GetStudent()
         {
-            var student = new StudentSummary(Guid.NewGuid(), "First", "Last", Guid.NewGuid(), "Payer");
+            var student = CreateStudentVm(Guid.NewGuid(), "First", "Last", Guid.NewGuid(), "Payer");
             _viewModel.Students.Add(student);
             var (_, index) = _viewModel.GetStudent(student.Id);
             Assert.AreEqual("First Last", student.Name);
@@ -142,11 +124,9 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.LoadAsync(); // test that Students.Clear() is working
             await _viewModel.LoadAsync(); // If LoadAsync is called twice, you should not have duplicate items in your list
 
-            // 1. Verify repository was called with correct data
             _mockPayerRepo.Verify(r => r.GetPayerOptionsAsync(), Times.Exactly(2));
             _mockStudentRepo.Verify(r => r.GetSudentsAsync(), Times.Exactly(2));
 
-            // 2. Verify the UI collection was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: true, payersCount: 2, studentsCount: 2);
             var addedStudent = _viewModel.Students.First();
             var addedPayer = _viewModel.Payers.First();
@@ -162,7 +142,6 @@ namespace Apolo.Tests.ViewModels
             _mockStudentRepo.SetupSequence(r => r.GetSudentsAsync())
                 .ReturnsAsync([]);
 
-
             await _viewModel.LoadAsync();
 
             _mockPayerRepo.Verify(r => r.GetPayerOptionsAsync(), Times.Once);
@@ -177,7 +156,7 @@ namespace Apolo.Tests.ViewModels
         {
             _viewModel.IsBusy = true;
 
-            await _viewModel.AddStudentAsync("New", "Student", null);
+            await _viewModel.AddStudentAsync(CreateStudentVm());
 
             VerifyAction(InfoBarType.Warning, isOpen: true, payersCount: 0, studentsCount: 0, isBusy: true);
             _mockStudentRepo.Verify(r => r.AddAsync(It.IsAny<Student>()), Times.Never);
@@ -187,7 +166,7 @@ namespace Apolo.Tests.ViewModels
         [TestMethod]
         public async Task AddStudentAsync_InvalidInput()
         {
-            await _viewModel.AddStudentAsync("", "", null);
+            await _viewModel.AddStudentAsync(CreateStudentVm(firstName: "", lastName: ""));
 
             VerifyAction(InfoBarType.Warning, isOpen: true, payersCount: 0, studentsCount: 0);
             _mockStudentRepo.Verify(r => r.AddAsync(It.IsAny<Student>()), Times.Never);
@@ -200,7 +179,7 @@ namespace Apolo.Tests.ViewModels
             _mockPayerRepo.Setup(r => r.AddAsync(It.IsAny<Payer>()))
                      .ThrowsAsync(new DbUpdateException("Database connection lost."));
 
-            await _viewModel.AddStudentAsync("New", "Student", null);
+            await _viewModel.AddStudentAsync(CreateStudentVm());
 
             VerifyAction(InfoBarType.Error, isOpen: true, payersCount: 0, studentsCount: 0);
             _mockPayerRepo.Verify(r => r.AddAsync(It.IsAny<Payer>()), Times.Once);
@@ -216,7 +195,7 @@ namespace Apolo.Tests.ViewModels
             _mockStudentRepo.Setup(r => r.AddAsync(It.IsAny<Student>()))
                      .ThrowsAsync(new DbUpdateException("Database connection lost."));
 
-            await _viewModel.AddStudentAsync("New", "Student", existingPayerId);
+            await _viewModel.AddStudentAsync(CreateStudentVm(payerId: existingPayerId));
 
             VerifyAction(InfoBarType.Error, isOpen: true, payersCount: 1, studentsCount: 0);
             _mockPayerRepo.Verify(r => r.AddAsync(It.IsAny<Payer>()), Times.Never);
@@ -224,13 +203,12 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public async Task AddStudentAsync_ValidInput_SavesEmptyPayerAndUpdatesCollection()
+        public async Task AddStudentAsync_ValidInput_SavesEmptyPayerTrimsAndUpdatesCollection()
         {
             // Act
-            await _viewModel.AddStudentAsync("New", "Student", null);
+            await _viewModel.AddStudentAsync(CreateStudentVm(firstName: " New ", lastName: " Student "));
 
             // Assert
-            // 1. Verify repository was called with correct data
             _mockPayerRepo.Verify(r => r.AddAsync(It.Is<Payer>(p =>
                 p.FirstName == "New" &&
                 p.LastName == "Student")), Times.Once);
@@ -238,13 +216,14 @@ namespace Apolo.Tests.ViewModels
                 s.FirstName == "New" &&
                 s.LastName == "Student")), Times.Once);
 
-            // 2. Verify the UI collection was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: true, payersCount: 1, studentsCount: 1);
-            var addedSummary = _viewModel.Students.First();
-            Assert.AreEqual("New", addedSummary.FirstName);
-            Assert.AreEqual("Student", addedSummary.LastName);
+            var addedStudent = _viewModel.Students.First();
+            Assert.AreEqual("New", addedStudent.FirstName);
+            Assert.AreEqual("Student", addedStudent.LastName);
+            Assert.AreNotEqual(Guid.Empty, addedStudent.Id);
             var addedOption = _viewModel.Payers.First();
             Assert.AreEqual("New Student", addedOption.FullName);
+            Assert.AreEqual("New Student", addedStudent.PayerName);
         }
 
         [TestMethod]
@@ -252,23 +231,22 @@ namespace Apolo.Tests.ViewModels
         {
             var existingPayerId = Guid.NewGuid();
             _viewModel.Payers.Add(new PayerOption(existingPayerId, "Existing Payer"));
+
             // Act
-            await _viewModel.AddStudentAsync("New", "Student", existingPayerId);
+            await _viewModel.AddStudentAsync(CreateStudentVm(firstName: "New", lastName: "Student", payerId: existingPayerId));
 
             // Assert
-            // 1. Verify repository was called with correct data
             _mockPayerRepo.Verify(r => r.AddAsync(It.IsAny<Payer>()), Times.Never);
             _mockStudentRepo.Verify(r => r.AddAsync(It.Is<Student>(s =>
                 s.FirstName == "New" &&
-                s.LastName == "Student")), Times.Once);
+                s.LastName == "Student" &&
+                s.PayerId == existingPayerId)), Times.Once);
 
-            // 2. Verify the UI collection was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: true, payersCount: 1, studentsCount: 1);
-            var addedSummary = _viewModel.Students.First();
-            Assert.AreEqual("New", addedSummary.FirstName);
-            Assert.AreEqual("Student", addedSummary.LastName);
-            var addedOption = _viewModel.Payers.First();
-            Assert.AreEqual("Existing Payer", addedOption.FullName);
+            var addedStudent = _viewModel.Students.First();
+            Assert.AreEqual("New", addedStudent.FirstName);
+            Assert.AreEqual("Student", addedStudent.LastName);
+            Assert.AreEqual("Existing Payer", addedStudent.PayerName);
         }
 
         // --- DeleteStudentAsync Tests ---
@@ -278,13 +256,13 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             _viewModel.IsBusy = true;
-            var itemToDelete = new StudentSummary(Guid.NewGuid(), "Student", "Name", Guid.NewGuid(), "Payer Name");
+            var itemToDelete = CreateStudentVm(Guid.NewGuid(), "Student", "Name", Guid.NewGuid(), "Payer Name");
 
             // Act
             await _viewModel.DeleteStudentAsync(itemToDelete.Id);
 
             // Assert
-            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 0, payersCount:0, isBusy: true);
+            VerifyAction(InfoBarType.Warning, isOpen: true, studentsCount: 0, payersCount: 0, isBusy: true);
             _mockStudentRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Never);
         }
 
@@ -293,17 +271,15 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var targetId = Guid.NewGuid();
-            var itemToDelete = new StudentSummary(targetId, "Student", "Name", Guid.NewGuid(), "Payer Name");
-
-            // Add the item to the UI list so we can verify it DOESN'T get removed
+            var itemToDelete = CreateStudentVm(targetId, "Student", "Name", Guid.NewGuid(), "Payer Name");
             _viewModel.Students.Add(itemToDelete);
 
-            // Force the mock database to fail (e.g., a Foreign Key constraint violation)
             _mockStudentRepo.Setup(r => r.DeleteAsync(targetId))
                      .ThrowsAsync(new DbUpdateException("Constraint failed"));
 
             // Act
             await _viewModel.DeleteStudentAsync(targetId);
+
             // Assert
             VerifyAction(InfoBarType.Error, isOpen: true, payersCount: 0, studentsCount: 1);
             _mockStudentRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Once);
@@ -315,10 +291,9 @@ namespace Apolo.Tests.ViewModels
             // Arrange
             var payer = new PayerOption(Guid.NewGuid(), "Payer Name");
             var targetId = Guid.NewGuid();
-            var itemToDelete = new StudentSummary(targetId, "Student", "Name", payer.Id, payer.FullName);
-            var itemToKeep = new StudentSummary(Guid.NewGuid(), "Keep", "Student", payer.Id, payer.FullName);
+            var itemToDelete = CreateStudentVm(targetId, "Student", "Name", payer.Id, payer.FullName);
+            var itemToKeep = CreateStudentVm(Guid.NewGuid(), "Keep", "Student", payer.Id, payer.FullName);
 
-            // Add both items to the UI list
             _viewModel.Students.Add(itemToDelete);
             _viewModel.Students.Add(itemToKeep);
             _viewModel.Payers.Add(payer);
@@ -327,13 +302,9 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.DeleteStudentAsync(targetId);
 
             // Assert
-            // 1. Verify the repository was told to delete the correct ID
             _mockStudentRepo.Verify(r => r.DeleteAsync(targetId), Times.Once);
-
-            // 2. Verify the UI list was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 1, payersCount: 1);
-            _mockStudentRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Once);
-            Assert.AreEqual("Keep Student", _viewModel.Students[0].Name); // Only the kept item remains
+            Assert.AreEqual("Keep Student", _viewModel.Students[0].Name);
         }
 
         // --- UpdateStudentAsync Tests ---
@@ -345,11 +316,11 @@ namespace Apolo.Tests.ViewModels
             _viewModel.IsBusy = true;
 
             // Act
-            await _viewModel.UpdateStudentAsync(Guid.NewGuid(), "Student", "Name", Guid.NewGuid());
+            await _viewModel.UpdateStudentAsync(CreateStudentVm(Guid.NewGuid(), "Student", "Name", Guid.NewGuid()));
 
             // Assert
             VerifyAction(InfoBarType.Warning, isOpen: true, payersCount: 0, studentsCount: 0, isBusy: true);
-            _mockStudentRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(), 
+            _mockStudentRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(),
                 It.IsAny<string>()), Times.Never);
         }
 
@@ -360,9 +331,19 @@ namespace Apolo.Tests.ViewModels
             _viewModel.IsBusy = false;
 
             // Act
-            await _viewModel.UpdateStudentAsync(Guid.NewGuid(), "", "", Guid.NewGuid());
+            await _viewModel.UpdateStudentAsync(CreateStudentVm(Guid.NewGuid(), "", "", Guid.NewGuid()));
 
             // Assert
+            VerifyAction(InfoBarType.Warning, isOpen: true, payersCount: 0, studentsCount: 0);
+            _mockStudentRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(),
+                It.IsAny<string>()), Times.Never);
+        }
+
+        [TestMethod]
+        public async Task UpdateStudentAsync_MissingPayer_SetsWarningAndAborts()
+        {
+            await _viewModel.UpdateStudentAsync(CreateStudentVm(Guid.NewGuid(), "First", "Last", Guid.Empty));
+
             VerifyAction(InfoBarType.Warning, isOpen: true, payersCount: 0, studentsCount: 0);
             _mockStudentRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(),
                 It.IsAny<string>()), Times.Never);
@@ -372,12 +353,11 @@ namespace Apolo.Tests.ViewModels
         public async Task UpdateStudentAsync_WhenDatabaseFails_CatchesException()
         {
             // Arrange
-            // Arrange
             var p1 = new PayerOption(Guid.NewGuid(), "Payer Name");
             var p2 = new PayerOption(Guid.NewGuid(), "Other Payer");
             var targetId = Guid.NewGuid();
-            var originalItem = new StudentSummary(targetId, "Update", "Student", p1.Id, p1.FullName);
-            var unrelatedItem = new StudentSummary(Guid.NewGuid(), "Keep", "Student", p1.Id, p1.FullName);
+            var originalItem = CreateStudentVm(targetId, "Update", "Student", p1.Id, p1.FullName);
+            var unrelatedItem = CreateStudentVm(Guid.NewGuid(), "Keep", "Student", p1.Id, p1.FullName);
 
             _viewModel.Students.Add(originalItem);
             _viewModel.Students.Add(unrelatedItem);
@@ -388,7 +368,8 @@ namespace Apolo.Tests.ViewModels
                      .ThrowsAsync(new DbUpdateException("Update failed due to lock."));
 
             // Act
-            await _viewModel.UpdateStudentAsync(targetId, "Student", "Name", p2.Id);
+            await _viewModel.UpdateStudentAsync(CreateStudentVm(targetId, "Student", "Name", p2.Id));
+
             // Assert
             VerifyAction(InfoBarType.Error, isOpen: true, payersCount: 2, studentsCount: 2);
             _mockStudentRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<string>(),
@@ -396,33 +377,30 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public async Task UpdateStudentAsync_HappyPath_UpdatesDatabaseAndReplacesUIItem()
+        public async Task UpdateStudentAsync_HappyPath_UpdatesDatabaseAndUIItem()
         {
             // Arrange
             var p1 = new PayerOption(Guid.NewGuid(), "Payer Name");
             var p2 = new PayerOption(Guid.NewGuid(), "Other Payer");
             var targetId = Guid.NewGuid();
-            var originalItem = new StudentSummary(targetId, "Update", "Student", p1.Id, p1.FullName);
-            var unrelatedItem = new StudentSummary(Guid.NewGuid(), "Keep", "Student", p1.Id, p1.FullName);
+            var originalItem = CreateStudentVm(targetId, "Update", "Student", p1.Id, p1.FullName);
+            var unrelatedItem = CreateStudentVm(Guid.NewGuid(), "Keep", "Student", p1.Id, p1.FullName);
 
             _viewModel.Students.Add(originalItem);
             _viewModel.Students.Add(unrelatedItem);
             _viewModel.Payers.Add(p1);
             _viewModel.Payers.Add(p2);
 
-            // Act - Change Name and Price
-            await _viewModel.UpdateStudentAsync(targetId, "New", "Name", p2.Id);
+            // Act
+            await _viewModel.UpdateStudentAsync(CreateStudentVm(targetId, " New ", " Name ", p2.Id));
 
             // Assert
-            // 1. Verify Repo call
             _mockStudentRepo.Verify(r => r.UpdateAsync(targetId, p2.Id, "New", "Name"), Times.Once);
-
-            // 2. Verify UI Update
             VerifyAction(InfoBarType.Success, isOpen: true, studentsCount: 2, payersCount: 2);
 
-            // The item at index 0 should be our updated record
             var updatedItem = _viewModel.Students[0];
             Assert.AreEqual("New Name", updatedItem.Name);
+            Assert.AreEqual(p2.Id, updatedItem.PayerId);
             Assert.AreEqual(p2.FullName, updatedItem.PayerName);
 
             // Unrelated item should be untouched

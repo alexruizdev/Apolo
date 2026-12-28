@@ -1,198 +1,180 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using Apolo.Controls;
 using Apolo.Services;
 using Apolo.ViewModels;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Navigation;
-using Models;
-using System;
+using ViewModels;
 
 namespace Apolo.Views
 {
     public sealed partial class InvoicesPage : Page
     {
-        public static string ConfigureBillText => Loc.S("Common/ConfigureBill");
-        public static string SearchBillPlaceholderText => Loc.S("Common/SearchBillPlaceholder");
+        private string? _pendingNavigationParameter;
 
-        public BillingViewModel ViewModel => (BillingViewModel)DataContext;
+        public BillsViewModel ViewModel => (BillsViewModel)DataContext;
+
         public InvoicesPage()
         {
             InitializeComponent();
-            DataContext = Ioc.Default.GetService<BillingViewModel>();
-        }
-
-        private static RadioButtons CreateDocumentTypeOptions(DocumentType selectedType)
-        {
-            var typeOption = new RadioButtons
-            {
-                Header = Loc.S("Common/DocumentType"),
-                SelectedIndex = selectedType == DocumentType.Invoice ? 0 : 1
-            };
-
-            typeOption.Items.Add(Loc.S("Common/Invoice"));
-            typeOption.Items.Add(Loc.S("Common/Ticket"));
-
-            return typeOption;
-        }
-
-        private async void LoadForPayer_Click(object sender, RoutedEventArgs e)
-            => await ViewModel.LoadLessonsAsync();
-
-        private async void LoadForBill_Click(object sender, RoutedEventArgs e)
-            => await ViewModel.LoadBillLessonsAsync();
-
-        private async void MarkPaid_Click(object sender, RoutedEventArgs e)
-            => await ViewModel.MarkSelectedPaymentAsync(markAsPaid: true);
-
-        private async void MarkUnpaid_Click(object sender, RoutedEventArgs e)
-            => await ViewModel.MarkSelectedPaymentAsync(markAsPaid: false);
-
-        private async void RemoveLesson_Click(object sender, RoutedEventArgs e)
-        {
-            if (await ConfirmationDialog.ConfirmButtonAction(sender, Loc.Action_RemoveSelectedLessons, Loc.Buttons_Delete))
-                await ViewModel.RemoveSelectedLessonsAsync();
-        }
-
-        private async void DeleteBill_Click(object sender, RoutedEventArgs e)
-        {
-            if (await ConfirmationDialog.ConfirmButtonAction(sender, $"{Loc.Action_DeleteBill} {ViewModel.Bill.Name}", Loc.Buttons_Delete))
-                await ViewModel.DeleteBillAsync();
-        }
-
-        private async void EditBill_Click(object sender, RoutedEventArgs e)
-        {
-            if (ViewModel.Bill.Id is null)
-                return; 
-
-            var typeOption = CreateDocumentTypeOptions(ViewModel.Bill.Type);
-            var sequence = new NumberBox
-            {
-                Header = Loc.S("Common/SequenceNumber"),
-                Minimum = 0,
-                Value = ViewModel.Bill.SequenceNumber
-            };
-            var datePicker = new DatePicker
-            {
-                Header = Loc.S("Common/CreationDate"),
-                Date = ViewModel.Bill.CreatedUTC
-            };
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(typeOption);
-            panel.Children.Add(sequence);
-            panel.Children.Add(datePicker);
-
-            var dialog = new ContentDialog()
-            {
-                Title = Loc.F("Dialogs/EditBillTitle", ViewModel.Bill.Name),
-                Content = panel,
-                PrimaryButtonText = Loc.Buttons_Save,
-                CloseButtonText = Loc.Buttons_Cancel,
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
-            {
-                DocumentType newType = (typeOption.SelectedIndex == 0) ? DocumentType.Invoice : DocumentType.Ticket;
-                int newSequence = (int)sequence.Value;
-                DateTime newDate = datePicker.Date.DateTime;
-                await ViewModel.EditBill(newType, newSequence, newDate);
-            }
-        }
-
-        private async void CreateBill_Click(object sender, RoutedEventArgs e)
-        {
-            var typeOption = CreateDocumentTypeOptions(ViewModel.Bill.Type);
-            var datePicker = new DatePicker
-            {
-                Header = Loc.S("Common/CreationDate"),
-                Date = DateTime.Now
-            };
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(typeOption);
-            panel.Children.Add(datePicker);
-
-            var dialog = new ContentDialog()
-            {
-                Title = Loc.S("Dialogs/CreateBillTitle"),
-                Content = panel,
-                PrimaryButtonText = Loc.Buttons_Create,
-                CloseButtonText = Loc.Buttons_Cancel,
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
-            {
-                DocumentType newType = (typeOption.SelectedIndex == 0) ? DocumentType.Invoice : DocumentType.Ticket;
-                DateTime newDate = datePicker.Date.DateTime;
-                await ViewModel.CreateBill(newType, newDate);
-            }
+            DataContext = Ioc.Default.GetService<BillsViewModel>();
         }
 
         protected override async void OnNavigatedTo(NavigationEventArgs e)
         {
             base.OnNavigatedTo(e);
+            _pendingNavigationParameter = e.Parameter as string;
 
-            // Call the refresh method on your ViewModel
             if (ViewModel != null)
             {
-                await ViewModel.RefreshProfileAsync();
-                await ViewModel.LoadAsync();
-
-                if (e.Parameter is string paramStr)
+                if (string.IsNullOrWhiteSpace(_pendingNavigationParameter) ||
+                    !_pendingNavigationParameter.StartsWith("payer:", StringComparison.OrdinalIgnoreCase))
                 {
-                    if (paramStr.StartsWith("document:"))
-                    {
-                        if (Guid.TryParse(paramStr[9..], out Guid documentId))
-                        {
-                            await ViewModel.LoadBillLessonsAsync(documentId);
-                        }
-                    }
-                    else if (paramStr.StartsWith("payer:"))
-                    {
-                        if (Guid.TryParse(paramStr[6..], out Guid payerId))
-                        {
-                            ViewModel.SelectedPayerId = payerId;
-                            await ViewModel.LoadLessonsAsync();
+                    ViewModel.FilterBillName = string.Empty;
+                    ViewModel.FilterPayerName = string.Empty;
+                    ViewModel.SelectedDocumentTypeIndex = 0;
+                    ViewModel.SelectedPaymentStatusIndex = 0;
+                    ViewModel.FilterStartDate = DateTimeOffset.Now.AddMonths(-2);
+                    ViewModel.FilterEndDate = null;
+                }
 
-                            ViewModel.FilterPayerId = payerId;
-                            ViewModel.FilterPaymentStatusIndex = 2; // Unpaid
-                            await ViewModel.FilterBillsAsync();
-                        }
+                await ViewModel.RefreshProfileAsync();
+            }
+        }
+
+        private async void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (ViewModel is null)
+                return;
+
+            string? navParam = _pendingNavigationParameter;
+            _pendingNavigationParameter = null;
+
+            if (!string.IsNullOrWhiteSpace(navParam) && navParam.StartsWith("payer:", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Guid.TryParse(navParam["payer:".Length..], out Guid payerId))
+                {
+                    string payerName = await ViewModel.GetPayerNameAsync(payerId);
+                    ViewModel.FilterPayerName = payerName;
+                    ViewModel.SelectedPaymentStatusIndex = 2; // Unpaid
+                    ViewModel.FilterStartDate = null;
+                    ViewModel.IsFilterPanelOpen = true;
+                }
+
+                await ViewModel.LoadAsync();
+                return;
+            }
+
+            await ViewModel.LoadAsync();
+
+            if (!string.IsNullOrWhiteSpace(navParam) && navParam.StartsWith("document:", StringComparison.OrdinalIgnoreCase))
+            {
+                if (Guid.TryParse(navParam["document:".Length..], out Guid docId))
+                {
+                    var target = ViewModel.Bills.FirstOrDefault(b => b.Id == docId)
+                                 ?? await ViewModel.GetBillByIdAsync(docId);
+
+                    if (target is not null)
+                    {
+                        await OpenEditBillDialogAsync(target);
                     }
                 }
             }
         }
 
-        private async void BillSearch_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        private async void ApplyFilters_Click(object sender, RoutedEventArgs e)
         {
-            // Only query if the user actually typed something (ignore changes caused by code)
-            if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
+            await ViewModel.LoadAsync();
+
+            if (FilterSplitView.DisplayMode == SplitViewDisplayMode.Overlay)
+            {
+                FilterSplitView.IsPaneOpen = false;
+            }
+        }
+
+        private async void NewBill_Click(object sender, RoutedEventArgs e)
+        {
+            var formControl = new BillingFormDialog(ViewModel);
+            var dialog = CreateFormDialog(formControl.ViewModel, Loc.Buttons_Create, formControl);
+
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
+            {
+                await ViewModel.AddBillAsync(formControl.ViewModel);
+            }
+        }
+
+        private async void EditBill_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not MenuFlyoutItem item || item.DataContext is not BillViewModel row)
                 return;
 
-            await ViewModel.SuggestBills(sender.Text);
+            await OpenEditBillDialogAsync(row);
         }
 
-        private void BillSearch_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        private async Task OpenEditBillDialogAsync(BillViewModel bill)
         {
-            // Cast the selected item back to a BillingDocument
-            if (args.SelectedItem is BillingDocument selectedBill)
+            var formControl = new BillingFormDialog(ViewModel, bill);
+            var dialog = CreateFormDialog(formControl.ViewModel, Loc.Buttons_Edit, formControl);
+
+            var result = await dialog.ShowAsync();
+            if (result == ContentDialogResult.Primary)
             {
-                ViewModel.SelectBillToEdit(selectedBill);
+                await ViewModel.UpdateBillAsync(formControl.ViewModel);
             }
         }
 
-        private void AdvancedSearchList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void ExportBill_Click(object sender, RoutedEventArgs e)
         {
-            if (e.AddedItems.Count > 0 && e.AddedItems[0] is BillingDocument selectedBill)
+            if (sender is not MenuFlyoutItem item || item.DataContext is not BillViewModel row)
+                return;
+
+            await ViewModel.ExportBillAsync(row);
+        }
+
+        private async void DeleteBill_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not MenuFlyoutItem item || item.DataContext is not BillViewModel row)
+                return;
+
+            Guid? id = await ConfirmationDialog.ConfirmMenuItemAction(sender, Loc.Action_DeleteBill);
+            if (id is not null)
             {
-                ViewModel.SearchBillText = selectedBill.DocumentNumber;
-                ViewModel.SelectBillToEdit(selectedBill);
+                await ViewModel.DeleteBillAsync(row);
             }
+        }
+
+        private ContentDialog CreateFormDialog(BillingFormViewModel formViewModel, string primaryButtonText, UIElement content)
+        {
+            var dialog = new ContentDialog
+            {
+                PrimaryButtonText = primaryButtonText,
+                CloseButtonText = Loc.Buttons_Cancel,
+                DefaultButton = ContentDialogButton.Primary,
+                XamlRoot = Content.XamlRoot,
+                Content = content
+            };
+
+            BindingOperations.SetBinding(dialog, ContentDialog.IsPrimaryButtonEnabledProperty, new Binding
+            {
+                Source = formViewModel,
+                Path = new PropertyPath("IsPrimaryButtonEnabled"),
+                Mode = BindingMode.OneWay
+            });
+
+            BindingOperations.SetBinding(dialog, ContentDialog.TitleProperty, new Binding
+            {
+                Source = formViewModel,
+                Path = new PropertyPath("DialogTitle"),
+                Mode = BindingMode.OneWay
+            });
+
+            return dialog;
         }
     }
 }

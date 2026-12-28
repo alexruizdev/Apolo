@@ -3,8 +3,10 @@ using Apolo.Services;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Models;
+using Microsoft.UI.Xaml.Data;
 using System;
+using System.Threading.Tasks;
+using ViewModels;
 
 namespace Apolo.ViewModels
 {
@@ -31,81 +33,53 @@ namespace Apolo.ViewModels
 
         private async void NewStudent_Click(object sender, RoutedEventArgs e)
         {
-            var firstNameBox = new TextBox { Header = Loc.Common_FirstName, MinWidth = 320 };
-            var lastNameBox = new TextBox { Header = Loc.Common_LastName, MinWidth = 320 };
-            var payersBox = new ComboBox
+            var formControl = new StudentFormDialog(ViewModel);
+            if (await ShowFormDialogAsync(Loc.Buttons_Create, formControl, formControl.ViewModel))
             {
-                Header = Loc.Common_Payer,
-                ItemsSource = ViewModel.Payers,
-                DisplayMemberPath = "FullName",
-                SelectedValuePath = "Id"
-            };
-
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(firstNameBox);
-            panel.Children.Add(lastNameBox);
-            panel.Children.Add(payersBox);
-
-            var dialog = new ContentDialog()
-            {
-                Title = Loc.Buttons_Create,
-                Content = panel,
-                PrimaryButtonText = Loc.Buttons_Create,
-                CloseButtonText = Loc.Buttons_Cancel,
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = Content.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
-            {
-                await ViewModel.AddStudentAsync(
-                    firstNameBox.Text,
-                    lastNameBox.Text,
-                    (Guid?)payersBox.SelectedValue);
+                await ViewModel.AddStudentAsync(formControl.ViewModel.Student);
             }
         }
 
         private async void EditStudent_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button btn)
-                return;
-            if (btn.DataContext is not StudentSummary item)
+            if (sender is not Button btn || btn.DataContext is not StudentViewModel item)
                 return;
 
-            // Prefill with the current names
-            var firstBox = new TextBox { Header = Loc.Common_FirstName, Text = item.FirstName, MinWidth = 320, MaxLength = 100 };
-            var lastBox = new TextBox { Header = Loc.Common_LastName, Text = item.LastName, MinWidth = 320, MaxLength = 100 };
-
-            var payerBox = new ComboBox
+            var formControl = new StudentFormDialog(ViewModel, item);
+            if (await ShowFormDialogAsync(Loc.Buttons_Save, formControl, formControl.ViewModel))
             {
-                Header = "Payer",
-                ItemsSource = ViewModel.Payers,
-                SelectedValuePath = "Id",
-                DisplayMemberPath = "FullName",
-                SelectedValue = item.PayerId
-            };
+                await ViewModel.UpdateStudentAsync(formControl.ViewModel.Student);
+            }
+        }
 
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(firstBox);
-            panel.Children.Add(lastBox);
-            panel.Children.Add(payerBox);
-
+        private async Task<bool> ShowFormDialogAsync(string primaryButtonText, UserControl formControl, object formViewModel)
+        {
             var dialog = new ContentDialog()
             {
-                Title = Loc.Buttons_Edit,
-                Content = panel,
-                PrimaryButtonText = Loc.Buttons_Save,
+                PrimaryButtonText = primaryButtonText,
                 CloseButtonText = Loc.Buttons_Cancel,
                 DefaultButton = ContentDialogButton.Primary,
                 XamlRoot = Content.XamlRoot
             };
 
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
+            Binding operationsBinding = new()
             {
-                await ViewModel.UpdateStudentAsync(item.Id, firstBox.Text, lastBox.Text, (Guid)payerBox.SelectedValue);
-            }
+                Source = formViewModel,
+                Path = new PropertyPath("IsPrimaryButtonEnabled"),
+                Mode = BindingMode.OneWay
+            };
+            BindingOperations.SetBinding(dialog, ContentDialog.IsPrimaryButtonEnabledProperty, operationsBinding);
+
+            Binding dynamicTitleBinding = new()
+            {
+                Source = formViewModel,
+                Path = new PropertyPath("DialogTitle"),
+                Mode = BindingMode.OneWay
+            };
+            BindingOperations.SetBinding(dialog, ContentDialog.TitleProperty, dynamicTitleBinding);
+
+            dialog.Content = formControl;
+            return await dialog.ShowAsync() == ContentDialogResult.Primary;
         }
     }
 }

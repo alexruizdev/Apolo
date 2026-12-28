@@ -392,7 +392,7 @@
     <value>Can't edit session</value>
   </data>
   <data name="Messages/Edit_Lesson_Success" xml:space="preserve">
-    <value>"Session '{0}' updated successfully</value>
+    <value>Session '{0}' updated successfully</value>
   </data>
   <data name="Messages/Clear Filters_Error" xml:space="preserve">
     <value>Can't clear filters</value>
@@ -407,6 +407,9 @@
   </data>
   <data name="Messages/Edit_Bill_Success" xml:space="preserve">
     <value>Bill document '{0}' edited</value>
+  </data>
+  <data name="Messages/Filter_Bill_Error" xml:space="preserve">
+    <value>Can't filter bill document</value>
   </data>
   <data name="Messages/Load_Bill_Error" xml:space="preserve">
     <value>Can't load Invoice page</value>
@@ -451,7 +454,7 @@
     <value>directory '{0}' does not exist (you can configure it properly in the settings view)</value>
   </data>
   <data name="Messages/Generate_Bill_Success" xml:space="preserve">
-    <value>Bill document '{0}' saved to: {0}</value>
+    <value>Bill document '{0}' saved to: {1}</value>
   </data>
   <data name="Messages/Print_Bill_Error" xml:space="preserve">
     <value>Can't print bill document</value>
@@ -981,6 +984,9 @@
   <data name="Common/WeekendOrHoliday.Text" xml:space="preserve">
     <value>Weekend or Holiday</value>
   </data>
+  <data name="Common/CustomPrice.Text" xml:space="preserve">
+    <value>Custom Price</value>
+  </data>
   <data name="Common/Notes" xml:space="preserve">
     <value>Notes</value>
   </data>
@@ -1007,6 +1013,9 @@
   </data>
   <data name="Common/TaxPercent.Header" xml:space="preserve">
     <value>IVA (VAT) Percent</value>
+  </data>
+  <data name="Common/IrpfPercent.Header" xml:space="preserve">
+    <value>IRPF Percent</value>
   </data>
   <data name="Common/Email.Header" xml:space="preserve">
     <value>Email</value>
@@ -1043,6 +1052,9 @@
   </data>
 
   <!-- Lessons -->
+  <data name="Lessons/FlatRate.Text" xml:space="preserve">
+    <value>Flat rate</value>
+  </data>
   <data name="Lessons/Title.Text" xml:space="preserve">
     <value>Sessions</value>
   </data>
@@ -1326,6 +1338,21 @@
   <data name="Invoice/Price" xml:space="preserve">
     <value>Price</value>
   </data>
+  <data name="Invoice/LateCancellation" xml:space="preserve">
+    <value>Late cancellation</value>
+  </data>
+  <data name="LateCancellation.Text" xml:space="preserve">
+    <value>LATE CANCELLATION</value>
+  </data>
+  <data name="Form/LateCancellation.Header" xml:space="preserve">
+    <value>Late Cancellation:</value>
+  </data>
+  <data name="Form/LateCancellation.OnContent" xml:space="preserve">
+    <value>Late Cancellation</value>
+  </data>
+  <data name="Form/LateCancellation.OffContent" xml:space="preserve">
+    <value>Regular Session</value>
+  </data>
   <data name="Settings/DocumentConfiguration.Header" xml:space="preserve">
     <value>Billing Document Configuration</value>
   </data>
@@ -1400,6 +1427,220 @@
   </data>
   <data name="Settings/PriceRoundingExample" xml:space="preserve">
     <value>Example: {0} → {1}</value>
+  </data>
+  <data name="Settings/Currency.Text" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Settings/CurrencyDescription.Text" xml:space="preserve">
+    <value>Currency symbol used to display prices across lessons, bills, proposals, and the dashboard.</value>
+  </data>
+
+  <!-- Invoices Page & Billing Form -->
+  <data name="Messages/Create_Bill_Error" xml:space="preserve">
+    <value>Can't create bill document</value>
+  </data>
+  <data name="Messages/Create_Bill_Success" xml:space="preserve">
+    <value>Bill document '{0}' created successfully</value>
+  </data>
+  <data name="Messages/Open_Folder" xml:space="preserve">
+    <value>Open Folder</value>
+  </data>
+  <data name="Messages/Bill_Negative_Tip_Validation" xml:space="preserve">
+    <value>Tip cannot be negative.</value>
+  </data>
+  <data name="Messages/Bill_Invalid_Sequence_Validation" xml:space="preserve">
+    <value>Sequence number must be greater than zero.</value>
+  </data>
+  <data name="Messages/Bill_Invalid_Irpf_Validation" xml:space="preserve">
+    <value>IRPF percent must be between 0 and 100.</value>
+  </data>
+  <data name="Messages/Bill_Invalid_Iva_Validation" xml:space="preserve">
+    <value>IVA percent must be between 0 and 100.</value>
+  </data>
+  <data name="Messages/Bill_No_Lessons_Validation" xml:space="preserve">
+    <value>Select at least one session for the bill.</value>
+  </data>
+  <data name="Messages/Bill_Sequence_Taken_Reason" xml:space="preserve">
+    <value>sequence number already in use, next available is {0}</value>
+  </data>
+  <data name="Invoices/Title.Text" xml:space="preserve">
+    <value>Billing</value>
+  </data>
+  <data name="Invoices/DocumentTypeFilter.Header" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="Invoices/AllTypes.Content" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Invoices/InvoiceType.Content" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Invoices/TicketType.Content" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="Invoices/TipLabel.Text" xml:space="preserve">
+    <value>Tip:</value>
+  </data>
+  <data name="Invoices/IvaLabel.Text" xml:space="preserve">
+    <value>IVA:</value>
+  </data>
+  <data name="Invoices/IrpfLabel.Text" xml:space="preserve">
+    <value>IRPF:</value>
+  </data>
+  <data name="Invoices/SessionsLabel.Text" xml:space="preserve">
+    <value>sessions</value>
+  </data>
+  <data name="Invoices/PaidBadge.Text" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Invoices/UnpaidBadge.Text" xml:space="preserve">
+    <value>Unpaid</value>
+  </data>
+  <data name="Invoices/InvoiceBadge.Text" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Invoices/TicketBadge.Text" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="Invoices/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bill actions</value>
+  </data>
+  <data name="Invoices/ExportBillMenuItem.Text" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="Invoices/EditBillMenuItem.Text" xml:space="preserve">
+    <value>Edit bill</value>
+  </data>
+  <data name="Invoices/DeleteBillMenuItem.Text" xml:space="preserve">
+    <value>Delete bill</value>
+  </data>
+  <data name="BillingForm/BillDetailsHeader.Text" xml:space="preserve">
+    <value>Bill Details</value>
+  </data>
+  <data name="BillingForm/PayerCombo.Header" xml:space="preserve">
+    <value>Payer</value>
+  </data>
+  <data name="BillingForm/PayerCombo.PlaceholderText" xml:space="preserve">
+    <value>Select a payer...</value>
+  </data>
+  <data name="BillingForm/PayerReadOnlyLabel.Text" xml:space="preserve">
+    <value>Payer</value>
+  </data>
+  <data name="BillingForm/DocumentTypeLabel.Text" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="BillingForm/InvoiceRadio.Content" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="BillingForm/TicketRadio.Content" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="BillingForm/DatePicker.Header" xml:space="preserve">
+    <value>Creation date</value>
+  </data>
+  <data name="BillingForm/SequenceBox.Header" xml:space="preserve">
+    <value>Sequence number</value>
+  </data>
+  <data name="BillingForm/IvaBox.Header" xml:space="preserve">
+    <value>IVA (%)</value>
+  </data>
+  <data name="BillingForm/IrpfBox.Header" xml:space="preserve">
+    <value>IRPF (%)</value>
+  </data>
+  <data name="BillingForm/TipBox.Header" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="BillingForm/IncludedSessionsHeader.Text" xml:space="preserve">
+    <value>Included Sessions</value>
+  </data>
+  <data name="BillingForm/AvailableSessionsHeader.Text" xml:space="preserve">
+    <value>Unbilled Sessions</value>
+  </data>
+  <data name="BillingForm/MarkAllPaidButton.Content" xml:space="preserve">
+    <value>Mark all paid</value>
+  </data>
+  <data name="BillingForm/MarkAllUnpaidButton.Content" xml:space="preserve">
+    <value>Mark all unpaid</value>
+  </data>
+  <data name="BillingForm/RemoveAllButton.Content" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="BillingForm/AddAllButton.Content" xml:space="preserve">
+    <value>Add all</value>
+  </data>
+  <data name="BillingForm/NoIncludedSessions.Text" xml:space="preserve">
+    <value>No sessions added to this bill yet.</value>
+  </data>
+  <data name="BillingForm/NoAvailableSessions.Text" xml:space="preserve">
+    <value>No unbilled sessions available for this payer.</value>
+  </data>
+  <data name="BillingForm/SessionsTotalLabel.Text" xml:space="preserve">
+    <value>Sessions subtotal</value>
+  </data>
+  <data name="BillingForm/IvaAmountLabel.Text" xml:space="preserve">
+    <value>IVA amount</value>
+  </data>
+  <data name="BillingForm/IrpfAmountLabel.Text" xml:space="preserve">
+    <value>IRPF amount</value>
+  </data>
+  <data name="BillingForm/BillTotalLabel.Text" xml:space="preserve">
+    <value>Total</value>
+  </data>
+
+  <!-- Payer, Client & Service Forms -->
+  <data name="PayerForm/DetailsHeader.Text" xml:space="preserve">
+    <value>Payer Details</value>
+  </data>
+  <data name="PayerForm/FirstName.Header" xml:space="preserve">
+    <value>First Name</value>
+  </data>
+  <data name="PayerForm/LastName.Header" xml:space="preserve">
+    <value>Last Name</value>
+  </data>
+  <data name="StudentForm/DetailsHeader.Text" xml:space="preserve">
+    <value>Client Details</value>
+  </data>
+  <data name="StudentForm/FirstName.Header" xml:space="preserve">
+    <value>First Name</value>
+  </data>
+  <data name="StudentForm/LastName.Header" xml:space="preserve">
+    <value>Last Name</value>
+  </data>
+  <data name="StudentForm/PayerCombo.Header" xml:space="preserve">
+    <value>Payer</value>
+  </data>
+  <data name="StudentForm/PayerCombo.PlaceholderText" xml:space="preserve">
+    <value>Select existing or leave empty to auto-create</value>
+  </data>
+  <data name="StudentForm/ClearPayerButton.Content" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="ServiceForm/DetailsHeader.Text" xml:space="preserve">
+    <value>Service Details</value>
+  </data>
+  <data name="ServiceForm/PriceBox.Header" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="ServiceForm/PerHourSwitch.Header" xml:space="preserve">
+    <value>Pricing Type</value>
+  </data>
+  <data name="ServiceForm/PerHourSwitch.OnContent" xml:space="preserve">
+    <value>Per Hour</value>
+  </data>
+  <data name="Payers/EditPayer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit payer</value>
+  </data>
+  <data name="Payers/DeletePayer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete payer</value>
+  </data>
+  <data name="Services/EditService.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit service</value>
+  </data>
+  <data name="Services/DeleteService.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete service</value>
+  </data>
+  <data name="ServiceForm/PerHourSwitch.OffContent" xml:space="preserve">
+    <value>Flat Rate</value>
   </data>
 </root>
 

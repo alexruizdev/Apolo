@@ -1,4 +1,3 @@
-using Apolo.ViewModels;
 using Microsoft.UI.Xaml.Controls;
 using Models;
 using ViewModels;
@@ -8,22 +7,43 @@ namespace Apolo.Controls
     public sealed partial class LessonFormDialog : UserControl
     {
         public LessonFormViewModel ViewModel { get; }
-        public LessonFormDialog(LessonsBaseViewModel parentVM)
+
+        public LessonFormDialog(LessonFormViewModel viewModel)
         {
             InitializeComponent();
-            ViewModel = new LessonFormViewModel(parentVM);
+            ViewModel = viewModel;
         }
 
-        public LessonFormDialog(LessonsBaseViewModel parentVM, LessonSummary lesson)
+        public LessonFormDialog(LessonsBaseViewModel parentVM)
+            : this(new LessonFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Students,
+                parentVM.Services,
+                parentVM.GetSpecificationOptionsAsync))
         {
-            InitializeComponent();
-            ViewModel = new LessonFormViewModel(parentVM, lesson);
+        }
+
+        public LessonFormDialog(LessonsBaseViewModel parentVM, LessonViewModel lesson)
+            : this(new LessonFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Students,
+                parentVM.Services,
+                lesson,
+                parentVM.GetSpecificationOptionsAsync))
+        {
         }
 
         public LessonFormDialog(LessonsBaseViewModel parentVM, SpecificationSummary spec)
+            : this(new LessonFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Students,
+                parentVM.Services,
+                spec,
+                parentVM.GetSpecificationOptionsAsync))
         {
-            InitializeComponent();
-            ViewModel = new LessonFormViewModel(parentVM, spec);
         }
 
         private void StudentBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)

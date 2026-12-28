@@ -1,0 +1,221 @@
+namespace ViewModels
+{
+    public static class ResourceKeys
+    {
+        public static class Common
+        {
+            public const string ReasonBusy = "Messages/Reason_Busy";
+            public const string StudentNotLoaded = "Messages/Student_Not_Loaded";
+            public const string ServiceNotLoaded = "Messages/Service_Not_Loaded";
+            public const string PayerNotLoaded = "Messages/Payer_Not_Loaded";
+            public const string LessonNotLoaded = "Messages/Lesson_Not_Loaded";
+            public const string BillNotLoaded = "Messages/Bill_Not_Loaded";
+            public const string SpecificationNotLoaded = "Messages/Specification_Not_Loaded";
+            public const string TipValidation = "Messages/Tip_Validation";
+            public const string SelectStudentValidation = "Messages/Student_Selection_Validation";
+            public const string SelectServiceValidation = "Messages/Service_Selection_Validation";
+            public const string LessonNameValidation = "Messages/Lesson_Name_Validation";
+            public const string ServiceNameValidation = "Messages/Service_Name_Validation";
+            public const string PersonNameValidation = "Messages/Person_Name_Validation";
+            public const string SpecificationNameValidation = "Message/Specification_Name_Validation";
+            public const string DurationValidation = "Messages/Duration_Validation";
+            public const string DurationValueValidation = "Messages/Duration_Value_Validation";
+            public const string PriceValidation = "Messages/Price_Validation";
+            public const string FrequencyValidation = "Messages/Frequency_Validation";
+            public const string LessonPaidValidation = "Messages/Lesson_Paid_Validation";
+            public const string LessonBillValidation = "Messages/Lesson_Bill_Validation";
+            public const string ChangePaymentError = "Messages/Change_Payment_Error";
+            public const string MarkPaid = "Messages/Mark_Paid_Success";
+            public const string LessonsMarkPaid = "Messages/Lessons_Mark_Paid_Success";
+            public const string MarkPaidReason = "Messages/Mark_Paid_Reason";
+            public const string MarkUnpaid = "Messages/Mark_Unpaid_Success";
+            public const string LessonsMarkUnpaid = "Messages/Lessons_Mark_Unpaid_Success";
+            public const string MarkUnpaidReason = "Messages/Mark_Unpaid_Reason";
+            public const string BillFolderReason = "Messages/Billing_Folder_Reason";
+            public const string Price = "Messages/Price";
+            public const string PricePerHour = "Messages/PricePerHour";
+        }
+
+        public static class Billing
+        {
+            public const string StateError = "Messages/State_Bill_Error";
+            public const string LoadError = "Messages/Load_Bill_Error";
+            public const string LoadLessonsError = "Messages/Load_Lessons_Error";
+            public const string PayerSelectedReason = "Messages/Payer_Selected_Reason";
+            public const string LoadLessonsSuccess = "Messages/Load_Lessons_Success";
+            public const string LoadBillLessonsError = "Messages/Load_Bill_Lessons_Error";
+            public const string BillSelectedReason = "Messages/Bill_Selected_Reason";
+            public const string LoadBillLessonsSuccess = "Messages/Load_Bill_Lessons_Success";
+            public const string RemoveBillLessonsError = "Messages/Remove_Bill_Lessons_Error";
+            public const string LessonsSelectedReason = "Messages/Lessons_Selected_Reason";
+            public const string RemoveBillLessonsSuccess = "Messages/Remove_Bill_Lessons_Success";
+            public const string DeleteBillError = "Messages/Delete_Bill_Error";
+            public const string DeleteBillSuccess = "Messages/Delete_Bill_Success";
+            public const string GenerateBillError = "Messages/Generate_Bill_Error";
+            public const string GenerateBillSuccess = "Messages/Generate_Bill_Success";
+            public const string PrintBillError = "Messages/Print_Bill_Error";
+            public const string EditBillError = "Messages/Edit_Bill_Error";
+            public const string EditBillSuccess = "Messages/Edit_Bill_Success";
+            public const string FilterBillError = "Messages/Filter_Bill_Error";
+            public const string CreateBillError = "Messages/Create_Bill_Error";
+            public const string CreateBillSuccess = "Messages/Create_Bill_Success";
+            public const string BillingFolderReason = "Messages/Billing_Folder_Reason";
+            public const string OpenFolder = "Messages/Open_Folder";
+            public const string CreateBillTitle = "Dialogs/CreateBillTitle";
+            public const string EditBillTitle = "Dialogs/EditBillTitle";
+            public const string NegativeTipValidation = "Messages/Bill_Negative_Tip_Validation";
+            public const string InvalidSequenceValidation = "Messages/Bill_Invalid_Sequence_Validation";
+            public const string InvalidIrpfValidation = "Messages/Bill_Invalid_Irpf_Validation";
+            public const string InvalidIvaValidation = "Messages/Bill_Invalid_Iva_Validation";
+            public const string NoLessonsValidation = "Messages/Bill_No_Lessons_Validation";
+            public const string SequenceTakenReason = "Messages/Bill_Sequence_Taken_Reason";
+            public const string Paid = "Messages/Paid";
+            public const string Unpaid = "Messages/Unpaid";
+            public const string Invoice = "Common/Invoice";
+            public const string Ticket = "Common/Ticket";
+        }
+
+        public static class Dashboard
+        {
+            public const string LoadError = "Messages/Load_Dashboard_Error";
+            public const string Income = "Messages/Dashboard_Income";
+            public const string TotalAmount = "Messages/Dashboard_Total_Amount";
+            public const string Paid = "Messages/Paid";
+            public const string Unpaid = "Messages/Unpaid";
+            public const string New = "Messages/New";
+        }
+
+        public static class Lessons
+        {
+            public const string AddError = "Messages/Add_Lesson_Error";
+            public const string AddSuccess = "Messages/Add_Lesson_Success";
+            public const string LoadError = "Messages/Load_Lesson_Error";
+            public const string LoadSuccess = "Messages/Load_Lesson_Success";
+            public const string DeleteError = "Messages/Delete_Lesson_Error";
+            public const string LessonAssigned = "Messages/LessonIsAssigned";
+            public const string DeleteSuccess = "Messages/Delete_Lesson_Success";
+            public const string EditError = "Messages/Edit_Lesson_Error";
+            public const string EditSuccess = "Messages/Edit_Lesson_Success";
+            public const string ClearFiltersError = "Messages/Clear Filters_Error";
+            public const string EditTitle = "Message/Edit_Lesson";
+            public const string NewTitle = "Message/New_Lesson";
+        }
+
+        public static class Payers
+        {
+            public const string LoadError = "Messages/Load_Payers_Error";
+            public const string LoadSuccess = "Messages/Load_Payers_Success";
+            public const string AddError = "Messages/Add_Payer_Error";
+            public const string AddSuccess = "Messages/Add_Payer_Success";
+            public const string DeleteError = "Messages/Delete_Payer_Error";
+            public const string AssociatedStudentReason = "Messages/Associated_Student_Reason";
+            public const string DeleteSuccess = "Messages/Delete_Payer_Success";
+            public const string EditError = "Messages/Edit_Payer_Error";
+            public const string EditSuccess = "Messages/Edit_Payer_Success";
+            public const string NewTitle = "Common/CreatePayer";
+            public const string EditTitle = "Common/EditPayer";
+        }
+
+        public static class Proposal
+        {
+            public const string LoadError = "Messages/Load_Proposal_Error";
+            public const string GenerateError = "Messages/Generate_Proposal_Error";
+            public const string GenerateSuccess = "Messages/Generate_Proposal_Success";
+            public const string Week = "Message/Week";
+            public const string Month = "Message/Month";
+            public const string Times = "Message/Times";
+            public const string Sessions = "Message/Sessions";
+        }
+
+        public static class Services
+        {
+            public const string LoadError = "Message/Load_Services_Error";
+            public const string AddError = "Message/Add_Service_Error";
+            public const string RepeatedServiceReason = "Message/Service_Repeated_Reason";
+            public const string AddSuccess = "Message/Add_Service_Success";
+            public const string DeleteError = "Message/Delete_Service_Error";
+            public const string DeleteSuccess = "Message/Delete_Service_Success";
+            public const string EditError = "Message/Edit_Service_Error";
+            public const string EditSuccess = "Message/Edit_Service_Success";
+            public const string NewTitle = "Common/CreateService";
+            public const string EditTitle = "Common/EditService";
+        }
+
+        public static class Settings
+        {
+            public const string PriceRoundingDisabled = "Settings/PriceRoundingDisabled";
+            public const string PriceRoundingExample = "Settings/PriceRoundingExample";
+            public const string SaveSettingsError = "Messages/Save_Settings_Error";
+            public const string SaveSettingsSuccess = "Messages/Save_Settings_Success";
+            public const string DeleteSettingsError = "Messages/Delete_Settings_Error";
+            public const string DeleteSettingsSuccess = "Messages/Delete_Settings_Success";
+            public const string DeleteDatabaseError = "Messages/Delete_Database_Error";
+            public const string DeleteDatabaseSuccess = "Messages/Delete_Database_Success";
+            public const string AddDummyDataSuccess = "Messages/Add_Dummy_Data_Success";
+            public const string DeleteArchiveError = "Messages/Delete_Archive_Error";
+            public const string DeleteArchiveSuccess = "Messages/Delete_Archive_Success";
+            public const string ImportDatabaseError = "Messages/Import_Database_Error";
+            public const string ImportDatabaseSuccess = "Messages/Import_Database_Success";
+            public const string ImportArchiveError = "Messages/Import_Archive_Error";
+            public const string ImportArchiveSuccess = "Messages/Import_Archive_Success";
+            public const string ExportDatabaseError = "Messages/Export_Database_Error";
+            public const string ExportDatabaseSuccess = "Messages/Export_Database_Success";
+            public const string ExportArchiveError = "Messages/Export_Archive_Error";
+            public const string ExportArchiveSuccess = "Messages/Export_Archive_Success";
+            public const string ArchiveError = "Messages/Archive_Error";
+            public const string ArchiveSuccess = "Messages/Archive_Success";
+            public const string RetrieveArchiveError = "Messages/Retrieve_Archive_Error";
+            public const string RetrieveArchiveSuccess = "Messages/Retrieve_Archive_Success";
+            public const string ExportHeader = "Messages/Settings_Export_Header";
+            public const string ExportDate = "Messages/Settings_Export_Date";
+            public const string ExportResults = "Messages/Settings_Export_Results";
+            public const string ExportServices = "Messages/Settings_Export_Services";
+            public const string ExportPayers = "Messages/Settings_Export_Payers";
+            public const string ExportStudents = "Messages/Settings_Export_Students";
+            public const string ExportSpecifications = "Messages/Settings_Export_Specifications";
+            public const string ExportLessons = "Messages/Settings_Export_Lessons";
+            public const string ExportInvoices = "Messages/Settings_Export_Invoices";
+            public const string NoFileReason = "Messages/No_File_Reason";
+            public const string NoDirectoryReason = "Messages/No_Directory_Reason";
+            public const string CSVUsedReason = "Messages/CSV_Used_Reason";
+            public const string BackupFolderReason = "Messages/Backup_Folder_Reason";
+            public const string PayerSelectionReason = "Messages/Payer_Selection_Reason";
+        }
+
+        public static class Specifications
+        {
+            public const string EditTitle = "Message/Edit_Specification";
+            public const string NewTitle = "Message/New_Specification";
+            public const string NameValidation = "Message/Specification_Name_Validation";
+            public const string SaveError = "Message/Save_Specification_Error";
+            public const string EditError = "Message/Edit_Specification_Error";
+            public const string EditServiceError = "Message/Edit_Specification_Service_Error";
+            public const string LoadError = "Message/Load_Specification_Error";
+            public const string LoadSuccess = "Message/Load_Specification_Success";
+            public const string RefreshError = "Message/Refresh_Specification_Error";
+            public const string AddSpecError = "Message/Add_Specification_Error";
+            public const string AddSpecSuccess = "Message/Add_Specification_Success";
+            public const string DeleteError = "Message/Delete_Specification_Error";
+            public const string DeleteSuccess = "Message/Delete_Specification_Success";
+            public const string EditSuccess = "Message/Edit_Specification_Success";
+            public const string CreateLessonError = "Message/Create_Lesson_Specification_Error";
+            public const string CreateLessonSuccess = "Message/Create_Lesson_Specification_Success";
+        }
+
+        public static class Students
+        {
+            public const string LoadError = "Messages/Load_Students_Error";
+            public const string LoadSuccess = "Messages/Load_Students_Success";
+            public const string AddError = "Messages/Add_Student_Error";
+            public const string AddSuccess = "Messages/Add_Student_Success";
+            public const string AddExtra = "Messages/Add_Student_Extra";
+            public const string DeleteError = "Messages/Delete_Student_Error";
+            public const string DeleteSuccess = "Messages/Delete_Student_Success";
+            public const string EditError = "Messages/Edit_Student_Error";
+            public const string EditSuccess = "Messages/Edit_Student_Success";
+            public const string NewTitle = "Common/CreateStudent";
+            public const string EditTitle = "Common/EditStudent";
+            public const string SelectPayerValidation = "Messages/Payer_Selection_Reason";
+        }
+    }
+}

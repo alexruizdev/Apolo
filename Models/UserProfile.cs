@@ -10,7 +10,13 @@ namespace Models
     public class PriceRoundingOption
     {
         public string DisplayName { get; set; } = string.Empty;
-        public double Value { get; set; }
+        public decimal Value { get; set; }
+    }
+    public class CurrencyOption
+    {
+        public string DisplayName { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
+        public string Symbol { get; set; } = string.Empty;
     }
     public sealed class UserProfile
     {
@@ -25,7 +31,8 @@ namespace Models
         public string Email { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string BankAccount { get; set; } = string.Empty;
-        public double IvaPercent { get; set; } = 0;
+        public decimal IvaPercent { get; set; } = 0;
+        public decimal IrpfPercent { get; set; } = 0;
         public string BillingFolder { get; set; } = string.Empty;
 
         public bool ShowIvaDisclaimer { get; set; } = false;
@@ -47,21 +54,19 @@ namespace Models
         public bool ShowTicketDurationColumn { get; set; } = true;
         public bool ShowTicketPriceColumn { get; set; } = true;
 
-        public double TravelAllowance { get; set; } = 0;
-        public double WeekendFee { get; set; } = 0;
+        public decimal TravelAllowance { get; set; } = 0;
+        public decimal WeekendFee { get; set; } = 0;
         public string BackupFolder { get; set; } = string.Empty;
         public bool ShowProposalCancellationPolicy { get; set; } = true;
         public string ProposalCancellationPolicyTitle { get; set; } = string.Empty;
         public List<PolicySectionItem> ProposalCancellationPolicyItems { get; set; } = [];
 
         public bool DeveloperMode { get; set; } = false;
-        public double PriceRounding { get; set; } = 0.5;
+        public decimal PriceRounding { get; set; } = 0.5m;
+        public string Currency { get; set; } = CurrencyHelper.DefaultCurrencyCode;
 
     }
-}
 
-namespace Apolo.Services
-{
     public interface IUserProfileService
     {
         Task<UserProfile> LoadProfileAsync();

@@ -13,7 +13,7 @@ namespace PDF
     public interface IWriter
     {
         public void GenerateInvoice(string invoiceName, PayerSummary payer, IEnumerable<LessonLine> lessons,
-            UserProfile user, string filename, string dateText);
+            UserProfile user, string filename, string dateText, decimal irpfPercent = 0m, decimal? ivaPercent = null);
         public void GenerateTicket(string ticketName, PayerSummary payer, IEnumerable<LessonLine> lessons,
             UserProfile user, string filename, string dateText);
     }
@@ -68,7 +68,7 @@ namespace PDF
                         {
                             c.Item().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(4).Row(r => {
                                 r.RelativeItem().Text("Base Price");
-                                r.ConstantItem(80).Text($"{_report.RawBasePrice:C}").AlignRight();
+                                r.ConstantItem(80).Text(CurrencyHelper.Format(_report.RawBasePrice, _report.Currency)).AlignRight();
                             });
                         }
 
@@ -76,7 +76,7 @@ namespace PDF
                         {
                             c.Item().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(4).Row(r => {
                                 r.RelativeItem().Text("Weekend / Holiday Fee");
-                                r.ConstantItem(80).Text($"+ {_report.WeekendFeeApplied:C}").AlignRight().FontColor(Colors.Orange.Darken2);
+                                r.ConstantItem(80).Text($"+ {CurrencyHelper.Format(_report.WeekendFeeApplied, _report.Currency)}").AlignRight().FontColor(Colors.Orange.Darken2);
                             });
                         }
 
@@ -92,7 +92,7 @@ namespace PDF
                         {
                             c.Item().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(4).Row(r => {
                                 r.RelativeItem().Text("Subtotal").Bold();
-                                r.ConstantItem(80).Text($"{_report.Subtotal:C}").AlignRight().Bold();
+                                r.ConstantItem(80).Text(CurrencyHelper.Format(_report.Subtotal, _report.Currency)).AlignRight().Bold();
                             });
                         }
 
@@ -100,13 +100,13 @@ namespace PDF
                         {
                             c.Item().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(4).Row(r => {
                                 r.RelativeItem().Text("Travel Allowance (In-Person)");
-                                r.ConstantItem(80).Text($"+ {_report.TravelAllowanceApplied:C}").AlignRight();
+                                r.ConstantItem(80).Text($"+ {CurrencyHelper.Format(_report.TravelAllowanceApplied, _report.Currency)}").AlignRight();
                             });
                         }
 
                         c.Item().Background(Colors.Green.Lighten5).Padding(6).Row(r => {
                             r.RelativeItem().Text("Final Session Cost").Bold().FontColor(Colors.Green.Darken3);
-                            r.ConstantItem(80).Text($"{_report.PricePerSession:C}").AlignRight().Bold().FontColor(Colors.Green.Darken3);
+                            r.ConstantItem(80).Text(CurrencyHelper.Format(_report.PricePerSession, _report.Currency)).AlignRight().Bold().FontColor(Colors.Green.Darken3);
                         });
                     });
 
@@ -116,7 +116,7 @@ namespace PDF
                     row.RelativeItem(0.9f).Background(Colors.Blue.Lighten5).Padding(16).CornerRadius(6).Column(c =>
                     {
                         c.Item().Text("REQUESTED PLAN TOTAL").FontSize(10).Bold().FontColor(Colors.Blue.Darken3);
-                        c.Item().PaddingTop(4).Text($"{_report.BudgetRequested.TotalPricePerMonth:C}").FontSize(24).Bold().FontColor(Colors.Blue.Darken3);
+                        c.Item().PaddingTop(4).Text(CurrencyHelper.Format(_report.BudgetRequested.TotalPricePerMonth, _report.Currency)).FontSize(24).Bold().FontColor(Colors.Blue.Darken3);
                         c.Item().Text("estimated cost per month").FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
 
                         c.Item().PaddingTop(12).BorderTop(1).BorderColor(Colors.Blue.Lighten3);
@@ -139,7 +139,7 @@ namespace PDF
                         row.RelativeItem().Border(1).BorderColor(Colors.Grey.Lighten2).Padding(10).Column(c =>
                         {
                             c.Item().Text(_report.BudgetMinus.Label).Bold().FontSize(10).FontColor(Colors.Orange.Darken3);
-                            c.Item().PaddingTop(4).Text($"{_report.BudgetMinus.TotalPricePerMonth:C} /month").FontSize(13).Bold();
+                            c.Item().PaddingTop(4).Text($"{CurrencyHelper.Format(_report.BudgetMinus.TotalPricePerMonth, _report.Currency)} /month").FontSize(13).Bold();
                             c.Item().Text($"{_report.BudgetMinus.Frequency} session(s) / {frequencyStr}").FontSize(9).FontColor(Colors.Grey.Darken1);
                             if (_report.BudgetRequested.Unit == FrequencyUnit.PerWeek)
                                 c.Item().Text($"({_report.BudgetMinus.SessionsPerMonth:F1} total/month)").FontSize(9).FontColor(Colors.Grey.Darken1);
@@ -151,7 +151,7 @@ namespace PDF
                         row.RelativeItem().Border(2).BorderColor(Colors.Blue.Darken1).Padding(10).Column(c =>
                         {
                             c.Item().Text("Target Setup").Bold().FontSize(10).FontColor(Colors.Blue.Darken2);
-                            c.Item().PaddingTop(4).Text($"{_report.BudgetRequested.TotalPricePerMonth:C} /month").FontSize(13).Bold();
+                            c.Item().PaddingTop(4).Text($"{CurrencyHelper.Format(_report.BudgetRequested.TotalPricePerMonth, _report.Currency)} /month").FontSize(13).Bold();
                             c.Item().Text($"{_report.BudgetRequested.Frequency} session(s) / {frequencyStr}").FontSize(9).FontColor(Colors.Grey.Darken1);
                             if (_report.BudgetRequested.Unit == FrequencyUnit.PerWeek)
                                 c.Item().Text($"({_report.BudgetRequested.SessionsPerMonth:F1} total/month)").FontSize(9).FontColor(Colors.Grey.Darken1);
@@ -163,7 +163,7 @@ namespace PDF
                         row.RelativeItem().Border(1).BorderColor(Colors.Grey.Lighten2).Padding(10).Column(c =>
                         {
                             c.Item().Text(_report.BudgetPlus.Label).Bold().FontSize(10).FontColor(Colors.Green.Darken3);
-                            c.Item().PaddingTop(4).Text($"{_report.BudgetPlus.TotalPricePerMonth:C} /month").FontSize(13).Bold();
+                            c.Item().PaddingTop(4).Text($"{CurrencyHelper.Format(_report.BudgetPlus.TotalPricePerMonth, _report.Currency)} /month").FontSize(13).Bold();
                             c.Item().Text($"{_report.BudgetPlus.Frequency} session(s) / {frequencyStr}").FontSize(9).FontColor(Colors.Grey.Darken1);
                             if (_report.BudgetRequested.Unit == FrequencyUnit.PerWeek)
                                 c.Item().Text($"({_report.BudgetPlus.SessionsPerMonth:F1} total/month)").FontSize(9).FontColor(Colors.Grey.Darken1);
@@ -190,11 +190,11 @@ namespace PDF
 
                         // Row Modality Framework
                         table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(6).Text(_report.AlternativeTravel.Label);
-                        table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(6).Text($"{_report.AlternativeTravel.TotalPricePerMonth:C}").AlignRight();
+                        table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(6).Text(CurrencyHelper.Format(_report.AlternativeTravel.TotalPricePerMonth, _report.Currency)).AlignRight();
 
                         // Row Calendar Framework
                         table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(6).Text(_report.AlternativeFee.Label);
-                        table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(6).Text($"{_report.AlternativeFee.TotalPricePerMonth:C}").AlignRight();
+                        table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten3).Padding(6).Text(CurrencyHelper.Format(_report.AlternativeFee.TotalPricePerMonth, _report.Currency)).AlignRight();
                     });
                 }
 
@@ -290,20 +290,32 @@ namespace PDF
             doc.GeneratePdf(filename);
         }
     }
-    public class Writer(Apolo.Services.IStringLocalizer loc) : IWriter
+    public class Writer(IStringLocalizer loc) : IWriter
     {
+        public static (decimal SubTotal, decimal IvaAmount, decimal IrpfAmount, decimal Total) CalculateInvoiceTotals(
+            decimal subTotal, decimal ivaPercent, decimal irpfPercent)
+        {
+            decimal ivaAmount = Math.Round(subTotal * ivaPercent / 100m, 2, MidpointRounding.AwayFromZero);
+            decimal irpfAmount = irpfPercent > 0
+                ? Math.Round(subTotal * irpfPercent / 100m, 2, MidpointRounding.AwayFromZero)
+                : 0m;
+            decimal total = subTotal + ivaAmount - irpfAmount;
+            return (subTotal, ivaAmount, irpfAmount, total);
+        }
+
         public void GenerateInvoice(string invoiceName, PayerSummary payer, IEnumerable<LessonLine> lessons, 
-            UserProfile user, string filename, string dateText)
+            UserProfile user, string filename, string dateText, decimal irpfPercent = 0m, decimal? ivaPercent = null)
         {
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
-            var culture = new CultureInfo("es-ES");
+            var culture = CurrencyHelper.GetNumberFormat(user.Currency);
 
             var list = lessons.ToArray();
-            decimal subTotal = list.Sum(l => l.FinalPrice);
-            decimal ivaPercent = (decimal)user.IvaPercent;
-            decimal ivaAmount = Math.Round(subTotal * ivaPercent / 100m, 2, MidpointRounding.AwayFromZero);
-            var total = subTotal + ivaAmount;
+            decimal effectiveIvaPercent = ivaPercent ?? user.IvaPercent;
+            var (subTotal, ivaAmount, irpfAmount, total) = CalculateInvoiceTotals(
+                list.Sum(l => l.FinalPrice),
+                effectiveIvaPercent,
+                irpfPercent);
 
             var doc = Document.Create(container =>
             {
@@ -352,7 +364,7 @@ namespace PDF
                                 if (!string.IsNullOrWhiteSpace(payer.Zip) || !string.IsNullOrWhiteSpace(payer.City))
                                     c.Item().Text($"{payer.Zip} {payer.City}".Trim());
                                 if (!string.IsNullOrWhiteSpace(payer.TaxId))
-                                    c.Item().Text($"CIF/NIF: {user.TaxId}");
+                                    c.Item().Text($"CIF/NIF: {payer.TaxId}");
                             });
                         });
 
@@ -387,7 +399,15 @@ namespace PDF
                                 foreach (var l in list)
                                 {
                                     if (user.ShowInvoiceDateColumn) t.Cell().PaddingVertical(4).Text(l.Date.ToString("dd-MM-yyyy"));
-                                    if (user.ShowInvoiceConceptColumn) t.Cell().PaddingVertical(4).Text(l.Name);
+                                    if (user.ShowInvoiceConceptColumn)
+                                    {
+                                        t.Cell().PaddingVertical(4).Column(c =>
+                                        {
+                                            c.Item().Text(l.Name);
+                                            if (l.IsLateCancellation)
+                                                c.Item().Text(loc.Get("Invoice/LateCancellation")).FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
+                                        });
+                                    }
                                     if (user.ShowInvoiceStudentColumn) t.Cell().PaddingVertical(4).Text(l.StudentName);
                                     if (user.ShowInvoiceDurationColumn) t.Cell().PaddingVertical(4).Text(l.DurationMinutes.HasValue ? $"{l.DurationMinutes.Value} min" : "-");
                                     if (user.ShowInvoicePriceColumn) t.Cell().PaddingVertical(4).AlignRight().Text(l.FinalPrice.ToString("C", culture));
@@ -413,10 +433,17 @@ namespace PDF
 
                                 t.Cell().AlignRight().Text($"SUBTOTAL:");
                                 t.Cell().AlignRight().Text(subTotal.ToString("C", culture));
-                                t.Cell().AlignRight().Text(user.ShowIvaDisclaimer && ivaPercent == 0 ? "IVA*:" : "IVA:");
-                                t.Cell().AlignRight().Text($"{ivaPercent:0}%");
+                                t.Cell().AlignRight().Text(user.ShowIvaDisclaimer && effectiveIvaPercent == 0 ? "IVA*:" : "IVA:");
+                                t.Cell().AlignRight().Text($"{effectiveIvaPercent:0}%");
                                 t.Cell().AlignRight().Text($"IVA amount:");
                                 t.Cell().AlignRight().Text(ivaAmount.ToString("C", culture));
+                                if (irpfPercent > 0)
+                                {
+                                    t.Cell().AlignRight().Text($"IRPF:");
+                                    t.Cell().AlignRight().Text($"{irpfPercent:0}%");
+                                    t.Cell().AlignRight().Text($"IRPF amount:");
+                                    t.Cell().AlignRight().Text((-irpfAmount).ToString("C", culture));
+                                }
                                 t.Cell().AlignRight().PaddingBottom(8).Text($"TOTAL:").SemiBold();
                                 t.Cell().AlignRight().Text(total.ToString("C", culture)).SemiBold();
                             });
@@ -424,7 +451,7 @@ namespace PDF
 
                         col.Item().Height(15);
 
-                        if (user.ShowIvaDisclaimer && ivaPercent == 0)
+                        if (user.ShowIvaDisclaimer && effectiveIvaPercent == 0)
                         {
                             col.Item().Text("*Factura exenta de IVA Artículo 20 Uno 10º de la Ley 37/1992 de 28 de diciembre del Impuesto sobre el Valor Añadido.")
                             .Italic().FontSize(10);
@@ -455,7 +482,7 @@ namespace PDF
         {
             QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
-            var culture = new CultureInfo("es-ES");
+            var culture = CurrencyHelper.GetNumberFormat(user.Currency);
 
             var list = lessons.ToArray();
             decimal total = list.Sum(l => l.FinalPrice); // No taxes, just the direct sum
@@ -515,7 +542,15 @@ namespace PDF
                                 foreach (var l in list)
                                 {
                                     if (user.ShowTicketDateColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.Date.ToString("dd-MM-yyyy"));
-                                    if (user.ShowTicketConceptColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.Name);
+                                    if (user.ShowTicketConceptColumn)
+                                    {
+                                        t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Column(c =>
+                                        {
+                                            c.Item().Text(l.Name);
+                                            if (l.IsLateCancellation)
+                                                c.Item().Text(loc.Get("Invoice/LateCancellation")).FontSize(9).Italic().FontColor(Colors.Grey.Darken1);
+                                        });
+                                    }
                                     if (user.ShowTicketStudentColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.StudentName);
                                     if (user.ShowTicketDurationColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).Text(l.DurationMinutes.HasValue ? $"{l.DurationMinutes.Value} min" : "-");
                                     if (user.ShowTicketPriceColumn) t.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(6).PaddingHorizontal(5).AlignRight().Text(l.FinalPrice.ToString("C", culture));

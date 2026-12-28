@@ -1,4 +1,4 @@
-﻿using Models;
+using Models;
 using Repository;
 
 namespace Apolo.Tests.Data
@@ -54,9 +54,18 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task UpdateAsync_ModifiesAllFieldsSuccessfully()
         {
-
             // Act
-            await _repository.UpdateAsync(_data.Specifications[0].Id, _data.Services[1].Id, "New Name", 90, 75.5m, true, false);
+            var specToUpdate = new Specification
+            {
+                Id = _data.Specifications[0].Id,
+                ServiceId = _data.Services[1].Id,
+                Name = "New Name",
+                DurationMinutes = 90,
+                Price = 75.5m,
+                IsOnline = true,
+                IsWeekendOrHoliday = false
+            };
+            await _repository.UpdateAsync(specToUpdate);
 
             // Assert
             var updated = await _context.Specifications.FindAsync([_data.Specifications[0].Id], cancellationToken: TestContext.CancellationToken);
@@ -75,7 +84,17 @@ namespace Apolo.Tests.Data
             // Act & Assert
             await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(async () =>
             {
-                await _repository.UpdateAsync(_data.Specifications[0].Id, Guid.NewGuid(), "New Name", 90, 75.5m, true, false);
+                var spec = new Specification
+                {
+                    Id = _data.Specifications[0].Id,
+                    ServiceId = Guid.NewGuid(),
+                    Name = "New Name",
+                    DurationMinutes = 90,
+                    Price = 75.5m,
+                    IsOnline = true,
+                    IsWeekendOrHoliday = false
+                };
+                await _repository.UpdateAsync(spec);
             });
         }
 
@@ -85,7 +104,17 @@ namespace Apolo.Tests.Data
             // Act & Assert
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(async () =>
             {
-                await _repository.UpdateAsync(Guid.NewGuid(), Guid.NewGuid(), "New Name", 90, 75.5m, true, false);
+                var spec = new Specification
+                {
+                    Id = Guid.NewGuid(),
+                    ServiceId = Guid.NewGuid(),
+                    Name = "New Name",
+                    DurationMinutes = 90,
+                    Price = 75.5m,
+                    IsOnline = true,
+                    IsWeekendOrHoliday = false
+                };
+                await _repository.UpdateAsync(spec);
             });
 
             // Verify the message contains the specific text we expect

@@ -37,7 +37,7 @@ namespace Repository
         Task<IEnumerable<SpecificationSummary>> GetSpecificationsAsync();
         Task<IEnumerable<SpecificationOption>> GetSpecificationsForStudentAsync(IEnumerable<Guid> studentsIds);
         Task DeleteAsync(Guid id);
-        Task UpdateAsync(Guid id, Guid serviceId, string name, int duration, decimal? price, bool isOnline, bool isWeekend);
+        Task UpdateAsync(Specification s);
         Task IncrementUsageAsync(Guid id);
     }
 
@@ -48,14 +48,8 @@ namespace Repository
             bool? isPaid, 
             DateOnly? startDate,
             DateOnly? endDate);
-        Task<Lesson> AddLessonAsync(DateOnly date, string name, bool isPaid, Guid studentId,
-            Guid? billingDocumentId, bool isPricePerHour, int? duration, decimal basePrice,
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip, string? notes,
-            decimal priceRounding = 0.5m);
-        Task<Lesson> UpdateLesson(Guid id, DateOnly date, string name,
-            bool isPricePerHour, int? duration, decimal pricePerStudent,
-            bool isOnline, decimal travelAllowance, bool isWeekendOrHoliday, decimal weekendFee, decimal tip, string? note,
-            decimal priceRounding = 0.5m);
+        Task AddLessonAsync(Lesson l);
+        Task UpdateLesson(Lesson l);
         Task UpdateLessonsPayment(IEnumerable<Guid> lessonsIds, bool isPaid);
         Task DeleteAsync(Guid id);
         Task UnassignBillToLessons(IEnumerable<Guid> lessonsIds);
@@ -65,12 +59,28 @@ namespace Repository
     {
         Task<IEnumerable<LessonLine>> GetUnbilledLessonsAsync(Guid payerId);
         Task<IEnumerable<LessonLine>> GetLessonsFromBillAsync(Guid billId);
-        Task<BillingDocument> CreateBillAsync(Guid payerId, List<Guid> ids, DocumentType type, DateTime newDate);
+        Task<BillingDocument> CreateBillAsync(Guid payerId, List<Guid> ids, DocumentType type, DateTime newDate, decimal tip = 0m, int? sequence = null, decimal irpfPercent = 0m, decimal ivaPercent = 0m);
+        Task<int> GetNextSequenceNumberAsync(DocumentType type, int year);
         Task DeleteAsync(Guid id);
         Task<IEnumerable<BillingDocument>> GetBillSuggestionsAsync(string searchTerm);
-        Task<BillingDocument> EditAsync(Guid id, DocumentType type, int sequence, DateTime newDate);
+        Task<BillingDocument> EditAsync(Guid id, DocumentType type, int sequence, DateTime newDate, decimal tip = 0m, decimal irpfPercent = 0m, decimal ivaPercent = 0m);
+        Task<BillingDocument> UpdateBillAsync(
+            Guid id,
+            DocumentType type,
+            int sequence,
+            DateTime newDate,
+            decimal tip,
+            decimal irpfPercent,
+            decimal ivaPercent,
+            List<Guid> removedLessonIds,
+            List<Guid> addedLessonIds,
+            List<Guid> markPaidIds,
+            List<Guid> markUnpaidIds);
         Task<BillingDocument> GetBill(Guid id);
         Task<IEnumerable<BillingDocument>> AdvancedSearchBillsAsync(Guid? payerId, bool? isPaid, DateTime? startDate, DateTime? endDate);
+        Task<IEnumerable<BillSummary>> GetBillsAsync(string billName, string payerName, DocumentType? type, bool? isPaid, DateOnly? startDate, DateOnly? endDate);
+        Task<BillSummary?> GetBillSummaryAsync(Guid id);
+        Task AssignLessonsToBillAsync(Guid billId, List<Guid> lessonIds);
     }
 
     public interface IGeneralRepository

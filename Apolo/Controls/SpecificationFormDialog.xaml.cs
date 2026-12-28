@@ -1,4 +1,3 @@
-using Apolo.ViewModels;
 using Microsoft.UI.Xaml.Controls;
 using Models;
 using ViewModels;
@@ -8,15 +7,40 @@ namespace Apolo.Controls
     public sealed partial class SpecificationFormDialog : UserControl
     {
         public SpecificationFormViewModel ViewModel { get; }
-        public SpecificationFormDialog(SpecificationsViewModel parentVM)
+
+        public SpecificationFormDialog(SpecificationFormViewModel viewModel)
         {
             InitializeComponent();
-            ViewModel = new SpecificationFormViewModel(parentVM);
+            ViewModel = viewModel;
         }
-        public SpecificationFormDialog(SpecificationsViewModel parentVM, SpecificationSummary specification)
+
+        public SpecificationFormDialog(LessonsBaseViewModel parentVM)
+            : this(new SpecificationFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Students,
+                parentVM.Services))
         {
-            InitializeComponent();
-            ViewModel = new SpecificationFormViewModel(parentVM, specification);
+        }
+
+        public SpecificationFormDialog(LessonsBaseViewModel parentVM, SpecificationSummary specification)
+            : this(new SpecificationFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Students,
+                parentVM.Services,
+                specification))
+        {
+        }
+
+        public SpecificationFormDialog(LessonsBaseViewModel parentVM, SpecificationViewModel specification)
+            : this(new SpecificationFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Students,
+                parentVM.Services,
+                specification))
+        {
         }
         private void StudentBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
         {

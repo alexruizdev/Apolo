@@ -1,4 +1,3 @@
-using Apolo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Models;
@@ -34,44 +33,10 @@ namespace Apolo.ViewModels
         [ObservableProperty] private PriceRoundingOption _selectedPriceRounding;
         [ObservableProperty] private string _priceRoundingExample = string.Empty;
 
-        // Message
-        private static string Message_PriceRounding_Disabled => "Settings/PriceRoundingDisabled";
-        private static string Message_PriceRounding_Example => "Settings/PriceRoundingExample";
-        private static string Message_Save_Settings_Error => "Messages/Save_Settings_Error";
-        private static string Message_Save_Settings_Success => "Messages/Save_Settings_Success";
-        private static string Message_Delete_Settings_Error => "Messages/Delete_Settings_Error";
-        private static string Message_Delete_Settings_Success => "Messages/Delete_Settings_Success";
-        private static string Message_Delete_Database_Error => "Messages/Delete_Database_Error";
-        private static string Message_Delete_Database_Success => "Messages/Delete_Database_Success";
-        private static string Message_Add_Dummy_Data_Success => "Messages/Add_Dummy_Data_Success";
-        private static string Message_Delete_Archive_Error => "Messages/Delete_Archive_Error";
-        private static string Message_Delete_Archive_Success => "Messages/Delete_Archive_Success";
-        private static string Message_Import_Database_Error => "Messages/Import_Database_Error";
-        private static string Message_Import_Database_Success => "Messages/Import_Database_Success";
-        private static string Message_Import_Archive_Error => "Messages/Import_Archive_Error";
-        private static string Message_Import_Archive_Success => "Messages/Import_Archive_Success";
-        private static string Message_Export_Database_Error => "Messages/Export_Database_Error";
-        private static string Message_Export_Database_Success => "Messages/Export_Database_Success";
-        private static string Message_Export_Archive_Error => "Messages/Export_Archive_Error";
-        private static string Message_Export_Archive_Success => "Messages/Export_Archive_Success";
-        private static string Message_Archive_Error => "Messages/Archive_Error";
-        private static string Message_Archive_Success => "Messages/Archive_Success";
-        private static string Message_Retrieve_Archive_Error => "Messages/Retrieve_Archive_Error";
-        private static string Message_Retrieve_Archive_Success => "Messages/Retrieve_Archive_Success";
-        private static string Message_Export_Header => "Messages/Settings_Export_Header";
-        private static string Message_Export_Date => "Messages/Settings_Export_Date";
-        private static string Message_Export_Results => "Messages/Settings_Export_Results";
-        private static string Message_Export_Services => "Messages/Settings_Export_Services";
-        private static string Message_Export_Payers => "Messages/Settings_Export_Payers";
-        private static string Message_Export_Students => "Messages/Settings_Export_Students";
-        private static string Message_Export_Specifications => "Messages/Settings_Export_Specifications";
-        private static string Message_Export_Lessons => "Messages/Settings_Export_Lessons";
-        private static string Message_Export_Invoices => "Messages/Settings_Export_Invoices";
-        private static string Message_No_File_Reason => "Messages/No_File_Reason";
-        private static string Message_No_Directory_Reason => "Messages/No_Directory_Reason";
-        private static string Message_CSV_Used_Reason => "Messages/CSV_Used_Reason";
-        private static string Message_Backup_Folder_Reason => "Messages/Backup_Folder_Reason";
-        private static string Message_Payer_Selection_Reason => "Messages/Payer_Selection_Reason";
+        public ObservableCollection<CurrencyOption> Currencies { get; } = [.. CurrencyHelper.SupportedCurrencies];
+
+        [ObservableProperty] private CurrencyOption _selectedCurrency;
+
 
         public SettingsViewModel(IGeneralRepository repository, IUserProfileService userProfile,
             CSV.IReader CSVReader, CSV.IWriter CSVWriter, ILanguageService languageService, 
@@ -87,9 +52,11 @@ namespace Apolo.ViewModels
             SelectedLenguage = Languages.FirstOrDefault(l => l.Code == Profile.Language) ?? Languages.First();
 
             PopulatePriceRoundings();
-            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - Profile.PriceRounding) < 0.001)
-                ?? PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - 0.50) < 0.001)
+            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - Profile.PriceRounding) < 0.001m)
+                ?? PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - 0.50m) < 0.001m)
                 ?? PriceRoundings.First();
+            SelectedCurrency = Currencies.FirstOrDefault(c => c.Code == CurrencyHelper.NormalizeCode(Profile.Currency))
+                ?? Currencies.First();
             UpdatePriceRoundingExample();
         }
 
@@ -98,25 +65,31 @@ namespace Apolo.ViewModels
             UpdatePriceRoundingExample();
         }
 
+        partial void OnSelectedCurrencyChanged(CurrencyOption value)
+        {
+            UpdatePriceRoundingExample();
+        }
+
         private void UpdatePriceRoundingExample()
         {
             const decimal sample = 23.37m;
-            decimal step = (decimal)(SelectedPriceRounding?.Value ?? 0.5);
+            decimal step = SelectedPriceRounding?.Value ?? 0.5m;
             decimal rounded = Lesson.RoundPrice(sample, step);
-            string sampleFormatted = sample.ToString("C2", System.Globalization.CultureInfo.CurrentCulture);
-            string roundedFormatted = rounded.ToString("C2", System.Globalization.CultureInfo.CurrentCulture);
-            PriceRoundingExample = _loc.Get(Message_PriceRounding_Example, sampleFormatted, roundedFormatted);
+            string currencyCode = SelectedCurrency?.Code ?? Profile.Currency;
+            string sampleFormatted = CurrencyHelper.Format(sample, currencyCode);
+            string roundedFormatted = CurrencyHelper.Format(rounded, currencyCode);
+            PriceRoundingExample = _loc.Get(ResourceKeys.Settings.PriceRoundingExample, sampleFormatted, roundedFormatted);
         }
 
         private void PopulatePriceRoundings()
         {
             PriceRoundings.Clear();
-            PriceRoundings.Add(new PriceRoundingOption { DisplayName = _loc.Get(Message_PriceRounding_Disabled), Value = 0 });
-            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.05", Value = 0.05 });
-            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.10", Value = 0.10 });
-            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.25", Value = 0.25 });
-            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.50", Value = 0.50 });
-            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "1.00", Value = 1.00 });
+            PriceRoundings.Add(new PriceRoundingOption { DisplayName = _loc.Get(ResourceKeys.Settings.PriceRoundingDisabled), Value = 0 });
+            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.05", Value = 0.05m });
+            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.10", Value = 0.10m });
+            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.25", Value = 0.25m });
+            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "0.50", Value = 0.50m });
+            PriceRoundings.Add(new PriceRoundingOption { DisplayName = "1.00", Value = 1.00m });
         }
 
         [RelayCommand]
@@ -139,16 +112,11 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task SaveProfileAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Save_Settings_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.SaveSettingsError)) return;
 
             Profile.Language = SelectedLenguage.Code;
-            Profile.PriceRounding = SelectedPriceRounding?.Value ?? 0.5;
+            Profile.PriceRounding = SelectedPriceRounding?.Value ?? 0.5m;
+            Profile.Currency = SelectedCurrency?.Code ?? CurrencyHelper.DefaultCurrencyCode;
 
             await _userProfileService.SaveAsync(Profile.Export());
 
@@ -156,92 +124,72 @@ namespace Apolo.ViewModels
 
             var currentValue = SelectedPriceRounding?.Value ?? Profile.PriceRounding;
             PopulatePriceRoundings();
-            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - currentValue) < 0.001)
+            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - currentValue) < 0.001m)
                 ?? PriceRoundings.First();
             UpdatePriceRoundingExample();
 
-            SetExitFunction($"{_loc.Get(Message_Save_Settings_Success)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Settings.SaveSettingsSuccess)}.", InfoBarType.Success);
         }
 
         [RelayCommand]
         public async Task DeleteProfileAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Settings_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.DeleteSettingsError)) return;
 
             Profile = new UserSetting();
             SelectedLenguage = Languages.FirstOrDefault(l => l.Code == Profile.Language) ?? Languages.First();
-            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - Profile.PriceRounding) < 0.001)
-                ?? PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - 0.50) < 0.001)
+            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - Profile.PriceRounding) < 0.001m)
+                ?? PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - 0.50m) < 0.001m)
                 ?? PriceRoundings.First();
+            SelectedCurrency = Currencies.FirstOrDefault(c => c.Code == CurrencyHelper.NormalizeCode(Profile.Currency))
+                ?? Currencies.First();
             UpdatePriceRoundingExample();
 
             await _userProfileService.SaveAsync(Profile.Export());
 
-            SetExitFunction($"{_loc.Get(Message_Delete_Settings_Success)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Settings.DeleteSettingsSuccess)}.", InfoBarType.Success);
         }
 
         public override async Task RefreshProfileAsync()
         {
             await base.RefreshProfileAsync();
             SelectedLenguage = Languages.FirstOrDefault(l => l.Code == Profile.Language) ?? Languages.First();
-            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - Profile.PriceRounding) < 0.001)
-                ?? PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - 0.50) < 0.001)
+            SelectedPriceRounding = PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - Profile.PriceRounding) < 0.001m)
+                ?? PriceRoundings.FirstOrDefault(r => Math.Abs(r.Value - 0.50m) < 0.001m)
                 ?? PriceRoundings.First();
+            SelectedCurrency = Currencies.FirstOrDefault(c => c.Code == CurrencyHelper.NormalizeCode(Profile.Currency))
+                ?? Currencies.First();
             UpdatePriceRoundingExample();
         }
 
         public async Task AddDummyData()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Database_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.DeleteDatabaseError)) return;
 
             DummyData data = new();
 
             await _repository.ImportAllDataAsync(data.Services, data.Payers, data.Students, data.Specifications, data.Lessons, data.Bills);
             await _repository.ImportArchiveAsync(data.ArchivePayers, data.ArchiveStudents, data.ArchiveLessons, data.ArchiveBills);
 
-            SetExitFunction($"{_loc.Get(Message_Add_Dummy_Data_Success)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Settings.AddDummyDataSuccess)}.", InfoBarType.Success);
         }
 
         public async Task ClearDatabaseAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Database_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.DeleteDatabaseError)) return;
 
             await _repository.ClearDatabaseAsync();
 
-            SetExitFunction($"{_loc.Get(Message_Delete_Database_Success)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Settings.DeleteDatabaseSuccess)}.", InfoBarType.Success);
         }
 
         public async Task ClearArchiveAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Archive_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.DeleteArchiveError)) return;
 
             await _repository.ClearArchiveAsync();
 
-            SetExitFunction($"{_loc.Get(Message_Delete_Archive_Success)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Settings.DeleteArchiveSuccess)}.", InfoBarType.Success);
         }
 
         public async Task<string> GenerateExportSummary(string folderPath,
@@ -256,17 +204,17 @@ namespace Apolo.ViewModels
             // 2. Build the content using a StringBuilder
             StringBuilder sb = new();
             sb.AppendLine("===========================================");
-            sb.AppendLine($"       APOLO APP - {_loc.Get(Message_Export_Header)}          ");
+            sb.AppendLine($"       APOLO APP - {_loc.Get(ResourceKeys.Settings.ExportHeader)}          ");
             sb.AppendLine("===========================================");
-            sb.AppendLine($"{_loc.Get(Message_Export_Date)}: {DateTime.Now:f}");
+            sb.AppendLine($"{_loc.Get(ResourceKeys.Settings.ExportDate)}: {DateTime.Now:f}");
             sb.AppendLine();
-            sb.AppendLine($"{_loc.Get(Message_Export_Results)}:");
-            sb.AppendLine($"- {_loc.Get(Message_Export_Services)}: {serviceCount}");
-            sb.AppendLine($"- {_loc.Get(Message_Export_Payers)}: {payerCount}");
-            sb.AppendLine($"- {_loc.Get(Message_Export_Students)}: {studentCount}");
-            sb.AppendLine($"- {_loc.Get(Message_Export_Specifications)}: {specificationCount}");
-            sb.AppendLine($"- {_loc.Get(Message_Export_Lessons)}: {lessonCount}");
-            sb.AppendLine($"- {_loc.Get(Message_Export_Invoices)}: {invoiceCount}");
+            sb.AppendLine($"{_loc.Get(ResourceKeys.Settings.ExportResults)}:");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportServices)}: {serviceCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportPayers)}: {payerCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportStudents)}: {studentCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportSpecifications)}: {specificationCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportLessons)}: {lessonCount}");
+            sb.AppendLine($"- {_loc.Get(ResourceKeys.Settings.ExportInvoices)}: {invoiceCount}");
             sb.AppendLine();
             sb.AppendLine("===========================================");
 
@@ -278,24 +226,18 @@ namespace Apolo.ViewModels
 
         public async Task ImportDatabaseFromCSV(string file)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Import_Database_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.ImportDatabaseError)) return;
 
             if (string.IsNullOrWhiteSpace(file))
             {
-                SetExitFunction($"{_loc.Get(Message_Import_Database_Error)}: {_loc.Get(Message_No_File_Reason)}.", InfoBarType.Warning);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportDatabaseError)}: {_loc.Get(ResourceKeys.Settings.NoFileReason)}.", InfoBarType.Warning);
                 return;
             }
 
             var root = Path.GetDirectoryName(file);
             if (!Directory.Exists(root))
             {
-                SetExitFunction($"{_loc.Get(Message_Import_Database_Error)}: {_loc.Get(Message_No_Directory_Reason, root ?? string.Empty)}.", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportDatabaseError)}: {_loc.Get(ResourceKeys.Settings.NoDirectoryReason, root ?? string.Empty)}.", InfoBarType.Error);
                 return;
             }
 
@@ -327,41 +269,35 @@ namespace Apolo.ViewModels
                 string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}",
                     ts.Hours, ts.Minutes, ts.Seconds);
 
-                SetExitFunction($"{_loc.Get(Message_Import_Database_Success, elapsedTime, path)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportDatabaseSuccess, elapsedTime, path)}.", InfoBarType.Success);
             }
             catch (IOException ex)
             {
                 Log.Warning(ex, "Failed to import from CSV due to file lock.");
-                SetExitFunction($"{_loc.Get(Message_Import_Database_Error)}:{_loc.Get(Message_CSV_Used_Reason)}.", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportDatabaseError)}:{_loc.Get(ResourceKeys.Settings.CSVUsedReason)}.", InfoBarType.Error);
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "An unexpected error occurred during CSV import.");
-                SetExitFunction($"{_loc.Get(Message_Import_Database_Error)}: {ex.Message}", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportDatabaseError)}: {ex.Message}", InfoBarType.Error);
             }
 
         }
 
         public async Task ImportArchiveFromCSV(string file)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Import_Archive_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.ImportArchiveError)) return;
 
             if (string.IsNullOrWhiteSpace(file))
             {
-                SetExitFunction($"{_loc.Get(Message_Import_Archive_Error)}: {_loc.Get(Message_No_File_Reason)}.", InfoBarType.Warning);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportArchiveError)}: {_loc.Get(ResourceKeys.Settings.NoFileReason)}.", InfoBarType.Warning);
                 return;
             }
 
             var root = Path.GetDirectoryName(file);
             if (!Directory.Exists(root))
             {
-                SetExitFunction($"{_loc.Get(Message_Import_Archive_Error)}: {_loc.Get(Message_No_Directory_Reason, root ?? string.Empty)}.", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportArchiveError)}: {_loc.Get(ResourceKeys.Settings.NoDirectoryReason, root ?? string.Empty)}.", InfoBarType.Error);
                 return;
             }
 
@@ -392,33 +328,27 @@ namespace Apolo.ViewModels
                 string elapsedTime = String.Format("{0:00}:{1:00}:{2:00}",
                     ts.Hours, ts.Minutes, ts.Seconds);
 
-                SetExitFunction($"{_loc.Get(Message_Import_Archive_Success, elapsedTime, path)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportArchiveSuccess, elapsedTime, path)}.", InfoBarType.Success);
             }
             catch (IOException ex)
             {
                 Log.Warning(ex, "Failed to import from CSV due to file lock.");
-                SetExitFunction($"{_loc.Get(Message_Import_Archive_Error)}:{_loc.Get(Message_CSV_Used_Reason)}.", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportArchiveError)}:{_loc.Get(ResourceKeys.Settings.CSVUsedReason)}.", InfoBarType.Error);
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "An unexpected error occurred during CSV import.");
-                SetExitFunction($"{_loc.Get(Message_Import_Archive_Error)}: {ex.Message}", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ImportArchiveError)}: {ex.Message}", InfoBarType.Error);
             }
         }
 
         public async Task ExportArchiveToCSV(string installedPath)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Export_Database_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.ExportDatabaseError)) return;
 
             if (!Directory.Exists(Profile.BackupFolder))
             {
-                SetExitFunction($"{_loc.Get(Message_Export_Database_Error)}: {_loc.Get(Message_Backup_Folder_Reason)}.", InfoBarType.Warning);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ExportDatabaseError)}: {_loc.Get(ResourceKeys.Settings.BackupFolderReason)}.", InfoBarType.Warning);
                 return;
             }
 
@@ -436,28 +366,22 @@ namespace Apolo.ViewModels
                 string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}",
                     ts.Hours, ts.Minutes, ts.Seconds);
 
-                SetExitFunction($"{_loc.Get(Message_Export_Database_Success, elapsedTime, Profile.BackupFolder)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ExportDatabaseSuccess, elapsedTime, Profile.BackupFolder)}.", InfoBarType.Success);
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "An unexpected error occurred during CSV export.");
-                SetExitFunction($"{_loc.Get(Message_Export_Database_Error)}: {ex.Message}", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ExportDatabaseError)}: {ex.Message}", InfoBarType.Error);
             }
         }
 
         public async Task ExportDatabaseToCSV()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Export_Archive_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.ExportArchiveError)) return;
 
             if (!Directory.Exists(Profile.BackupFolder))
             {
-                SetExitFunction($"{_loc.Get(Message_Export_Archive_Error)}: {_loc.Get(Message_Backup_Folder_Reason)}.", InfoBarType.Warning);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ExportArchiveError)}: {_loc.Get(ResourceKeys.Settings.BackupFolderReason)}.", InfoBarType.Warning);
                 return;
             }
 
@@ -473,12 +397,12 @@ namespace Apolo.ViewModels
                 string elapsedTime = string.Format("{0:00}:{1:00}:{2:00}",
                     ts.Hours, ts.Minutes, ts.Seconds);
 
-                SetExitFunction($"{_loc.Get(Message_Export_Archive_Success, elapsedTime, Profile.BackupFolder)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ExportArchiveSuccess, elapsedTime, Profile.BackupFolder)}.", InfoBarType.Success);
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "An unexpected error occurred during CSV export.");
-                SetExitFunction($"{_loc.Get(Message_Export_Archive_Error)}: {ex.Message}", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ExportArchiveError)}: {ex.Message}", InfoBarType.Error);
             }
 
         }
@@ -489,24 +413,18 @@ namespace Apolo.ViewModels
 
         public async Task ArchiveOldData(List<Guid> payersIds)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Archive_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.ArchiveError)) return;
 
             if (payersIds.Count == 0)
             {
-                SetExitFunction($"{_loc.Get(Message_Archive_Error)}: {_loc.Get(Message_Payer_Selection_Reason)}.", InfoBarType.Info);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ArchiveError)}: {_loc.Get(ResourceKeys.Settings.PayerSelectionReason)}.", InfoBarType.Info);
                 return;
             }
 
             try
             {
                 await _repository.ArchiveOldDataAsync(payersIds);
-                SetExitFunction($"{_loc.Get(Message_Archive_Success)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.ArchiveSuccess)}.", InfoBarType.Success);
             }
             catch (Exception ex) 
             {
@@ -516,24 +434,18 @@ namespace Apolo.ViewModels
 
         public async Task RetrieveDataFromArchive(List<Guid> payersIds)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Retrieve_Archive_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Settings.RetrieveArchiveError)) return;
 
             if (payersIds.Count == 0)
             {
-                SetExitFunction($"{_loc.Get(Message_Retrieve_Archive_Error)}: {_loc.Get(Message_Payer_Selection_Reason)}.", InfoBarType.Info);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.RetrieveArchiveError)}: {_loc.Get(ResourceKeys.Settings.PayerSelectionReason)}.", InfoBarType.Info);
                 return;
             }
 
             try
             {
                 await _repository.RetrieveDataFromArchiveAsync(payersIds);
-                SetExitFunction($"{_loc.Get(Message_Retrieve_Archive_Success)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Settings.RetrieveArchiveSuccess)}.", InfoBarType.Success);
             }
             catch (Exception ex)
             {
