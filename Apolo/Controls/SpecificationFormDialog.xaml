@@ -99,7 +99,7 @@
                             <TextBlock Text="{x:Bind ViewModel.PriceHeader, Mode=OneWay}"
                                        Style="{ThemeResource BodyTextBlockStyle}"
                                        Margin="0,0,0,4" />
-                            <NumberBox PlaceholderText="0.00"
+                            <NumberBox PlaceholderText="{x:Bind ViewModel.Specification.ServicePrice, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                        Style="{StaticResource PriceNumberBox}"
                                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                        Value="{x:Bind ViewModel.Specification.Price, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
