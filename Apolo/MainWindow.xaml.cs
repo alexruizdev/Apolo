@@ -4,8 +4,6 @@ using Apolo.ViewModels;
 using Apolo.Views;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.UI.Composition;
-using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
@@ -22,7 +20,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using ViewModels;
-using WinRT;
 
 namespace Apolo
 {
@@ -89,14 +86,11 @@ namespace Apolo
         public Visibility GetActionButtonVisibility(string? text) =>
             string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
 
-        MicaController? _mica;
-        SystemBackdropConfiguration? _config;
         private bool _hasCheckedUnpaidSessions;
 
         public MainWindow()
         {
             InitializeComponent();
-            TrySetMicaBackdrop();
             ExtendsContentIntoTitleBar = true;
             Loc.LanguageChanged += Loc_LanguageChanged;
             RootFrame.Navigated += RootFrame_Navigated;
@@ -165,23 +159,6 @@ namespace Apolo
                 // Restore the original cache size
                 RootFrame.CacheSize = oldCacheSize;
             }
-        }
-
-        bool TrySetMicaBackdrop()
-        {
-            if (!MicaController.IsSupported())
-                return false;
-
-            _config = new SystemBackdropConfiguration
-            {
-                IsInputActive = true,
-                Theme = SystemBackdropTheme.Default
-            };
-
-            _mica = new MicaController();
-            _mica.AddSystemBackdropTarget(this.As<ICompositionSupportsSystemBackdrop>());
-            _mica.SetSystemBackdropConfiguration(_config);
-            return true;
         }
 
         private async void Window_Activated(object sender, WindowActivatedEventArgs e)
