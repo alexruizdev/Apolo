@@ -479,6 +479,21 @@
   <data name="Messages/Dashboard_Total_Amount" xml:space="preserve">
     <value>Total Amount</value>
   </data>
+  <data name="Messages/Dashboard_Hours_Per_Week" xml:space="preserve">
+    <value>{0:F1} h/week</value>
+  </data>
+  <data name="Messages/Dashboard_Yearly_Hours_Average" xml:space="preserve">
+    <value>Year avg: {0:F1} h/week</value>
+  </data>
+  <data name="Messages/Dashboard_Effective_Hourly_Rate" xml:space="preserve">
+    <value>{0}/h</value>
+  </data>
+  <data name="Messages/Dashboard_Yearly_Hourly_Rate_Average" xml:space="preserve">
+    <value>Year avg: {0}/h</value>
+  </data>
+  <data name="Messages/Dashboard_Late_Cancellation_Detail" xml:space="preserve">
+    <value>{0} of {1} sessions</value>
+  </data>
   <data name="Messages/Paid" xml:space="preserve">
     <value>Paid</value>
   </data>
@@ -1090,6 +1105,21 @@
   </data>
   <data name="Dashboard/SessionsSelectedMonth.Text" xml:space="preserve">
     <value>Sessions (Selected Month)</value>
+  </data>
+  <data name="Dashboard/TipsSelectedMonth.Text" xml:space="preserve">
+    <value>Tips (Selected Month)</value>
+  </data>
+  <data name="Dashboard/HoursWorkedPerWeek.Text" xml:space="preserve">
+    <value>Hours Worked / Week (Selected Month)</value>
+  </data>
+  <data name="Dashboard/EffectiveHourlyRate.Text" xml:space="preserve">
+    <value>Effective Hourly Rate (Selected Month)</value>
+  </data>
+  <data name="Dashboard/LateCancellationRate.Text" xml:space="preserve">
+    <value>Late Cancellation Rate (Selected Month)</value>
+  </data>
+  <data name="Dashboard/RevenueByServiceSelectedMonth.Text" xml:space="preserve">
+    <value>Revenue by Service (Selected Month)</value>
   </data>
   <data name="Dashboard/IncomesPerYearComparison.Text" xml:space="preserve">
     <value>Incomes per Year Comparison</value>

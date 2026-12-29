@@ -12,6 +12,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -99,7 +100,78 @@
                 </StackPanel>
             </Border>
         </Grid>
-        <ScrollViewer Grid.Row="2"
+
+        <Grid Grid.Row="2"
+              ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Tips (selected month) -->
+            <Border Grid.Column="0" Style="{StaticResource MetricBorder}">
+                <StackPanel>
+                    <TextBlock x:Uid="Dashboard/TipsSelectedMonth"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.CurrentMonthTips, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
+                               Style="{StaticResource TitleTextBlockStyle}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Hours worked per week (selected month) and yearly average -->
+            <Border Grid.Column="1" Style="{StaticResource MetricBorder}">
+                <StackPanel>
+                    <TextBlock x:Uid="Dashboard/HoursWorkedPerWeek"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.MonthlyHoursPerWeekText, Mode=OneWay}"
+                               Style="{StaticResource TitleTextBlockStyle}"
+                               Margin="0,4,0,0" />
+                    <TextBlock Text="{x:Bind ViewModel.YearlyAverageHoursPerWeekText, Mode=OneWay}"
+                               Style="{StaticResource BaseTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Effective hourly rate (selected month) and yearly average -->
+            <Border Grid.Column="2" Style="{StaticResource MetricBorder}">
+                <StackPanel>
+                    <TextBlock x:Uid="Dashboard/EffectiveHourlyRate"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.EffectiveHourlyRateText, Mode=OneWay}"
+                               Style="{StaticResource TitleTextBlockStyle}"
+                               Margin="0,4,0,0" />
+                    <TextBlock Text="{x:Bind ViewModel.YearlyEffectiveHourlyRateText, Mode=OneWay}"
+                               Style="{StaticResource BaseTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Late cancellation rate (selected month) -->
+            <Border Grid.Column="3" Style="{StaticResource MetricBorder}">
+                <StackPanel>
+                    <TextBlock x:Uid="Dashboard/LateCancellationRate"
+                               Style="{StaticResource BodyStrongTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.LateCancellationRateText, Mode=OneWay}"
+                               Style="{StaticResource TitleTextBlockStyle}"
+                               Margin="0,4,0,0" />
+                    <TextBlock Text="{x:Bind ViewModel.LateCancellationDetailText, Mode=OneWay}"
+                               Style="{StaticResource BaseTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <ScrollViewer Grid.Row="3"
                       VerticalScrollMode="Enabled"
                       VerticalScrollBarVisibility="Hidden">
             <Grid Grid.Row="2"
@@ -153,7 +225,7 @@
                 
                 <!--Top 5 payers-->
                 <Border Grid.Row="1"
-                        Grid.ColumnSpan="2"
+                        Grid.Column="0"
                         Height="400"
                         Style="{StaticResource MetricBorder}">
                     <Grid>
@@ -168,6 +240,24 @@
                                             Series="{x:Bind ViewModel.TopPayersSeries, Mode=OneWay}"
                                             XAxes="{ Binding TopPayersYAxes}"
                                             YAxes="{ Binding TopPayersXAxes}" />
+                    </Grid>
+                </Border>
+
+                <!--Revenue by service-->
+                <Border Grid.Row="1"
+                        Grid.Column="1"
+                        Height="400"
+                        Style="{StaticResource MetricBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Uid="Dashboard/RevenueByServiceSelectedMonth"
+                                   Style="{StaticResource SubtitleTextBlockStyle}"
+                                   Margin="0,0,0,12" />
+                        <lvc:PieChart Grid.Row="1"
+                                      Series="{x:Bind ViewModel.RevenueByServiceSeries, Mode=OneWay}" />
                     </Grid>
                 </Border>
             </Grid>

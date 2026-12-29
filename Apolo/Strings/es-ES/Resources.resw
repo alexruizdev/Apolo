@@ -461,6 +461,21 @@
     <data name="Messages/Dashboard_Total_Amount" xml:space="preserve">
         <value>Cuantía Total</value>
     </data>
+    <data name="Messages/Dashboard_Hours_Per_Week" xml:space="preserve">
+        <value>{0:F1} h/semana</value>
+    </data>
+    <data name="Messages/Dashboard_Yearly_Hours_Average" xml:space="preserve">
+        <value>Media anual: {0:F1} h/semana</value>
+    </data>
+    <data name="Messages/Dashboard_Effective_Hourly_Rate" xml:space="preserve">
+        <value>{0}/h</value>
+    </data>
+    <data name="Messages/Dashboard_Yearly_Hourly_Rate_Average" xml:space="preserve">
+        <value>Media anual: {0}/h</value>
+    </data>
+    <data name="Messages/Dashboard_Late_Cancellation_Detail" xml:space="preserve">
+        <value>{0} de {1} sesiones</value>
+    </data>
     <data name="Messages/Paid" xml:space="preserve">
         <value>Pagado</value>
     </data>
@@ -1072,6 +1087,21 @@
     </data>
     <data name="Dashboard/SessionsSelectedMonth.Text" xml:space="preserve">
         <value>Sesiones (mes seleccionado)</value>
+    </data>
+    <data name="Dashboard/TipsSelectedMonth.Text" xml:space="preserve">
+        <value>Propinas (mes seleccionado)</value>
+    </data>
+    <data name="Dashboard/HoursWorkedPerWeek.Text" xml:space="preserve">
+        <value>Horas trabajadas / semana (mes seleccionado)</value>
+    </data>
+    <data name="Dashboard/EffectiveHourlyRate.Text" xml:space="preserve">
+        <value>Tarifa horaria efectiva (mes seleccionado)</value>
+    </data>
+    <data name="Dashboard/LateCancellationRate.Text" xml:space="preserve">
+        <value>Tasa de cancelación tardía (mes seleccionado)</value>
+    </data>
+    <data name="Dashboard/RevenueByServiceSelectedMonth.Text" xml:space="preserve">
+        <value>Ingresos por servicio (mes seleccionado)</value>
     </data>
     <data name="Dashboard/IncomesPerYearComparison.Text" xml:space="preserve">
         <value>Comparación de ingresos por año</value>

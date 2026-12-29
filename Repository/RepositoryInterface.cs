@@ -115,9 +115,14 @@ namespace Repository
     {
         Task<decimal> GetTotalUnpaidAmountAsync();
         Task<decimal> GetMonthlyEarningsAsync(int year, int month);
+        Task<decimal> GetMonthlyTipsAsync(int year, int month);
         Task<int> GetMonthlySessionCountAsync(int year, int month);
+        Task<int> GetLateCancellationCountThisMonthAsync(int year, int month);
+        Task<decimal> GetMonthlyHoursWorkedAsync(int year, int month);
+        Task<decimal> GetYearlyHoursWorkedAsync(int year);
         Task<List<decimal>> GetYearlyIncomeTrendAsync(int year);
         Task<Dictionary<string, decimal>> GetTopPayersThisMonthAsync(int year, int month, int limit = 5);
+        Task<Dictionary<string, decimal>> GetRevenueByServiceThisMonthAsync(int year, int month);
         Task<(int Paid, int Unpaid)> GetPaidVsUnpaidCountThisMonthAsync(int year, int month);
     }
 }

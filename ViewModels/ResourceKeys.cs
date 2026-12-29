@@ -80,6 +80,11 @@ namespace ViewModels
             public const string LoadError = "Messages/Load_Dashboard_Error";
             public const string Income = "Messages/Dashboard_Income";
             public const string TotalAmount = "Messages/Dashboard_Total_Amount";
+            public const string HoursPerWeekFormat = "Messages/Dashboard_Hours_Per_Week";
+            public const string YearlyHoursAverage = "Messages/Dashboard_Yearly_Hours_Average";
+            public const string EffectiveHourlyRateFormat = "Messages/Dashboard_Effective_Hourly_Rate";
+            public const string YearlyHourlyRateAverage = "Messages/Dashboard_Yearly_Hourly_Rate_Average";
+            public const string LateCancellationDetail = "Messages/Dashboard_Late_Cancellation_Detail";
             public const string Paid = "Messages/Paid";
             public const string Unpaid = "Messages/Unpaid";
             public const string New = "Messages/New";
