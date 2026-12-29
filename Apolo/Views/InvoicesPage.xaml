@@ -2,60 +2,29 @@
 <Page x:Class="Apolo.Views.InvoicesPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:local="using:Apolo.Views"
-      xmlns:vm="using:Apolo.ViewModels"
-      xmlns:m="using:Models"
-      x:Name="PageRoot">
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:vm="using:ViewModels"
+      mc:Ignorable="d"
+      Loaded="Page_Loaded">
 
     <Grid Style="{StaticResource MainGridStyle}">
-
         <VisualStateManager.VisualStateGroups>
-            <VisualStateGroup x:Name="AdaptiveStates">
-                <!-- Narrow State -->
+            <VisualStateGroup>
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="700" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="FilterSplitView.DisplayMode" Value="Inline" />
+                    </VisualState.Setters>
+                </VisualState>
                 <VisualState x:Name="NarrowState">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <!-- Existing SplitView Setters -->
-                        <Setter Target="ConfigSplitView.DisplayMode"
-                                Value="Overlay" />
-                        <Setter Target="SidebarToggle.IsChecked"
-                                Value="False" />
-
-                        <!-- Header Responsive Setters -->
-                        <Setter Target="HeaderContextPanel.(Grid.Row)"
-                                Value="1" />
-                        <Setter Target="HeaderContextPanel.(Grid.Column)"
-                                Value="0" />
-                        <Setter Target="HeaderContextPanel.(Grid.ColumnSpan)"
-                                Value="3" />
-                        <Setter Target="HeaderContextPanel.HorizontalAlignment"
-                                Value="Left" />
-                        <Setter Target="HeaderContextPanel.Margin"
-                                Value="0,12,0,0" />
-                        <Setter Target="HeaderContextPanel.Orientation"
-                                Value="Vertical" />
-                        <Setter Target="ContextSeparator.Visibility"
-                                Value="Collapsed" />
-                        <Setter Target="SidebarToggleText.Visibility"
-                                Value="Collapsed" />
-                    </VisualState.Setters>
-                </VisualState>
-
-                <!-- Wide State -->
-                <VisualState x:Name="WideState">
-                    <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="850" />
-                    </VisualState.StateTriggers>
-                    <VisualState.Setters>
-                        <!-- Existing SplitView Setters -->
-                        <Setter Target="ConfigSplitView.DisplayMode"
-                                Value="Inline" />
-                        <Setter Target="SidebarToggle.IsChecked"
-                                Value="True" />
-
-                        <!-- Header stays in its default horizontal state -->
+                        <Setter Target="FilterSplitView.DisplayMode" Value="Overlay" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -66,293 +35,257 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Grid.Row="0"
-              VerticalAlignment="Center"
-              Margin="0,0,0,16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+        <!-- HEADER -->
+        <Grid Grid.Row="0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- 1. Page Title -->
             <TextBlock Grid.Column="0"
-                       x:Uid="Title/Invoicing"
-                       Style="{ThemeResource TitleLargeTextBlockStyle}" 
-                       VerticalAlignment="Top"/>
+                       x:Uid="Invoices/Title"
+                       Style="{ThemeResource TitleTextBlockStyle}"
+                       VerticalAlignment="Center" />
 
-            <!-- 2. Adaptive Context Area (Bill Info & Totals) -->
-            <!-- On Wide: Sits in Column 1, right-aligned. On Narrow: Wraps to Row 1 -->
-            <StackPanel x:Name="HeaderContextPanel"
-                        Grid.Row="0"
-                        Grid.Column="1"
+            <StackPanel Grid.Column="1"
                         Orientation="Horizontal"
-                        VerticalAlignment="Center"
-                        HorizontalAlignment="Right"
-                        Margin="16,0,16,0"
-                        Spacing="16">
+                        Spacing="8"
+                        VerticalAlignment="Center">
 
-                <!-- Active Bill Info -->
-                <StackPanel Orientation="Horizontal"
-                            Spacing="8"
-                            VerticalAlignment="Center"
-                            Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock Style="{ThemeResource BodyTextBlockStyle}">
-                        <Run x:Uid="Common/ActiveBill"
-                                Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                        <Run Text="{x:Bind ViewModel.Bill.Name, Mode=OneWay}"
-                                FontWeight="SemiBold"
-                                Foreground="{ThemeResource SystemAccentColor}" />
-                    </TextBlock>
-                    <TextBlock Text="|"
-                               Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                    <TextBlock Text="{x:Bind ViewModel.Bill.Date, Mode=OneWay}"
-                               Style="{ThemeResource BodyTextBlockStyle}"
-                               FontWeight="SemiBold" />
-                </StackPanel>
+                <Button x:Uid="Buttons/ClearFilters"
+                        Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                        Visibility="{x:Bind ViewModel.AreFiltersActive, Mode=OneWay}" />
 
-                <!-- Vertical Separator (Hides on mobile) -->
-                <Border x:Name="ContextSeparator"
-                        Width="1"
-                        Background="{ThemeResource SystemControlForegroundBaseMediumBrush}"
-                        Margin="0,4"
-                        Opacity="0.5"
-                        Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                <Button Command="{x:Bind ViewModel.ToggleFilterPanelCommand}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+                        <FontIcon Glyph="&#xE71C;"
+                                  FontSize="14" />
+                        <TextBlock x:Uid="Common/Filters" />
+                    </StackPanel>
+                </Button>
 
-                <!-- Summaries / Totals -->
-                <StackPanel Orientation="Horizontal"
-                            Spacing="10"
-                            VerticalAlignment="Center">
-
-                    <!-- Included the checkbox directly next to the selected total for quick access -->
-                    <CheckBox x:Name="SelectAllCheckBox"
-                              x:Uid="Buttons/SelectAll"
-                              AutomationProperties.AutomationId="Invoices.SelectAll"
-                              IsThreeState="True"
-                              IsChecked="{x:Bind ViewModel.SelectionState, Mode=TwoWay}"
-                              Margin="0" />
-
-                    <TextBlock Style="{ThemeResource BodyTextBlockStyle}"
-                               VerticalAlignment="Center">
-                        <Run x:Uid="Common/Selected" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                            <Run Text="{x:Bind ViewModel.TotalSelected, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}" FontWeight="Bold" />
-                    </TextBlock>
-                    <TextBlock Style="{ThemeResource BodyTextBlockStyle}"
-                               VerticalAlignment="Center">
-                         <Run x:Uid="Common/TotalAll" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
-                             <Run Text="{x:Bind ViewModel.TotalAll, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}" FontWeight="Bold" />
-                    </TextBlock>
-                </StackPanel>
+                <AppBarButton x:Uid="Buttons/New"
+                              Icon="Add"
+                              LabelPosition="Collapsed"
+                              Click="NewBill_Click" />
             </StackPanel>
-
-            <!-- 3. Toggle Button -->
-            <ToggleButton x:Name="SidebarToggle"
-                          Grid.Row="0"
-                          Grid.Column="2"
-                          AutomationProperties.AutomationId="Invoices.ConfigurePaneToggle"
-                          IsChecked="{x:Bind ViewModel.IsConfigPaneOpen, Mode=TwoWay}"
-                          VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal"
-                            Spacing="8">
-                    <SymbolIcon Symbol="Setting" />
-                    <TextBlock x:Name="SidebarToggleText"
-                               Text="{x:Bind local:InvoicesPage.ConfigureBillText}" />
-                </StackPanel>
-            </ToggleButton>
         </Grid>
 
-        <Grid Grid.Row="1">
-            <SplitView x:Name="ConfigSplitView"
-                       PanePlacement="Left"
-                       OpenPaneLength="340"
-                       DisplayMode="Inline"
-                       IsPaneOpen="{x:Bind ViewModel.IsConfigPaneOpen, Mode=TwoWay}">
+        <!-- CONTENT WITH FILTER PANE -->
+        <SplitView x:Name="FilterSplitView"
+                   Grid.Row="1"
+                   PanePlacement="Right"
+                   OpenPaneLength="300"
+                   IsPaneOpen="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
 
-                <SplitView.Pane>
-                    <Border Style="{StaticResource OverlayPaneBorderStyle}">
-                        <ScrollViewer Padding="16">
-                            <StackPanel Spacing="10">
+            <SplitView.Pane>
+                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+                        BorderThickness="1,0,0,0"
+                        Padding="16">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="14">
+                            <TextBlock x:Uid="Common/FilterResults"
+                                       Style="{ThemeResource SubtitleTextBlockStyle}" />
 
-                                <StackPanel Style="{StaticResource CardPanelStyle}">
-                                    <TextBlock x:Uid="Common/NewInvoice"
-                                               Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                    <ComboBox x:Name="PayerComboBox"
-                                              x:Uid="Common/Payer"
-                                              AutomationProperties.AutomationId="Invoices.Payer"
-                                              ItemsSource="{x:Bind ViewModel.Payers, Mode=OneWay}"
-                                              SelectedValuePath="Id"
-                                              DisplayMemberPath="FullName"
-                                              SelectedValue="{x:Bind ViewModel.SelectedPayerId, Mode=TwoWay}"
-                                              HorizontalAlignment="Stretch" />
-                                    <Button x:Uid="Buttons/LoadLessons"
-                                            AutomationProperties.AutomationId="Invoices.LoadLessons"
-                                            Click="LoadForPayer_Click"
-                                            Style="{ThemeResource AccentButtonStyle}"
-                                            IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                            Margin="0,8,0,0" />
-                                </StackPanel>
+                            <TextBox x:Uid="Common/SearchBill"
+                                     Text="{x:Bind ViewModel.FilterBillName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                                <StackPanel Style="{StaticResource CardPanelStyle}">
-                                    <TextBlock x:Uid="Common/EditBill"
-                                               Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                    <AutoSuggestBox x:Name="SearchBillBox"
-                                                    x:Uid="Common/SearchBill"
-                                                    AutomationProperties.AutomationId="Invoices.SearchBill"
-                                                    PlaceholderText="{x:Bind local:InvoicesPage.SearchBillPlaceholderText}"
-                                                    Text="{x:Bind ViewModel.SearchBillText, Mode=TwoWay}"
-                                                    ItemsSource="{x:Bind ViewModel.BillSuggestions, Mode=OneWay}"
-                                                    DisplayMemberPath="DocumentNumber"
-                                                    TextMemberPath="DocumentNumber"
-                                                    UpdateTextOnSelect="True"
-                                                    TextChanged="BillSearch_TextChanged"
-                                                    SuggestionChosen="BillSearch_SuggestionChosen"
-                                                    HorizontalAlignment="Stretch" />
-                                    <Button x:Uid="Buttons/LoadBill"
-                                            AutomationProperties.AutomationId="Invoices.LoadBill"
-                                            Click="LoadForBill_Click"
-                                            Style="{ThemeResource AccentButtonStyle}"
-                                            IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                            Margin="0,8,0,0" />
+                            <TextBox x:Uid="Common/Payer"
+                                     Text="{x:Bind ViewModel.FilterPayerName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                                    <TextBlock x:Uid="Common/AdvancedSearch" Text="Advanced Search"
-                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                               Margin="0,16,0,8" />
-                                    <ComboBox x:Uid="Common/Payer"
-                                              AutomationProperties.AutomationId="Invoices.AdvancedSearchPayer"
-                                              ItemsSource="{x:Bind ViewModel.AllPayers, Mode=OneWay}"
-                                              SelectedValuePath="Id"
-                                              DisplayMemberPath="FullName"
-                                              SelectedValue="{x:Bind ViewModel.FilterPayerId, Mode=TwoWay}"
-                                              HorizontalAlignment="Stretch"
-                                              Margin="0,0,0,8" />
-                                    <ComboBox x:Uid="Common/PaymentStatus"
-                                              SelectedIndex="{x:Bind ViewModel.FilterPaymentStatusIndex, Mode=TwoWay}"
-                                              HorizontalAlignment="Stretch"
-                                              Margin="0,0,0,8">
-                                        <ComboBoxItem x:Uid="Buttons/PaymentOption_All" />
-                                        <ComboBoxItem x:Uid="Buttons/PaymentOption_Paid" />
-                                        <ComboBoxItem x:Uid="Buttons/PaymentOption_Unpaid" />
-                                    </ComboBox>
-                                    <CalendarDatePicker x:Uid="Common/StartDate"
-                                                        FirstDayOfWeek="Monday"
-                                                        Date="{x:Bind ViewModel.FilterStartDate, Mode=TwoWay}"
-                                                        HorizontalAlignment="Stretch"
-                                                        Margin="0,0,0,8" />
-                                    <CalendarDatePicker x:Uid="Common/EndDate"
-                                                        FirstDayOfWeek="Monday"
-                                                        Date="{x:Bind ViewModel.FilterEndDate, Mode=TwoWay}"
-                                                        HorizontalAlignment="Stretch"
-                                                        Margin="0,0,0,8" />
-                                    
-                                    <Button x:Uid="Buttons/Apply_Filters"
-                                            Command="{x:Bind ViewModel.FilterBillsCommand}"
-                                            IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}"
-                                            Margin="0,0,0,16" />
+                            <ComboBox x:Uid="Invoices/DocumentTypeFilter"
+                                      HorizontalAlignment="Stretch"
+                                      SelectedIndex="{x:Bind ViewModel.SelectedDocumentTypeIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Invoices/AllTypes" />
+                                <ComboBoxItem x:Uid="Invoices/InvoiceType" />
+                                <ComboBoxItem x:Uid="Invoices/TicketType" />
+                            </ComboBox>
 
-                                    <ListView ItemsSource="{x:Bind ViewModel.AdvancedSearchResults, Mode=OneWay}"
-                                              SelectionChanged="AdvancedSearchList_SelectionChanged"
-                                              MaxHeight="200"
-                                              Margin="0,0,0,8">
-                                        <ListView.ItemTemplate>
-                                            <DataTemplate x:DataType="m:BillingDocument">
-                                                <StackPanel Padding="4">
-                                                    <TextBlock Text="{x:Bind DocumentNumber}" FontWeight="SemiBold" />
-                                                    <TextBlock Text="{x:Bind Payer.FullName}" Style="{ThemeResource CaptionTextBlockStyle}" />
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ListView.ItemTemplate>
-                                    </ListView>
-                                </StackPanel>
+                            <ComboBox x:Uid="Common/PaymentStatus"
+                                      HorizontalAlignment="Stretch"
+                                      SelectedIndex="{x:Bind ViewModel.SelectedPaymentStatusIndex, Mode=TwoWay}">
+                                <ComboBoxItem x:Uid="Common/AllStatuses" />
+                                <ComboBoxItem x:Uid="Common/OnlyPaid" />
+                                <ComboBoxItem x:Uid="Common/OnlyUnpaid" />
+                            </ComboBox>
 
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Border>
-                </SplitView.Pane>
+                            <CalendarDatePicker x:Uid="Common/StartDate"
+                                                FirstDayOfWeek="Monday"
+                                                IsTodayHighlighted="True"
+                                                HorizontalAlignment="Stretch"
+                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                                Date="{x:Bind ViewModel.FilterStartDate, Mode=TwoWay}" />
 
-                <SplitView.Content>
-                    <Grid RowSpacing="12">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
+                            <CalendarDatePicker x:Uid="Common/EndDate"
+                                                FirstDayOfWeek="Monday"
+                                                IsTodayHighlighted="True"
+                                                HorizontalAlignment="Stretch"
+                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                                Date="{x:Bind ViewModel.FilterEndDate, Mode=TwoWay}" />
 
-                <CommandBar Grid.Row="0" DefaultLabelPosition="Right" Background="Transparent" HorizontalAlignment="Left">
-                    <AppBarButton x:Uid="Buttons/MarkPaid" AutomationProperties.AutomationId="Invoices.MarkPaid" Icon="Accept" Click="MarkPaid_Click" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}" />
-                    <AppBarButton x:Uid="Buttons/MarkUnpaid" AutomationProperties.AutomationId="Invoices.MarkUnpaid" Icon="Undo" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Click="MarkUnpaid_Click" IsEnabled="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource InverseBooleanConverter}}" />
-                    <AppBarButton x:Uid="Buttons/Remove" AutomationProperties.AutomationId="Invoices.RemoveLessons" Icon="Remove" Click="RemoveLesson_Click" Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                    <AppBarSeparator />
-                    <AppBarButton x:Uid="Buttons/New" AutomationProperties.AutomationId="Invoices.CreateBill" Icon="Document" Click="CreateBill_Click" Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}" />
-                    <AppBarSeparator />
-                    <AppBarButton x:Uid="Buttons/Edit" AutomationProperties.AutomationId="Invoices.EditBill" Icon="Edit" Click="EditBill_Click" Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                    <AppBarButton x:Uid="Buttons/ExportPdf" AutomationProperties.AutomationId="Invoices.ExportPdf" Icon="Print" Command="{x:Bind ViewModel.PrintDocumentCommand}" Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                    <AppBarButton x:Uid="Delete" AutomationProperties.AutomationId="Invoices.DeleteBill" Icon="Delete" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Click="DeleteBill_Click" Visibility="{x:Bind ViewModel.EditMode, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}" />
-                </CommandBar>
+                            <Button x:Uid="Buttons/Apply_Filters"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    HorizontalAlignment="Stretch"
+                                    Click="ApplyFilters_Click" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </SplitView.Pane>
 
-                        <ListView x:Name="InvoicesListView"
-                                  Grid.Row="1"
-                                  AutomationProperties.AutomationId="Invoices.Lessons"
-                                  ItemsSource="{x:Bind ViewModel.Lessons, Mode=OneWay}"
-                                  SelectionMode="None">
-                            <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="vm:InvoiceLine">
-                                    <Grid Style="{StaticResource CardGridStyle}"
-                                          MaxWidth="900"
-                                          HorizontalAlignment="Left"
-                                          Margin="0,0,0,8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="100" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="100" />
-                                        </Grid.ColumnDefinitions>
+            <SplitView.Content>
+                <ListView ItemsSource="{x:Bind ViewModel.Bills, Mode=OneWay}"
+                          SelectionMode="None"
+                          MaxWidth="900"
+                          HorizontalAlignment="Stretch">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:BillViewModel">
+                            <Grid Style="{StaticResource CardGridStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                                        <CheckBox Grid.Column="0"
-                                                  IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
-                                                  VerticalAlignment="Center"
-                                                  MinWidth="0"
-                                                  Padding="0"
-                                                  Margin="0,0,16,0" />
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{x:Bind Data.Date, Converter={StaticResource DateFormatConverter}}"
+                                <!-- Date -->
+                                <TextBlock Grid.Column="0"
+                                           Text="{x:Bind Date, Mode=OneWay, Converter={StaticResource DateFormatConverter}}"
+                                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                           VerticalAlignment="Center" />
+
+                                <!-- Bill Name, Type Badge, Payer & Sessions -->
+                                <StackPanel Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Spacing="4">
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="8">
+                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                    Style="{ThemeResource BodyStrongTextBlockStyle}"
                                                    VerticalAlignment="Center" />
-                                        <StackPanel Grid.Column="2"
-                                                    VerticalAlignment="Top">
-                                            <TextBlock Text="{x:Bind Data.Name}"
-                                                       Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                            <TextBlock Text="{x:Bind Data.StudentName}"
-                                                       Style="{ThemeResource BodyTextBlockStyle}" />
+
+                                        <Border Style="{StaticResource OnlineBadgeStyle}"
+                                                Visibility="{x:Bind IsInvoice, Mode=OneWay}">
+                                            <TextBlock x:Uid="Invoices/InvoiceBadge"
+                                                       Style="{StaticResource OnlineTextStyle}" />
+                                        </Border>
+
+                                        <Border Style="{StaticResource CustomPriceBadgeStyle}"
+                                                Visibility="{x:Bind IsTicket, Mode=OneWay}">
+                                            <TextBlock x:Uid="Invoices/TicketBadge"
+                                                       Style="{StaticResource CustomPriceTextStyle}" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="12">
+                                        <TextBlock Text="{x:Bind PayerName, Mode=OneWay}"
+                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="4">
+                                            <TextBlock Text="{x:Bind SessionCount, Mode=OneWay}"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock x:Uid="Invoices/SessionsLabel"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
-                                        <StackPanel Grid.Column="3"
-                                                    VerticalAlignment="Center"
-                                                    HorizontalAlignment="Right">
-                                            <TextBlock Text="{x:Bind Data.FinalPrice, Converter={StaticResource DecimalToCurrencyConverter}}"
-                                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                       FontSize="16"
-                                                       HorizontalAlignment="Right" />
-                                            <Border Style="{StaticResource PaidBadgeStyle}"
-                                                    Visibility="{x:Bind Data.IsPaid, Mode=OneWay, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                                <TextBlock x:Uid="Paid"
-                                                           Style="{StaticResource PaidTextStyle}" />
-                                            </Border>
-                                            <Border Style="{StaticResource UnpaidBadgeStyle}"
-                                                    Visibility="{x:Bind Data.IsPaid, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                                                <TextBlock x:Uid="Unpaid"
-                                                           Style="{StaticResource UnpaidTextStyle}" />
-                                            </Border>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="4"
+                                                    Visibility="{x:Bind HasIva, Mode=OneWay}">
+                                            <TextBlock x:Uid="Invoices/IvaLabel"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Text="{x:Bind IvaPercentText, Mode=OneWay}"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </StackPanel>
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="4"
+                                                    Visibility="{x:Bind HasIrpf, Mode=OneWay}">
+                                            <TextBlock x:Uid="Invoices/IrpfLabel"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Text="{x:Bind IrpfPercentText, Mode=OneWay}"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Total Price, Tip & Paid Status -->
+                                <StackPanel Grid.Column="2"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Spacing="2">
+                                    <TextBlock Text="{x:Bind TotalPrice, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                               HorizontalAlignment="Right" />
+
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="4"
+                                                HorizontalAlignment="Right"
+                                                Visibility="{x:Bind HasTip, Mode=OneWay}">
+                                        <TextBlock x:Uid="Invoices/TipLabel"
+                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="{x:Bind Tip, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+
+                                    <Grid HorizontalAlignment="Right">
+                                        <Border Style="{StaticResource PaidBadgeStyle}"
+                                                HorizontalAlignment="Right"
+                                                Visibility="{x:Bind IsPaid, Mode=OneWay}">
+                                            <TextBlock x:Uid="Invoices/PaidBadge"
+                                                       Style="{StaticResource PaidTextStyle}" />
+                                        </Border>
+                                        <Border Style="{StaticResource UnpaidBadgeStyle}"
+                                                HorizontalAlignment="Right"
+                                                Visibility="{x:Bind IsPaid, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                                            <TextBlock x:Uid="Invoices/UnpaidBadge"
+                                                       Style="{StaticResource UnpaidTextStyle}" />
+                                        </Border>
                                     </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                    </Grid>
-                </SplitView.Content>
-            </SplitView>
-        </Grid>
+                                </StackPanel>
+
+                                <!-- Row Actions Menu -->
+                                <Button Grid.Column="3"
+                                        x:Uid="Invoices/RowActions"
+                                        Style="{StaticResource RowActionButtonStyle}">
+                                    <FontIcon Glyph="&#xE712;" />
+                                    <Button.Flyout>
+                                        <MenuFlyout>
+                                            <MenuFlyoutItem x:Uid="Invoices/ExportBillMenuItem"
+                                                            Icon="Save"
+                                                            Click="ExportBill_Click" />
+                                            <MenuFlyoutItem x:Uid="Invoices/EditBillMenuItem"
+                                                            Icon="Edit"
+                                                            Click="EditBill_Click" />
+                                            <MenuFlyoutSeparator />
+                                            <MenuFlyoutItem x:Uid="Invoices/DeleteBillMenuItem"
+                                                            Icon="Delete"
+                                                            Style="{StaticResource RowDeleteMenuFlyoutItemStyle}"
+                                                            Click="DeleteBill_Click" />
+                                        </MenuFlyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </SplitView.Content>
+        </SplitView>
     </Grid>
 </Page>

@@ -144,7 +144,7 @@ namespace Apolo.Views
                 SelectionMode = ListViewSelectionMode.Multiple,
                 ItemsSource = payers,
                 MaxHeight = 240,
-                DisplayMemberPath = "Name"
+                DisplayMemberPath = "FullName"
             };
 
             var panel = new StackPanel { Spacing = 8 };

@@ -5,6 +5,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppNotifications;
 using Repository;
 using Serilog;
 using System;
@@ -13,6 +14,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using ViewModels;
 using Windows.Storage;
+using Models;
 
 namespace Apolo
 {
@@ -41,6 +43,7 @@ namespace Apolo
             Services = ConfigureServices;
             InitializeApplicationLanguage();
             InitializeDatabase();
+            InitializeNotifications();
             InitializeComponent();
         }
 
@@ -79,10 +82,10 @@ namespace Apolo
 
                 // Repositories
                 builder.AddTransient<IPayerRepository, PayerRepository>();
-                builder.AddTransient<IStudentRepository, StudentRepository>();
+                builder.AddTransient<IClientRepository, ClientRepository>();
                 builder.AddTransient<IServiceRepository, ServiceRepository>();
                 builder.AddTransient<ISpecificationRepository, SpecificationRepository>();
-                builder.AddTransient<ILessonRepository, LessonRepository>();
+                builder.AddTransient<ISessionRepository, SessionRepository>();
                 builder.AddTransient<IBillingRepository, BillingRepository>();
                 builder.AddTransient<IGeneralRepository, GeneralRepository>();
                 builder.AddTransient<IDashboardRepository, DashboardRepository>();
@@ -95,11 +98,11 @@ namespace Apolo
 
                 // ViewModels
                 builder.AddTransient<PayersViewModel>();
-                builder.AddTransient<StudentsViewModel>();
+                builder.AddTransient<ClientsViewModel>();
                 builder.AddTransient<ServicesViewModel>();
                 builder.AddTransient<SpecificationsViewModel>();
-                builder.AddTransient<LessonsViewModel>();
-                builder.AddTransient<BillingViewModel>();
+                builder.AddTransient<SessionsViewModel>();
+                builder.AddTransient<BillsViewModel>();
                 builder.AddTransient<SettingsViewModel>();
                 builder.AddTransient<DashboardViewModel>();
                 builder.AddTransient<ProposalViewModel>();
@@ -123,6 +126,38 @@ namespace Apolo
 
             context.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
             archive.Database.ExecuteSqlRaw("PRAGMA journal_mode=WAL;");
+        }
+
+        private void InitializeNotifications()
+        {
+            try
+            {
+                var notificationManager = AppNotificationManager.Default;
+                notificationManager.NotificationInvoked += OnNotificationInvoked;
+                notificationManager.Register();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to register AppNotificationManager.");
+            }
+        }
+
+        private void OnNotificationInvoked(AppNotificationManager sender, AppNotificationActivatedEventArgs args)
+        {
+            if (!args.Arguments.TryGetValue("action", out var action) || action != "viewUnpaidSessions")
+                return;
+
+            if (!args.Arguments.TryGetValue("cutoff", out var cutoffText) || !DateOnly.TryParseExact(cutoffText, "yyyy-MM-dd", out var cutoffDate))
+                return;
+
+            if (MainWindow is MainWindow mainWindow)
+            {
+                mainWindow.DispatcherQueue.TryEnqueue(async () =>
+                {
+                    mainWindow.Activate();
+                    await mainWindow.NavigateToUnpaidSessionsAsync(cutoffDate);
+                });
+            }
         }
 
         protected override void OnLaunched(LaunchActivatedEventArgs args)

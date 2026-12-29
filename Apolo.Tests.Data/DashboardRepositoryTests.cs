@@ -1,4 +1,4 @@
-﻿using Repository;
+using Repository;
 
 namespace Apolo.Tests.Data
 {
@@ -32,11 +32,11 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task LessonCount()
+        public async Task SessionCount()
         {
-            var count = await _repository.GetMonthlyLessonCountAsync(2025, 09);
+            var count = await _repository.GetMonthlySessionCountAsync(2025, 09);
             Assert.AreEqual(4, count);
-            count = await _repository.GetMonthlyLessonCountAsync(2024, 04);
+            count = await _repository.GetMonthlySessionCountAsync(2024, 04);
             Assert.AreEqual(1, count);
         }
 
@@ -79,6 +79,80 @@ namespace Apolo.Tests.Data
             (paid, unpaid) = await _repository.GetPaidVsUnpaidCountThisMonthAsync(2024, 04);
             Assert.AreEqual(1, paid);
             Assert.AreEqual(0, unpaid);
+        }
+
+        [TestMethod]
+        public async Task MonthlyTipsAndEarningsIncludePaidTipsOnly()
+        {
+            // Bills[22] is 2025-09-30 (all paid) -> Olivia Dubois
+            var paidLiveBill = await _context.BillingDocuments.FindAsync(_data.Bills[22].Id);
+            paidLiveBill!.Tip = 15m;
+
+            // ArchiveBills[3] is 2025-03-30 (all paid) -> Sofia Martinez
+            var paidArchiveBill = await _archiveContext.BillingDocuments.FindAsync(_data.ArchiveBills[3].Id);
+            paidArchiveBill!.Tip = 10m;
+
+            // Bills[11] is 2026-01-31 (unpaid session) -> should NOT be counted
+            var unpaidBill = await _context.BillingDocuments.FindAsync(_data.Bills[11].Id);
+            unpaidBill!.Tip = 25m;
+
+            await _context.SaveChangesAsync();
+            await _archiveContext.SaveChangesAsync();
+
+            Assert.AreEqual(15m, await _repository.GetMonthlyTipsAsync(2025, 09));
+            Assert.AreEqual(300m, await _repository.GetMonthlyEarningsAsync(2025, 09));
+
+            Assert.AreEqual(10m, await _repository.GetMonthlyTipsAsync(2025, 03));
+            Assert.AreEqual(0m, await _repository.GetMonthlyTipsAsync(2026, 01));
+
+            var yearlyIncome = await _repository.GetYearlyIncomeTrendAsync(2025);
+            Assert.AreEqual(300m, yearlyIncome[8]); // September (index 8): 285 + 15 tip
+
+            var topPayers = await _repository.GetTopPayersThisMonthAsync(2025, 09);
+            Assert.AreEqual(15m, topPayers["Olivia Dubois"]);
+        }
+
+        [TestMethod]
+        public async Task HoursWorked()
+        {
+            // 2025-09:
+            // Live: Charlie 60m + Diana 120m = 180m (3h)
+            // Archive: Valentina 60m + Diego 120m = 180m (3h)
+            var monthHours = await _repository.GetMonthlyHoursWorkedAsync(2025, 09);
+            Assert.AreEqual(6m, monthHours);
+
+            // Add a late cancellation in 2025-09; it should NOT count toward hours worked
+            _context.Sessions.Add(new Models.Session(
+                new DateOnly(2025, 09, 20),
+                "Cancelled session",
+                true,
+                _data.Clients[0].Id,
+                null,
+                60,
+                40m,
+                true,
+                0m,
+                false,
+                0m,
+                0.5m,
+                null,
+                isLateCancellation: true));
+            await _context.SaveChangesAsync();
+
+            Assert.AreEqual(6m, await _repository.GetMonthlyHoursWorkedAsync(2025, 09));
+            Assert.AreEqual(1, await _repository.GetLateCancellationCountThisMonthAsync(2025, 09));
+
+            var yearHours = await _repository.GetYearlyHoursWorkedAsync(2024);
+            Assert.IsGreaterThan(0m, yearHours);
+        }
+
+        [TestMethod]
+        public async Task RevenueByService()
+        {
+            var revenue = await _repository.GetRevenueByServiceThisMonthAsync(2025, 09);
+            Assert.HasCount(4, revenue);
+            Assert.AreEqual(107.5m, revenue.First().Value);
+            Assert.AreEqual(285m, revenue.Values.Sum());
         }
     }
 }

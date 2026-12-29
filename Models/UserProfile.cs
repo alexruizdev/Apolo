@@ -7,6 +7,17 @@ namespace Models
         public string DisplayName { get; set; } = string.Empty;
         public string Code { get; set; } = string.Empty;
     }
+    public class PriceRoundingOption
+    {
+        public string DisplayName { get; set; } = string.Empty;
+        public decimal Value { get; set; }
+    }
+    public class CurrencyOption
+    {
+        public string DisplayName { get; set; } = string.Empty;
+        public string Code { get; set; } = string.Empty;
+        public string Symbol { get; set; } = string.Empty;
+    }
     public sealed class UserProfile
     {
         public string Language { get; set; } = string.Empty;
@@ -20,42 +31,43 @@ namespace Models
         public string Email { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string BankAccount { get; set; } = string.Empty;
-        public double IvaPercent { get; set; } = 0;
+        public decimal IvaPercent { get; set; } = 0;
+        public decimal IrpfPercent { get; set; } = 0;
         public string BillingFolder { get; set; } = string.Empty;
 
         public bool ShowIvaDisclaimer { get; set; } = false;
         public bool GenerateTicketWithInvoice { get; set; } = false;
-        public string LessonTerm { get; set; } = string.Empty;
-        public string StudentTerm { get; set; } = string.Empty;
+        public string SessionTerm { get; set; } = string.Empty;
+        public string ClientTerm { get; set; } = string.Empty;
 
         // Invoice Columns
         public bool ShowInvoiceDateColumn { get; set; } = true;
         public bool ShowInvoiceConceptColumn { get; set; } = true;
-        public bool ShowInvoiceStudentColumn { get; set; } = true;
+        public bool ShowInvoiceClientColumn { get; set; } = true;
         public bool ShowInvoiceDurationColumn { get; set; } = true;
         public bool ShowInvoicePriceColumn { get; set; } = true;
 
         // Ticket Columns
         public bool ShowTicketDateColumn { get; set; } = true;
         public bool ShowTicketConceptColumn { get; set; } = true;
-        public bool ShowTicketStudentColumn { get; set; } = true;
+        public bool ShowTicketClientColumn { get; set; } = true;
         public bool ShowTicketDurationColumn { get; set; } = true;
         public bool ShowTicketPriceColumn { get; set; } = true;
 
-        public double TravelAllowance { get; set; } = 0;
-        public double WeekendFee { get; set; } = 0;
+        public decimal TravelAllowance { get; set; } = 0;
+        public decimal WeekendFee { get; set; } = 0;
         public string BackupFolder { get; set; } = string.Empty;
         public bool ShowProposalCancellationPolicy { get; set; } = true;
         public string ProposalCancellationPolicyTitle { get; set; } = string.Empty;
         public List<PolicySectionItem> ProposalCancellationPolicyItems { get; set; } = [];
 
         public bool DeveloperMode { get; set; } = false;
+        public decimal PriceRounding { get; set; } = 0.5m;
+        public string Currency { get; set; } = CurrencyHelper.DefaultCurrencyCode;
+        public int UnpaidNotificationMonths { get; set; } = 0;
 
     }
-}
 
-namespace Apolo.Services
-{
     public interface IUserProfileService
     {
         Task<UserProfile> LoadProfileAsync();

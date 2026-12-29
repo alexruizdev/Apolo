@@ -1,6 +1,8 @@
-﻿using System;
-using System.Globalization;
+using System;
+using Apolo.Services;
+using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml.Data;
+using Models;
 
 namespace Apolo.Converters
 {
@@ -8,13 +10,17 @@ namespace Apolo.Converters
     {
         public object Convert(object value, Type targetType, object parameter, string language)
         {
-            var culture = new CultureInfo("es-ES");
+            var profileService = Ioc.Default.GetService<IUserProfileService>();
+            var currencyCode = profileService is UserProfileService concrete
+                ? concrete.CurrentProfile.Currency
+                : CurrencyHelper.DefaultCurrencyCode;
+
             if (value is decimal d)
-                return d.ToString("C", culture);
+                return CurrencyHelper.Format(d, currencyCode);
             if (value is double db)
-                return db.ToString("C", culture);
+                return CurrencyHelper.Format(db, currencyCode);
             if (value is float f)
-                return ((decimal)f).ToString("C", culture);
+                return CurrencyHelper.Format((decimal)f, currencyCode);
             return value?.ToString() ?? string.Empty;
         }
 

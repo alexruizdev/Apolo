@@ -1,5 +1,6 @@
 using Microsoft.Windows.Storage;
 using Models;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -8,7 +9,17 @@ namespace Apolo.Services
     public sealed class UserProfileService : IUserProfileService
     {
         private readonly ApplicationDataContainer _ls = ApplicationData.GetDefault().LocalSettings;
+        private UserProfile? _cachedProfile;
+
+        public UserProfile CurrentProfile => _cachedProfile ??= LoadProfileFromSettings();
+
         public Task<UserProfile> LoadProfileAsync()
+        {
+            _cachedProfile = LoadProfileFromSettings();
+            return Task.FromResult(_cachedProfile);
+        }
+
+        private UserProfile LoadProfileFromSettings()
         {
             // Load from local settings or file
             var v = _ls.Values;
@@ -37,9 +48,10 @@ namespace Apolo.Services
                 TaxId = v[nameof(UserProfile.TaxId)] as string ?? "",
                 BankName = v[nameof(UserProfile.BankName)] as string ?? "",
                 BankAccount = v[nameof(UserProfile.BankAccount)] as string ?? "",
-                IvaPercent = v[nameof(UserProfile.IvaPercent)] as double? ?? 0,
-                TravelAllowance = v[nameof(UserProfile.TravelAllowance)] as double? ?? 0,
-                WeekendFee = v[nameof(UserProfile.WeekendFee)] as double? ?? 0,
+                IvaPercent = GetDecimal(v[nameof(UserProfile.IvaPercent)], 0m),
+                IrpfPercent = GetDecimal(v[nameof(UserProfile.IrpfPercent)], 0m),
+                TravelAllowance = GetDecimal(v[nameof(UserProfile.TravelAllowance)], 0m),
+                WeekendFee = GetDecimal(v[nameof(UserProfile.WeekendFee)], 0m),
                 BillingFolder = v[nameof(UserProfile.BillingFolder)] as string ?? "",
                 BackupFolder = v[nameof(UserProfile.BackupFolder)] as string ?? "",
                 Language = v[nameof(UserProfile.Language)] as string ?? "",
@@ -49,21 +61,24 @@ namespace Apolo.Services
                 ShowProposalCancellationPolicy = v[nameof(UserProfile.ShowProposalCancellationPolicy)] as bool? ?? true,
                 ProposalCancellationPolicyTitle = v[nameof(UserProfile.ProposalCancellationPolicyTitle)] as string ?? string.Empty,
                 ProposalCancellationPolicyItems = policyItems ?? [],
-                LessonTerm = v[nameof(UserProfile.LessonTerm)] as string ?? "",
-                StudentTerm = v[nameof(UserProfile.StudentTerm)] as string ?? "",
+                SessionTerm = v[nameof(UserProfile.SessionTerm)] as string ?? "",
+                ClientTerm = v[nameof(UserProfile.ClientTerm)] as string ?? "",
                 ShowInvoiceDateColumn = v[nameof(UserProfile.ShowInvoiceDateColumn)] as bool? ?? true,
                 ShowInvoiceConceptColumn = v[nameof(UserProfile.ShowInvoiceConceptColumn)] as bool? ?? true,
-                ShowInvoiceStudentColumn = v[nameof(UserProfile.ShowInvoiceStudentColumn)] as bool? ?? true,
+                ShowInvoiceClientColumn = v[nameof(UserProfile.ShowInvoiceClientColumn)] as bool? ?? true,
                 ShowInvoiceDurationColumn = v[nameof(UserProfile.ShowInvoiceDurationColumn)] as bool? ?? true,
                 ShowInvoicePriceColumn = v[nameof(UserProfile.ShowInvoicePriceColumn)] as bool? ?? true,
                 ShowTicketDateColumn = v[nameof(UserProfile.ShowTicketDateColumn)] as bool? ?? true,
                 ShowTicketConceptColumn = v[nameof(UserProfile.ShowTicketConceptColumn)] as bool? ?? true,
-                ShowTicketStudentColumn = v[nameof(UserProfile.ShowTicketStudentColumn)] as bool? ?? true,
+                ShowTicketClientColumn = v[nameof(UserProfile.ShowTicketClientColumn)] as bool? ?? true,
                 ShowTicketDurationColumn = v[nameof(UserProfile.ShowTicketDurationColumn)] as bool? ?? true,
-                ShowTicketPriceColumn = v[nameof(UserProfile.ShowTicketPriceColumn)] as bool? ?? true
+                ShowTicketPriceColumn = v[nameof(UserProfile.ShowTicketPriceColumn)] as bool? ?? true,
+                PriceRounding = GetDecimal(v[nameof(UserProfile.PriceRounding)], 0.5m),
+                Currency = CurrencyHelper.NormalizeCode(v[nameof(UserProfile.Currency)] as string),
+                UnpaidNotificationMonths = GetInt(v[nameof(UserProfile.UnpaidNotificationMonths)], 0)
             };
 
-            return Task.FromResult(p);
+            return p;
         }
 
         public Task SaveAsync(UserProfile profile)
@@ -78,9 +93,10 @@ namespace Apolo.Services
             v[nameof(UserProfile.TaxId)] = profile.TaxId;
             v[nameof(UserProfile.BankName)] = profile.BankName;
             v[nameof(UserProfile.BankAccount)] = profile.BankAccount;
-            v[nameof(UserProfile.IvaPercent)] = profile.IvaPercent;
-            v[nameof(UserProfile.TravelAllowance)] = profile.TravelAllowance;
-            v[nameof(UserProfile.WeekendFee)] = profile.WeekendFee;
+            v[nameof(UserProfile.IvaPercent)] = (double)profile.IvaPercent;
+            v[nameof(UserProfile.IrpfPercent)] = (double)profile.IrpfPercent;
+            v[nameof(UserProfile.TravelAllowance)] = (double)profile.TravelAllowance;
+            v[nameof(UserProfile.WeekendFee)] = (double)profile.WeekendFee;
             v[nameof(UserProfile.BillingFolder)] = profile.BillingFolder;
             v[nameof(UserProfile.BackupFolder)] = profile.BackupFolder;
             v[nameof(UserProfile.Language)] = profile.Language;
@@ -90,20 +106,48 @@ namespace Apolo.Services
             v[nameof(UserProfile.ShowProposalCancellationPolicy)] = profile.ShowProposalCancellationPolicy;
             v[nameof(UserProfile.ProposalCancellationPolicyTitle)] = profile.ProposalCancellationPolicyTitle ?? string.Empty;
             v[nameof(UserProfile.ProposalCancellationPolicyItems)] = System.Text.Json.JsonSerializer.Serialize(profile.ProposalCancellationPolicyItems ?? []);
-            v[nameof(UserProfile.LessonTerm)] = profile.LessonTerm;
-            v[nameof(UserProfile.StudentTerm)] = profile.StudentTerm;
+            v[nameof(UserProfile.SessionTerm)] = profile.SessionTerm;
+            v[nameof(UserProfile.ClientTerm)] = profile.ClientTerm;
             v[nameof(UserProfile.ShowInvoiceDateColumn)] = profile.ShowInvoiceDateColumn;
             v[nameof(UserProfile.ShowInvoiceConceptColumn)] = profile.ShowInvoiceConceptColumn;
-            v[nameof(UserProfile.ShowInvoiceStudentColumn)] = profile.ShowInvoiceStudentColumn;
+            v[nameof(UserProfile.ShowInvoiceClientColumn)] = profile.ShowInvoiceClientColumn;
             v[nameof(UserProfile.ShowInvoiceDurationColumn)] = profile.ShowInvoiceDurationColumn;
             v[nameof(UserProfile.ShowInvoicePriceColumn)] = profile.ShowInvoicePriceColumn;
             v[nameof(UserProfile.ShowTicketDateColumn)] = profile.ShowTicketDateColumn;
             v[nameof(UserProfile.ShowTicketConceptColumn)] = profile.ShowTicketConceptColumn;
-            v[nameof(UserProfile.ShowTicketStudentColumn)] = profile.ShowTicketStudentColumn;
+            v[nameof(UserProfile.ShowTicketClientColumn)] = profile.ShowTicketClientColumn;
             v[nameof(UserProfile.ShowTicketDurationColumn)] = profile.ShowTicketDurationColumn;
             v[nameof(UserProfile.ShowTicketPriceColumn)] = profile.ShowTicketPriceColumn;
+            v[nameof(UserProfile.PriceRounding)] = (double)profile.PriceRounding;
+            v[nameof(UserProfile.Currency)] = CurrencyHelper.NormalizeCode(profile.Currency);
+            v[nameof(UserProfile.UnpaidNotificationMonths)] = Math.Max(0, profile.UnpaidNotificationMonths);
+            _cachedProfile = profile;
 
             return Task.CompletedTask;
+        }
+
+        private static int GetInt(object? value, int defaultValue = 0)
+        {
+            return value switch
+            {
+                int i => Math.Max(0, i),
+                long l => Math.Max(0, (int)l),
+                double d when !double.IsNaN(d) && !double.IsInfinity(d) => Math.Max(0, (int)Math.Round(d)),
+                _ => defaultValue
+            };
+        }
+
+        private static decimal GetDecimal(object? value, decimal defaultValue = 0m)
+        {
+            return value switch
+            {
+                double d => (decimal)d,
+                float f => (decimal)f,
+                int i => i,
+                long l => l,
+                string s when decimal.TryParse(s, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var parsed) => parsed,
+                _ => defaultValue
+            };
         }
 
     }

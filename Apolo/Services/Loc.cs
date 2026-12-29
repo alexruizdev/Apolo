@@ -1,6 +1,7 @@
-﻿using Microsoft.Windows.ApplicationModel.Resources;
+using Microsoft.Windows.ApplicationModel.Resources;
 using Microsoft.Windows.Globalization;
 using System;
+using Models;
 
 namespace Apolo.Services
 {
@@ -62,12 +63,12 @@ namespace Apolo.Services
 
         // Menu
         public static string Menu_Invoicing => S("Menu/Invoicing");
-        public static string Menu_Lessons => S("Menu/Lessons");
+        public static string Menu_Sessions => S("Menu/Sessions");
         public static string Menu_Payers => S("Menu/Payers");
         public static string Menu_Services => S("Menu/Services");
         public static string Menu_Settings => S("Menu/Settings");
         public static string Menu_Specifications => S("Menu/Specifications");
-        public static string Menu_Students => S("Menu/Students");
+        public static string Menu_Clients => S("Menu/Clients");
         public static string Menu_Dashboard => S("Menu/Dashboard");
         public static string Menu_Proposal => S("Menu/Proposal");
 
@@ -82,7 +83,7 @@ namespace Apolo.Services
         public static string Buttons_Save => S("Buttons/Save/Label");
         public static string Buttons_Understood => S("Buttons/Understood");
         public static string Button_Archive => S("Button/Archive");
-        public static string Buttons_Retrieve => S("Buttons/Retrieve");
+        public static string Buttons_Retrieve => S("Buttons/Retrieve/Label");
         public static string Buttons_PickFile => S("Buttons/PickFile");
         public static string Buttons_PickFolder => S("Buttons/PickFolder");
         public static string Buttons_Search => S("Buttons/Search");
@@ -112,17 +113,19 @@ namespace Apolo.Services
         // Action phrases
         public static string Action_DeleteDatabase => S("Actions/DeleteDatabase");
         public static string Action_DeleteArchive => S("Actions/DeleteArchive");
-        public static string Action_RemoveSelectedLessons => S("Actions/RemoveSelectedLessons");
+        public static string Action_RemoveSelectedSessions => S("Actions/RemoveSelectedSessions");
         public static string Action_DeleteBill => S("Actions/DeleteBill");
         public static string Action_DeletePayer => S("Actions/DeletePayer");
         public static string Action_DeleteService => S("Actions/DeleteService");
-        public static string Action_DeleteStudent => S("Actions/DeleteStudent");
+        public static string Action_DeleteClient => S("Actions/DeleteClient");
         public static string Action_DeleteSpecification => S("Actions/DeleteSpecification");
-        public static string Action_DeleteLesson => S("Actions/DeleteLesson");
+        public static string Action_DeleteSession => S("Actions/DeleteSession");
         public static string Action_AddDummyData => S("Actions/AddDummyData");
 
         // App / dialogs
         public static string App_UnexpectedErrorTitle => S("App/UnexpectedErrorTitle");
+        public static string App_UnpaidSessionsTitle => S("App/UnpaidSessionsTitle");
+        public static string App_ViewSessions => S("App/ViewSessions");
 
     }
 }

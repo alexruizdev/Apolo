@@ -1,4 +1,3 @@
-using Apolo.ViewModels;
 using Microsoft.UI.Xaml.Controls;
 using Models;
 using ViewModels;
@@ -8,26 +7,51 @@ namespace Apolo.Controls
     public sealed partial class SpecificationFormDialog : UserControl
     {
         public SpecificationFormViewModel ViewModel { get; }
-        public SpecificationFormDialog(SpecificationsViewModel parentVM)
+
+        public SpecificationFormDialog(SpecificationFormViewModel viewModel)
         {
             InitializeComponent();
-            ViewModel = new SpecificationFormViewModel(parentVM);
+            ViewModel = viewModel;
         }
-        public SpecificationFormDialog(SpecificationsViewModel parentVM, SpecificationSummary specification)
+
+        public SpecificationFormDialog(SessionsBaseViewModel parentVM)
+            : this(new SpecificationFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Clients,
+                parentVM.Services))
         {
-            InitializeComponent();
-            ViewModel = new SpecificationFormViewModel(parentVM, specification);
         }
-        private void StudentBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+
+        public SpecificationFormDialog(SessionsBaseViewModel parentVM, SpecificationSummary specification)
+            : this(new SpecificationFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Clients,
+                parentVM.Services,
+                specification))
         {
-            if (args.SelectedItem is StudentOption selectedStudent)
+        }
+
+        public SpecificationFormDialog(SessionsBaseViewModel parentVM, SpecificationViewModel specification)
+            : this(new SpecificationFormViewModel(
+                parentVM._loc,
+                parentVM._userProfileService,
+                parentVM.Clients,
+                parentVM.Services,
+                specification))
+        {
+        }
+        private void ClientBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+        {
+            if (args.SelectedItem is ClientOption selectedClient)
             {
-                ViewModel.SelectedStudent = selectedStudent;
-                sender.Text = selectedStudent.FullName;
+                ViewModel.SelectedClient = selectedClient;
+                sender.Text = selectedClient.FullName;
             }
         }
 
-        private void StudentBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
+        private void ClientBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
         {
             // We only care about user input adjustments (Reason == UserInput)
             if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
@@ -35,7 +59,7 @@ namespace Apolo.Controls
                 // If they cleared the box completely, force-reset the viewmodel state
                 if (string.IsNullOrWhiteSpace(sender.Text))
                 {
-                    ViewModel.SelectedStudent = null;
+                    ViewModel.SelectedClient = null;
                 }
             }
         }

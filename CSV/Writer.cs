@@ -7,15 +7,15 @@ namespace CSV
     public interface IWriter
     {
         void WriteCSV(in string folder, in (List<Service> services, List<Payer> payers,
-            List<Student> students, List<Specification> specifications, List<Lesson> lessons, 
+            List<Client> clients, List<Specification> specifications, List<Session> sessions, 
             List<BillingDocument> bills) data, bool archive = false);
     }
 
     public class Writer : IWriter
     {
         public void WriteCSV(in string folder, in (List<Service> services, 
-            List<Payer> payers, List<Student> students, List<Specification> specifications,
-            List<Lesson> lessons, List<BillingDocument> bills) data, bool archive = false)
+            List<Payer> payers, List<Client> clients, List<Specification> specifications,
+            List<Session> sessions, List<BillingDocument> bills) data, bool archive = false)
         {
             string destinationFolder = Path.Combine(folder, $"Apolo_{(archive ? "Archive" : "Export")}_{DateTime.Now:yyyyMMdd_HHmmss}");
             
@@ -25,11 +25,11 @@ namespace CSV
 
                 WriteServices(destinationFolder, data.services);
                 WritePayers(destinationFolder, data.payers);
-                WriteStudents(destinationFolder, data.students, data.payers);
+                WriteClients(destinationFolder, data.clients, data.payers);
                 if (!archive) 
-                    WriteSpecifications(destinationFolder, data.specifications, data.students, data.services);
-                WriteLessons(destinationFolder, data.lessons, data.students, data.bills);
-                WriteInvoices(destinationFolder, data.bills, data.payers, data.lessons);
+                    WriteSpecifications(destinationFolder, data.specifications, data.clients, data.services);
+                WriteSessions(destinationFolder, data.sessions, data.clients, data.bills);
+                WriteInvoices(destinationFolder, data.bills, data.payers, data.sessions);
             }
             catch (Exception ex)
             {
@@ -51,33 +51,33 @@ namespace CSV
             csv.WriteRecords(payers);
         }
 
-        private static void WriteStudents(string folder, List<Student> students, List<Payer> payers)
+        private static void WriteClients(string folder, List<Client> clients, List<Payer> payers)
         {
             var payerLookup = payers.ToDictionary(p => p.Id, p => p);
 
-            var exportData = students.Select(student => new
+            var exportData = clients.Select(client => new
             {
-                student.FirstName,
-                student.LastName,
-                PayerName = payerLookup.TryGetValue(student.PayerId, out var payer) ? payer.FullName : "",
-                student.Id,
-                student.PayerId
+                client.FirstName,
+                client.LastName,
+                PayerName = payerLookup.TryGetValue(client.PayerId, out var payer) ? payer.FullName : "",
+                client.Id,
+                client.PayerId
             });
 
-            using var sw = new StreamWriter(Path.Combine(folder, "Students.csv"));
+            using var sw = new StreamWriter(Path.Combine(folder, "Clients.csv"));
             using var csv = new CsvWriter(sw, CultureInfo.InvariantCulture);
             csv.WriteRecords(exportData);
         }
 
-        private static void WriteSpecifications(string folder, List<Specification> specifications, List<Student> students, List<Service> services)
+        private static void WriteSpecifications(string folder, List<Specification> specifications, List<Client> clients, List<Service> services)
         {
-            var studentLookup = students.ToDictionary(s => s.Id, s => s);
+            var clientLookup = clients.ToDictionary(s => s.Id, s => s);
             var serviceLookup = services.ToDictionary(s => s.Id, s => s);
 
             var exportData = specifications.Select(spec => new
             {
                 spec.Name,
-                StudentName = studentLookup.TryGetValue(spec.StudentId, out var stu) ? stu.FullName : "",
+                ClientName = clientLookup.TryGetValue(spec.ClientId, out var stu) ? stu.FullName : "",
                 ServiceName = serviceLookup.TryGetValue(spec.ServiceId, out var srv) ? srv.Name : "",
                 spec.DurationMinutes,
                 spec.Price,
@@ -85,7 +85,7 @@ namespace CSV
                 spec.IsWeekendOrHoliday,
                 spec.UsageCount,
                 spec.Id,
-                spec.StudentId,
+                spec.ClientId,
                 spec.ServiceId
             });
 
@@ -94,41 +94,41 @@ namespace CSV
             csv.WriteRecords(exportData);
         }
 
-        private static void WriteLessons(string folder, List<Lesson> lessons, List<Student> students, List<BillingDocument> bills)
+        private static void WriteSessions(string folder, List<Session> sessions, List<Client> clients, List<BillingDocument> bills)
         {
-            var studentLookup = students.ToDictionary(s => s.Id, s => s);
+            var clientLookup = clients.ToDictionary(s => s.Id, s => s);
             var billLookup = bills.ToDictionary(s => s.Id, b => b);
 
-            var exportData = lessons.Select(lesson => new
+            var exportData = sessions.Select(session => new
             {
-                lesson.Id,
-                Date = lesson.Date.ToString("dd-MM-yyyy"),
-                lesson.Name,
-                StudentName = studentLookup.TryGetValue(lesson.StudentId, out var stu) ? stu.FullName : "",
-                lesson.FinalPrice,
-                lesson.IsPaid,
-                Notes = lesson.Notes ?? string.Empty,
-                BillName = lesson.BillingDocumentId.HasValue && billLookup.TryGetValue(lesson.BillingDocumentId.Value, out var b) ? b.DocumentNumber : "",
-                lesson.IsPricePerHour,
-                lesson.DurationMinutes,
-                lesson.BasePrice,
-                lesson.IsOnline,
-                lesson.TravelAllowance,
-                lesson.IsWeekendOrHoliday,
-                lesson.WeekendFee,
-                lesson.Tip,
-                lesson.StudentId,
-                BillId = lesson.BillingDocumentId
+                session.Id,
+                Date = session.Date.ToString("dd-MM-yyyy"),
+                session.Name,
+                ClientName = clientLookup.TryGetValue(session.ClientId, out var stu) ? stu.FullName : "",
+                session.FinalPrice,
+                session.IsPaid,
+                Notes = session.Notes ?? string.Empty,
+                BillName = session.BillingDocumentId.HasValue && billLookup.TryGetValue(session.BillingDocumentId.Value, out var b) ? b.DocumentNumber : "",
+                session.DurationMinutes,
+                session.BasePrice,
+                session.IsOnline,
+                session.TravelAllowance,
+                session.IsWeekendOrHoliday,
+                session.WeekendFee,
+                session.PriceRounding,
+                session.IsLateCancellation,
+                session.ClientId,
+                BillId = session.BillingDocumentId
             });
 
-            using var sw = new StreamWriter(Path.Combine(folder, "Lessons.csv"));
+            using var sw = new StreamWriter(Path.Combine(folder, "Sessions.csv"));
             using var csv = new CsvWriter(sw, CultureInfo.InvariantCulture);
             csv.WriteRecords(exportData);
         }
 
-        private static void WriteInvoices(string folder, List<BillingDocument> bills, List<Payer> payers, List<Lesson> lessons)
+        private static void WriteInvoices(string folder, List<BillingDocument> bills, List<Payer> payers, List<Session> sessions)
         {
-            var billLookup = lessons
+            var billLookup = sessions
                 .Where(l => l.BillingDocumentId.HasValue)
                 .GroupBy(l => l.BillingDocumentId!.Value)
                 .ToDictionary(group => group.Key, group => group.Sum(l => l.FinalPrice));
@@ -141,6 +141,9 @@ namespace CSV
                 CreatedUTC = bill.CreatedUTC.ToString("dd-MM-yyyy HH:mm:ss"),
                 PayerName = payerLookup.TryGetValue(bill.PayerId, out var pName) ? pName : "",
                 Total = billLookup.TryGetValue(bill.Id, out var total) ? total : 0m,
+                bill.Tip,
+                bill.IrpfPercent,
+                bill.IvaPercent,
                 bill.PayerId,
                 bill.Id,
                 bill.SequenceNumber

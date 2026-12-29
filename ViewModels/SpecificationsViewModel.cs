@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -9,120 +8,67 @@ using ViewModels;
 namespace Apolo.ViewModels
 {
     public partial class SpecificationsViewModel(ISpecificationRepository specificationRepository,
-        IStudentRepository studentRepository,
+        IClientRepository clientRepository,
         IServiceRepository serviceRepository,
-        ILessonRepository lessonRepository,
+        ISessionRepository sessionRepository,
         IUserProfileService userProfileService,
         IStringLocalizer stringLocalizer) 
-        : LessonsBaseViewModel(lessonRepository, studentRepository, serviceRepository, stringLocalizer, userProfileService)
+        : SessionsBaseViewModel(sessionRepository, clientRepository, serviceRepository, stringLocalizer, userProfileService)
     {
         readonly ISpecificationRepository _specificationRepository = specificationRepository;
 
-        public ObservableCollection<SpecificationSummary> Specifications { get; } = [];
+        public ObservableCollection<SpecificationViewModel> Specifications { get; } = [];
 
-        // Messages
-        private static string Message_Load_Error => "Message/Load_Specification_Error";
-        private static string Message_Load_Success => "Message/Load_Specification_Success";
-        private static string Message_Refresh_Error => "Message/Refresh_Specification_Error";
-        private static string Message_Add_Spec_Error => "Message/Add_Specification_Error";
-        private static string Message_Add_Spec_Success => "Message/Add_Specification_Success";
-        private static string Message_Delete_Error => "Message/Delete_Specification_Error";
-        private static string Message_Delete_Success => "Message/Delete_Specification_Success";
-        private static string Message_Edit_Error => "Message/Edit_Specification_Error";
-        private static string Message_Edit_Success => "Message/Edit_Specification_Success";
-        private static string Message_Create_Lesson_Error => "Message/Create_Lesson_Specification_Error";
-        private static string Message_Create_Lesson_Success => "Message/Create_Lesson_Specification_Success";
 
-        public (SpecificationSummary value, int index) GetSpecification(Guid id)
+        public SpecificationViewModel GetSpecification(Guid id)
         {
             var spec = Specifications.FirstOrDefault(s => s.Id == id);
             if (spec is null)
             {
                 SetExitFunction();
-                throw new InvalidDataException($"{_loc.Get(Message_Specification_Not_Loaded, id.ToString())}.");
+                throw new InvalidDataException($"{_loc.Get(ResourceKeys.Common.SpecificationNotLoaded, id.ToString())}.");
             }
-            return (spec, Specifications.IndexOf(spec));
+            return spec;
         }
 
         public override async Task LoadAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Load_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Specifications.LoadError)) return;
 
             await base.LoadAsync();
 
             var items = await _specificationRepository.GetSpecificationsAsync();
 
             Specifications.Clear();
-            foreach (var item in items) Specifications.Add(item);
+            foreach (var item in items) Specifications.Add(new SpecificationViewModel(item, Profile));
 
-            SetExitFunction($"{_loc.Get(Message_Load_Success, Specifications.Count)}.", InfoBarType.Success);
+            SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.LoadSuccess, Specifications.Count)}.", InfoBarType.Success);
         }
 
         public async Task RefreshSpecifications()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Refresh_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Specifications.RefreshError)) return;
 
             var items = await _specificationRepository.GetSpecificationsAsync();
 
             Specifications.Clear();
-            foreach (var item in items) Specifications.Add(item);
+            foreach (var item in items) Specifications.Add(new SpecificationViewModel(item, Profile));
+
+            SetExitFunction();
         }
 
 
-        public async Task AddSpecificationAsync(string name, int durationMinutes, double? price,
-            bool online, bool weekend,
-            Guid studentId, Guid serviceId)
+        override public async Task AddSpecificationAsync(SpecificationViewModel s)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Add_Spec_Error);
-                return;
-            }
-
-            SetEnterFunction();
-
-            if (!ValidateSpecificationInput(ref name, durationMinutes, ref price))
-                return;
-
-            if (!Services.Any(s => s.Id == serviceId))
-                throw new InvalidDataException($"{_loc.Get(Message_Service_Not_Loaded, serviceId)}.");
-            
-            if (!Students.Any(s => s.Id == studentId))
-                throw new InvalidDataException($"{_loc.Get(Message_Student_Not_Loaded, studentId)}.");
+            if (!SetEnterFunction(ResourceKeys.Specifications.AddSpecError)) return;
 
             try
             {
-                var specification = new Specification
-                {
-                    Name = name,
-                    StudentId = studentId,
-                    ServiceId = serviceId,
-                    DurationMinutes = durationMinutes,
-                    Price = (decimal?)price,
-                    IsOnline = online,
-                    IsWeekendOrHoliday = weekend
-                };
-                await _specificationRepository.AddSpecificationAsync(specification);
+                await _specificationRepository.AddSpecificationAsync(s.GetSpec());
 
-                var studentName = Students.First(s => s.Id == specification.StudentId).FullName;
-                var serviceName = Services.First(s => s.Id == specification.ServiceId).Name;
+                Specifications.Insert(0, s);
 
-                Specifications.Add(new SpecificationSummary(
-                    specification.Id, specification.Name, specification.StudentId, studentName,
-                    specification.ServiceId, serviceName, specification.DurationMinutes, (double?)specification.Price,
-                    specification.IsOnline, specification.IsWeekendOrHoliday, specification.UsageCount));
-
-                SetExitFunction($"{_loc.Get(Message_Add_Spec_Success, name, studentName)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.AddSpecSuccess, s.Name, s.ClientName)}.", InfoBarType.Success);
             }
             catch (DbUpdateException ex)
             {
@@ -133,21 +79,16 @@ namespace Apolo.ViewModels
         [RelayCommand]
         public async Task DeleteSpecificationAsync(Guid id)
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Delete_Error);
-                return;
-            }
+            if (!SetEnterFunction(ResourceKeys.Specifications.DeleteError)) return;
 
-            SetEnterFunction();
-            var (value, _) = GetSpecification(id);
+            var value = GetSpecification(id);
 
             try
             {
                 await _specificationRepository.DeleteAsync(id);
 
                 Specifications.Remove(value);
-                SetExitFunction($"{_loc.Get(Message_Delete_Success, value.Name, value.StudentName)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.DeleteSuccess, value.Name, value.ClientName)}.",
                     InfoBarType.Success);
             }
             catch (DbUpdateException ex)
@@ -156,66 +97,21 @@ namespace Apolo.ViewModels
             }
         }
 
-        public bool ValidateSpecificationInput(ref string name, int durationMinutes, ref double? price)
+
+        override public async Task UpdateSpecificationAsync(SpecificationViewModel s)
         {
-            var errors = new List<string>();
+            if (!SetEnterFunction(ResourceKeys.Specifications.EditError)) return;
 
-            name = (name ?? "").Trim();
-            if (string.IsNullOrEmpty(name))
-                errors.Add(_loc.Get(Message_SpecificationNameValidation));
-
-            if (durationMinutes <= 0)
-                errors.Add(_loc.Get(Message_DurationValueValidation));
-
-            if (price is not null) // TODO: test
-            {
-                price =  double.IsNaN(price.Value) ? null : price;
-            }
-            if (price <= 0)
-                errors.Add(_loc.Get(Message_PriceValidation));
-
-            if (errors.Count == 0)
-                return true;
-
-            SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Warning);
-            return false;
-        }
-
-        public async Task UpdateSpecificationAsync(Guid id, string name, int durationMinutes, double? price,
-            bool isOnline, bool isWeekend, Guid serviceId)
-        {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Edit_Error);
-                return;
-            }
-
-            SetEnterFunction();
-
-            if (!ValidateSpecificationInput(ref name, durationMinutes, ref price))
-            {
-                return;
-            }
-
-            var (value, index) = GetSpecification(id);
+            var spec = GetSpecification(s.Id);
 
             try
             {
-                await _specificationRepository.UpdateAsync(id, serviceId, name, durationMinutes, (decimal?)price, isOnline, isWeekend);
+                await _specificationRepository.UpdateAsync(s.GetSpec());
 
+                if (!ReferenceEquals(spec, s))
+                    spec.UpdateFrom(s);
 
-                var serviceName = Services.First(s => s.Id == serviceId).Name;
-                Specifications[index] = value with
-                {
-                    Name = name,
-                    DurationMinutes = durationMinutes,
-                    Price = price,
-                    IsOnline = isOnline,
-                    IsWeekendOrHoliday = isWeekend,
-                    ServiceId = serviceId,
-                    ServiceName = serviceName
-                };
-                SetExitFunction($"{_loc.Get(Message_Edit_Success, value.Name, value.StudentName)}.",
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.EditSuccess, s.Name, s.ClientName)}.",
                     InfoBarType.Success);
             }
             catch (DbUpdateException ex)
@@ -224,37 +120,48 @@ namespace Apolo.ViewModels
             }
         }
 
-        public async Task CreateLessonFromSpecificationAsync(Guid id, DateOnly date, decimal tip, string? notes)
+        public override async Task AddSessionsAsync(IEnumerable<SessionViewModel> sessions)
         {
-            if (IsBusy)
+            if (!SetEnterFunction(ResourceKeys.Sessions.AddError)) return;
+
+            var list = sessions.ToList();
+            if (list.Count == 0)
             {
-                SetExitBusy(Message_Create_Lesson_Error);
+                SetExitFunction();
                 return;
             }
-
-            SetEnterFunction();
-
-            if (tip < 0)
-            {
-                SetExitFunction(_loc.Get(Message_TipValidation), InfoBarType.Error);
-                return;
-            }
-
-            var (value, _) = GetSpecification(id);
-
-            var (service, _) = GetService(value.ServiceId);
 
             try
             {
-                await _lessonRepository.AddLessonAsync(
-                    date, value.ServiceName, isPaid: false, value.StudentId, null,
-                    service.IsPricePerHour, value.DurationMinutes, (decimal)(value.Price ?? service.Price),
-                    value.IsOnline, TravelAllowance, value.IsWeekendOrHoliday, WeekendFee,
-                    tip, notes);
+                await _sessionRepository.AddSessionsAsync(list.Select(s => s.GetSession()));
 
-                await _specificationRepository.IncrementUsageAsync(id);
+                var items = await _specificationRepository.GetSpecificationsAsync();
+                Specifications.Clear();
+                foreach (var item in items) Specifications.Add(new SpecificationViewModel(item, Profile));
 
-                SetExitFunction($"{_loc.Get(Message_Create_Lesson_Success, value.ServiceName, value.StudentName)}.",
+                var message = list.Count == 1
+                    ? $"{_loc.Get(ResourceKeys.Sessions.AddSuccess, list[0].Name)}."
+                    : $"{_loc.Get(ResourceKeys.Sessions.AddMultipleSuccess, list.Count, list[0].Name)}.";
+
+                SetExitFunction(message, InfoBarType.Success);
+            }
+            catch (DbUpdateException ex)
+            {
+                SetExitFunction(ex.Message, InfoBarType.Error);
+            }
+        }
+
+        public async Task CreateSessionFromSpecificationAsync(SpecificationViewModel s, DateOnly date, string? notes)
+        {
+            if (!SetEnterFunction(ResourceKeys.Specifications.CreateSessionError)) return;
+
+            try
+            {
+                await _sessionRepository.AddSessionsAsync([s.GetSession(date, notes)]);
+
+                await _specificationRepository.IncrementUsageAsync(s.Id);
+
+                SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.CreateSessionSuccess, s.ServiceName, s.ClientName)}.",
                     InfoBarType.Success); 
             }
             catch (DbUpdateException ex)

@@ -29,7 +29,7 @@ namespace Apolo.Tests.Data
             Assert.AreEqual("Exam Preparation Package", results[0].Name);
             Assert.AreEqual(300, results[0].Price);
             Assert.IsFalse(results[0].IsPricePerHour);
-            Assert.AreEqual("Language Lessons", results[1].Name);
+            Assert.AreEqual("Language Sessions", results[1].Name);
             Assert.AreEqual(35, results[1].Price);
             Assert.IsTrue(results[1].IsPricePerHour);
         }

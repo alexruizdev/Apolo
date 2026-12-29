@@ -1,4 +1,3 @@
-using Apolo.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Models;
@@ -14,10 +13,10 @@ namespace ViewModels
 
         // Input
         [ObservableProperty] private ServiceSummary? _selectedService;
-        [ObservableProperty] private double _basePrice;
+        [ObservableProperty] private decimal _basePrice;
         [ObservableProperty] private bool _isOnline;
         [ObservableProperty] private bool _isWeekendOrHoliday;
-        [ObservableProperty] private double _duration;
+        [ObservableProperty] private int _duration;
         [ObservableProperty] private int _frequency;
         [ObservableProperty] private FrequencyUnit _unit = FrequencyUnit.PerWeek;
 
@@ -42,34 +41,22 @@ namespace ViewModels
 
         public ObservableCollection<ServiceSummary> Services { get; } = [];
 
-        // Messages
-        private static string Message_Load_Error => "Messages/Load_Proposal_Error";
-        private static string Message_Generate_Error => "Messages/Generate_Proposal_Error";
-        private static string Message_Generate_Success => "Messages/Generate_Proposal_Success";
-        private static string Message_Week => "Message/Week";
-        private static string Message_Month => "Message/Month";
-        private static string Message_Times => "Message/Times";
-        private static string Message_Sessions => "Message/Sessions";
 
         // --- COMMANDS ---
         [RelayCommand]
         public async Task LoadAsync()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Load_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Proposal.LoadError)) return;
 
             await RefreshProfileAsync();
 
             _input.TravelAllowance = (decimal)Profile.TravelAllowance;
             _input.WeekendFee = (decimal)Profile.WeekendFee;
+            _input.PriceRounding = (decimal)Profile.PriceRounding;
             _input.IncludeCancellationPolicy = Profile.ShowProposalCancellationPolicy;
             _input.CancellationPolicyTitle = Profile.ProposalCancellationPolicyTitle;
             _input.CancellationPolicyItems = Profile.GetSections();
+            _input.Currency = Currency;
             Duration = 60;
             Frequency = 1;
 
@@ -86,17 +73,11 @@ namespace ViewModels
         [RelayCommand]
         public async Task GeneratePDF()
         {
-            if (IsBusy)
-            {
-                SetExitBusy(Message_Generate_Error);
-                return;
-            }
-
-            SetEnterFunction();
+            if (!SetEnterFunction(ResourceKeys.Proposal.GenerateError)) return;
 
             if (!Directory.Exists(Profile.BillingFolder))
             {
-                SetExitFunction($"{_loc.Get(Message_Generate_Error)}: {_loc.Get(Message_Generate_Error, Profile.BillingFolder)}.", 
+                SetExitFunction($"{_loc.Get(ResourceKeys.Proposal.GenerateError)}: {_loc.Get(ResourceKeys.Proposal.GenerateError, Profile.BillingFolder)}.", 
                     InfoBarType.Error);
                 return;
             }
@@ -121,16 +102,17 @@ namespace ViewModels
             Report.IncludeCancellationPolicy = Profile.ShowProposalCancellationPolicy;
             Report.CancellationPolicyTitle = Profile.ProposalCancellationPolicyTitle;
             Report.CancellationPolicyItems = Profile.GetSections();
+            Report.Currency = Currency;
 
             try
             {
                 reportWriter.GenerateProposal(filename, Report);
 
-                SetExitFunction($"{_loc.Get(Message_Generate_Success, filename)}.", InfoBarType.Success);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Proposal.GenerateSuccess, filename)}.", InfoBarType.Success);
             }
             catch (Exception ex)
             {
-                SetExitFunction($"{_loc.Get(Message_Generate_Error)} '{filename}': {ex.Message}", InfoBarType.Error);
+                SetExitFunction($"{_loc.Get(ResourceKeys.Proposal.GenerateError)} '{filename}': {ex.Message}", InfoBarType.Error);
             }
         }
 
@@ -144,8 +126,8 @@ namespace ViewModels
         }
 
         private string FormatFreq(BudgetColumn col) =>
-            $"{col.Frequency} {_loc.Get(Message_Times)} / {(col.Unit == FrequencyUnit.PerWeek ? 
-                _loc.Get(Message_Week) : _loc.Get(Message_Month))} ({col.SessionsPerMonth:F1} {_loc.Get(Message_Sessions)})";
+            $"{col.Frequency} {_loc.Get(ResourceKeys.Proposal.Times)} / {(col.Unit == FrequencyUnit.PerWeek ? 
+                _loc.Get(ResourceKeys.Proposal.Week) : _loc.Get(ResourceKeys.Proposal.Month))} ({col.SessionsPerMonth:F1} {_loc.Get(ResourceKeys.Proposal.Sessions)})";
 
         // --- UPDATING FORM LOGIC ---
 
@@ -177,7 +159,7 @@ namespace ViewModels
             }
         }
 
-        partial void OnBasePriceChanged(double value)
+        partial void OnBasePriceChanged(decimal value)
         {
             _input.BasePrice = value;
             Validate();
@@ -190,14 +172,14 @@ namespace ViewModels
             _input.IsWeekendOrHoliday = value;
             Validate();
         } 
-        partial void OnDurationChanged(double value)
+        partial void OnDurationChanged(int value)
         {
             _input.Duration = value;
             Validate();
         }
         partial void OnIsPricePerHourChanged(bool value)
         {
-            PriceHeader = IsPricePerHour ? PriceHeader = _loc.Get(Header_PricePerHour) : PriceHeader = _loc.Get(Header_Price);
+            PriceHeader = IsPricePerHour ? PriceHeader = _loc.Get(ResourceKeys.Common.PricePerHour) : PriceHeader = _loc.Get(ResourceKeys.Common.Price);
             _input.IsPricePerHour = value;
         }
         partial void OnFrequencyChanged(int value)
@@ -230,13 +212,13 @@ namespace ViewModels
             var errors = new List<string>();
 
             if (SelectedService is null)
-                errors.Add(_loc.Get(Message_SelectServiceValidation));
+                errors.Add(_loc.Get(ResourceKeys.Common.SelectServiceValidation));
             if (IsPricePerHour && (double.IsNaN(Duration) || Duration <= 0))
-                errors.Add(_loc.Get(Message_DurationValueValidation));
+                errors.Add(_loc.Get(ResourceKeys.Common.DurationValueValidation));
             if (BasePrice <= 0)
-                errors.Add(_loc.Get(Message_PriceValidation));
+                errors.Add(_loc.Get(ResourceKeys.Common.PriceValidation));
             if (Frequency <= 0)
-                errors.Add(_loc.Get(Message_FrequencyValidation));
+                errors.Add(_loc.Get(ResourceKeys.Common.FrequencyValidation));
 
             IsPrimaryButtonEnabled = errors.Count == 0;
 

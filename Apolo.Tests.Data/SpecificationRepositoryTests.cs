@@ -1,4 +1,4 @@
-﻿using Models;
+using Models;
 using Repository;
 
 namespace Apolo.Tests.Data
@@ -25,7 +25,7 @@ namespace Apolo.Tests.Data
             Assert.HasCount(10, results);
 
             Assert.AreEqual("Spanish Practice - Sofia", results[0].Name);
-            Assert.AreEqual("Sofia Lopez", results[0].StudentName);
+            Assert.AreEqual("Sofia Lopez", results[0].ClientName);
             Assert.AreEqual("Math Tutoring", results[0].ServiceName);
             Assert.AreEqual(45, results[0].DurationMinutes);
             Assert.AreEqual(35, results[0].Price);
@@ -35,15 +35,15 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task GetSpecificationsForStudentAsync()
+        public async Task GetSpecificationsForClientAsync()
         {
             // Act
-            var results = (await _repository.GetSpecificationsForStudentAsync([_data.Students[9].Id])).ToList();
+            var results = (await _repository.GetSpecificationsForClientAsync([_data.Clients[9].Id])).ToList();
 
             // Assert
             Assert.HasCount(1, results);
 
-            Assert.AreEqual($"French Lessons - Chloe - Chloe Dubois", results[0].Display);
+            Assert.AreEqual($"French Sessions - Chloe - Chloe Dubois", results[0].Display);
             Assert.AreEqual(_data.Services[0].Id, results[0].ServiceId);
             Assert.AreEqual(55, results[0].Price!.Value);
             Assert.AreEqual(60, results[0].DurationMinutes);
@@ -54,9 +54,18 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task UpdateAsync_ModifiesAllFieldsSuccessfully()
         {
-
             // Act
-            await _repository.UpdateAsync(_data.Specifications[0].Id, _data.Services[1].Id, "New Name", 90, 75.5m, true, false);
+            var specToUpdate = new Specification
+            {
+                Id = _data.Specifications[0].Id,
+                ServiceId = _data.Services[1].Id,
+                Name = "New Name",
+                DurationMinutes = 90,
+                Price = 75.5m,
+                IsOnline = true,
+                IsWeekendOrHoliday = false
+            };
+            await _repository.UpdateAsync(specToUpdate);
 
             // Assert
             var updated = await _context.Specifications.FindAsync([_data.Specifications[0].Id], cancellationToken: TestContext.CancellationToken);
@@ -75,7 +84,17 @@ namespace Apolo.Tests.Data
             // Act & Assert
             await Assert.ThrowsAsync<Microsoft.EntityFrameworkCore.DbUpdateException>(async () =>
             {
-                await _repository.UpdateAsync(_data.Specifications[0].Id, Guid.NewGuid(), "New Name", 90, 75.5m, true, false);
+                var spec = new Specification
+                {
+                    Id = _data.Specifications[0].Id,
+                    ServiceId = Guid.NewGuid(),
+                    Name = "New Name",
+                    DurationMinutes = 90,
+                    Price = 75.5m,
+                    IsOnline = true,
+                    IsWeekendOrHoliday = false
+                };
+                await _repository.UpdateAsync(spec);
             });
         }
 
@@ -85,7 +104,17 @@ namespace Apolo.Tests.Data
             // Act & Assert
             var exception = await Assert.ThrowsAsync<ArgumentNullException>(async () =>
             {
-                await _repository.UpdateAsync(Guid.NewGuid(), Guid.NewGuid(), "New Name", 90, 75.5m, true, false);
+                var spec = new Specification
+                {
+                    Id = Guid.NewGuid(),
+                    ServiceId = Guid.NewGuid(),
+                    Name = "New Name",
+                    DurationMinutes = 90,
+                    Price = 75.5m,
+                    IsOnline = true,
+                    IsWeekendOrHoliday = false
+                };
+                await _repository.UpdateAsync(spec);
             });
 
             // Verify the message contains the specific text we expect
@@ -118,9 +147,9 @@ namespace Apolo.Tests.Data
         [TestMethod]
         public async Task AddSpecificationAsync()
         {
-            var studentId = _data.Students[1].Id;
+            var clientId = _data.Clients[1].Id;
             var serviceId = _data.Services[1].Id;
-            var spec = new Specification { Name = "Test", StudentId = studentId, ServiceId = serviceId, DurationMinutes = 60, Price = null, IsOnline = true, IsWeekendOrHoliday = false, UsageCount = 5 };
+            var spec = new Specification { Name = "Test", ClientId = clientId, ServiceId = serviceId, DurationMinutes = 60, Price = null, IsOnline = true, IsWeekendOrHoliday = false, UsageCount = 5 };
             // Act
             await _repository.AddSpecificationAsync(spec);
 

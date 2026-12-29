@@ -35,10 +35,10 @@
                            SelectionChanged="NavView_SelectionChanged">
 
             <ui:NavigationView.MenuItems>
-                <!--Lesson-->
-                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Lessons}"
+                <!--Session-->
+                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Sessions}"
                                        Icon="Calendar"
-                                       Tag="lessons" />
+                                       Tag="sessions" />
                 <!--Invoicing-->
                 <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Invoicing}"
                                        Icon="Tag"
@@ -47,10 +47,10 @@
                 <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Payers}"
                                        Icon="ContactInfo"
                                        Tag="payers" />
-                <!--Students-->
-                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Students}"
+                <!--Clients-->
+                <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Clients}"
                                        Icon="Contact"
-                                       Tag="students" />
+                                       Tag="clients" />
                 <!--Service-->
                 <ui:NavigationViewItem Content="{x:Bind loc:Loc.Menu_Services}"
                                        Tag="services">

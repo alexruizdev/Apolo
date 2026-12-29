@@ -14,7 +14,7 @@ namespace Apolo.Converters
 
         public object Convert (object value, Type targeType, object parameter, string language)
         {
-            bool b = value is bool v ? v : (!NullIsFalse && value == null) ? true : false;
+            bool b = value is bool v ? v : (!NullIsFalse && value == null);
 
             if (Invert)
                 b = !b;

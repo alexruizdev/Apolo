@@ -69,7 +69,7 @@
   <data name="Menu/Proposal" xml:space="preserve">
     <value>Proposal</value>
   </data>
-  <data name="Menu/Lessons" xml:space="preserve">
+  <data name="Menu/Sessions" xml:space="preserve">
     <value>Sessions</value>
   </data>
   <data name="Menu/Invoicing" xml:space="preserve">
@@ -84,7 +84,7 @@
   <data name="Menu/Specifications" xml:space="preserve">
     <value>Specifications</value>
   </data>
-  <data name="Menu/Students" xml:space="preserve">
+  <data name="Menu/Clients" xml:space="preserve">
     <value>Clients</value>
   </data>
   <data name="Menu/Settings" xml:space="preserve">
@@ -138,13 +138,13 @@
   </data>
 
   <!-- Tool Tip-->
-  <data name="Edit_Lesson.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Edit_Session.ToolTipService.ToolTip" xml:space="preserve">
     <value>Edit session</value>
   </data>
   <data name="Change_Payment.ToolTipService.ToolTip" xml:space="preserve">
     <value>Change payment status</value>
   </data>
-  <data name="Delete_Lesson.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Delete_Session.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete session</value>
   </data>
   <data name="Billing_Document.ToolTipService.ToolTip" xml:space="preserve">
@@ -161,7 +161,7 @@
   <data name="Unpaid.Text" xml:space="preserve">
     <value>UNPAID</value>
   </data>
-  <data name="Lesson_Details.Text" xml:space="preserve">
+  <data name="Session_Details.Text" xml:space="preserve">
     <value>Session Details</value>
   </data>
   <data name="Pricing_Details.Text" xml:space="preserve">
@@ -172,16 +172,16 @@
   </data>
 
   <!-- Forms -->
-  <data name="Search_Student.Header" xml:space="preserve">
+  <data name="Search_Client.Header" xml:space="preserve">
     <value>Client Name</value>
   </data>
-  <data name="Search_Student.PlaceholderText" xml:space="preserve">
+  <data name="Search_Client.PlaceholderText" xml:space="preserve">
     <value>Search Client...</value>
   </data>
   <data name="Search_Payer.Header" xml:space="preserve">
     <value>Payer Name</value>
   </data>
-  <data name="Lesson_Name.Header" xml:space="preserve">
+  <data name="Session_Name.Header" xml:space="preserve">
     <value>Session Name</value>
   </data>
   <data name="Search_Payer.PlaceholderText" xml:space="preserve">
@@ -255,7 +255,7 @@
   <data name="Messages/PricePerHour" xml:space="preserve">
     <value>Price/Hour:</value>
   </data>
-  <data name="Messages/Student_Not_Loaded" xml:space="preserve">
+  <data name="Messages/Client_Not_Loaded" xml:space="preserve">
     <value>Client '{0}' not loaded.</value>
   </data>
   <data name="Messages/Service_Not_Loaded" xml:space="preserve">
@@ -264,7 +264,7 @@
   <data name="Messages/Payer_Not_Loaded" xml:space="preserve">
     <value>Payer '{0}' not loaded.</value>
   </data>
-  <data name="Messages/Lesson_Not_Loaded" xml:space="preserve">
+  <data name="Messages/Session_Not_Loaded" xml:space="preserve">
     <value>Session '{0}' not loaded.</value>
   </data>
   <data name="Messages/Bill_Not_Loaded" xml:space="preserve">
@@ -273,7 +273,7 @@
   <data name="Message/Specification_Not_Loaded" xml:space="preserve">
     <value>Specification '{0}' not loaded</value>
   </data>
-  <data name="Messages/Lesson_Name_Validation" xml:space="preserve">
+  <data name="Messages/Session_Name_Validation" xml:space="preserve">
     <value>• Session name is required.</value>
   </data>
   <data name="Messages/Service_Name_Validation" xml:space="preserve">
@@ -297,16 +297,16 @@
   <data name="Messages/Price_Validation" xml:space="preserve">
     <value>• Enter a valid non-negative base price (e.g., 42.5).</value>
   </data>
-  <data name="Messages/Student_Selection_Validation" xml:space="preserve">
+  <data name="Messages/Client_Selection_Validation" xml:space="preserve">
     <value>• Select a client.</value>
   </data>
   <data name="Messages/Service_Selection_Validation" xml:space="preserve">
     <value>• Select a service.</value>
   </data>
-  <data name="Messages/Lesson_Paid_Validation" xml:space="preserve">
+  <data name="Messages/Session_Paid_Validation" xml:space="preserve">
     <value>• Is not possible to edit a session if it's paid.</value>
   </data>
-  <data name="Messages/Lesson_Bill_Validation" xml:space="preserve">
+  <data name="Messages/Session_Bill_Validation" xml:space="preserve">
     <value>• Is not possible to edit a session it it has a bill document associated.</value>
   </data>
   <data name="Messages/Frequency_Validation" xml:space="preserve">
@@ -327,10 +327,10 @@
   <data name="Messages/Mark_Unpaid_Success" xml:space="preserve">
     <value>Session '{0}' marked as unpaid successfully</value>
   </data>
-  <data name="Messages/Lessons_Mark_Paid_Success" xml:space="preserve">
+  <data name="Messages/Sessions_Mark_Paid_Success" xml:space="preserve">
     <value>{0} sessions marked as paid successfully</value>
   </data>
-  <data name="Messages/Lessons_Mark_Unpaid_Success" xml:space="preserve">
+  <data name="Messages/Sessions_Mark_Unpaid_Success" xml:space="preserve">
     <value>{0} sessions marked as unpaid successfully</value>
   </data>
   <data name="Messages/Reason_Busy" xml:space="preserve">
@@ -353,7 +353,7 @@
   <data name="Messages/Delete_Payer_Error" xml:space="preserve">
     <value>Can't delete payer</value>
   </data>
-  <data name="Messages/Associated_Student_Reason" xml:space="preserve">
+  <data name="Messages/Associated_Client_Reason" xml:space="preserve">
     <value>payer has associates at least a client ({0})</value>
   </data>
   <data name="Messages/Delete_Payer_Success" xml:space="preserve">
@@ -366,33 +366,42 @@
     <value>Payer '{0}' updated successfully</value>
   </data>
 
-  <!-- Messages - Lessons -->
-  <data name="Messages/Load_Lesson_Error" xml:space="preserve">
+  <!-- Messages - Sessions -->
+  <data name="Messages/Load_Session_Error" xml:space="preserve">
     <value>Can't load Sessions page</value>
   </data>
-  <data name="Messages/Load_Lesson_Success" xml:space="preserve">
+  <data name="Messages/Load_Session_Success" xml:space="preserve">
     <value>{0} session(s) retrieved</value>
   </data>
-  <data name="Messages/Add_Lesson_Error" xml:space="preserve">
+  <data name="Messages/Add_Session_Error" xml:space="preserve">
     <value>Can't add session</value>
   </data>
-  <data name="Messages/Add_Lesson_Success" xml:space="preserve">
+  <data name="Messages/Add_Session_Success" xml:space="preserve">
     <value>Session '{0}' added successfully</value>
   </data>
-  <data name="Messages/Delete_Lesson_Error" xml:space="preserve">
+  <data name="Messages/Add_Sessions_Success" xml:space="preserve">
+    <value>{0} sessions '{1}' added successfully</value>
+  </data>
+  <data name="Messages/Session_Date_Selection_Validation" xml:space="preserve">
+    <value>• At least one date must be selected.</value>
+  </data>
+  <data name="Messages/Session_Selected_Dates" xml:space="preserve">
+    <value>Dates ({0} selected)</value>
+  </data>
+  <data name="Messages/Delete_Session_Error" xml:space="preserve">
     <value>Can't delete session</value>
   </data>
-  <data name="Messages/LessonIsAssigned" xml:space="preserve">
+  <data name="Messages/SessionIsAssigned" xml:space="preserve">
     <value>'{0}-{1}' is associated to bill '{2}'</value>
   </data>
-  <data name="Messages/Delete_Lesson_Success" xml:space="preserve">
+  <data name="Messages/Delete_Session_Success" xml:space="preserve">
     <value>Session '{0}' deleted successfully for '{1}'</value>
   </data>
-  <data name="Messages/Edit_Lesson_Error" xml:space="preserve">
+  <data name="Messages/Edit_Session_Error" xml:space="preserve">
     <value>Can't edit session</value>
   </data>
-  <data name="Messages/Edit_Lesson_Success" xml:space="preserve">
-    <value>"Session '{0}' updated successfully</value>
+  <data name="Messages/Edit_Session_Success" xml:space="preserve">
+    <value>Session '{0}' updated successfully</value>
   </data>
   <data name="Messages/Clear Filters_Error" xml:space="preserve">
     <value>Can't clear filters</value>
@@ -408,34 +417,37 @@
   <data name="Messages/Edit_Bill_Success" xml:space="preserve">
     <value>Bill document '{0}' edited</value>
   </data>
+  <data name="Messages/Filter_Bill_Error" xml:space="preserve">
+    <value>Can't filter bill document</value>
+  </data>
   <data name="Messages/Load_Bill_Error" xml:space="preserve">
     <value>Can't load Invoice page</value>
   </data>
-  <data name="Messages/Load_Lessons_Error" xml:space="preserve">
+  <data name="Messages/Load_Sessions_Error" xml:space="preserve">
     <value>Can't load sessions</value>
   </data>
   <data name="Messages/Payer_Selected_Reason" xml:space="preserve">
     <value>no payer was selected</value>
   </data>
-  <data name="Messages/Load_Lessons_Success" xml:space="preserve">
+  <data name="Messages/Load_Sessions_Success" xml:space="preserve">
     <value>{0} session(s) loaded unbilled and unpaid</value>
   </data>
-  <data name="Messages/Load_Bill_Lessons_Error" xml:space="preserve">
+  <data name="Messages/Load_Bill_Sessions_Error" xml:space="preserve">
     <value>Can't load bill sessions</value>
   </data>
   <data name="Messages/Bill_Selected_Reason" xml:space="preserve">
     <value>no bill was selected</value>
   </data>
-  <data name="Messages/Load_Bill_Lessons_Success" xml:space="preserve">
+  <data name="Messages/Load_Bill_Sessions_Success" xml:space="preserve">
     <value>'{0}' loaded ({1} session(s))</value>
   </data>
-  <data name="Messages/Remove_Bill_Lessons_Error" xml:space="preserve">
+  <data name="Messages/Remove_Bill_Sessions_Error" xml:space="preserve">
     <value>Can't remove selected sessions</value>
   </data>
-  <data name="Messages/Lessons_Selected_Reason" xml:space="preserve">
+  <data name="Messages/Sessions_Selected_Reason" xml:space="preserve">
     <value>no session was selected</value>
   </data>
-  <data name="Messages/Remove_Bill_Lessons_Success" xml:space="preserve">
+  <data name="Messages/Remove_Bill_Sessions_Success" xml:space="preserve">
     <value>{0} were removed from {1}</value>
   </data>
   <data name="Messages/Delete_Bill_Error" xml:space="preserve">
@@ -451,7 +463,7 @@
     <value>directory '{0}' does not exist (you can configure it properly in the settings view)</value>
   </data>
   <data name="Messages/Generate_Bill_Success" xml:space="preserve">
-    <value>Bill document '{0}' saved to: {0}</value>
+    <value>Bill document '{0}' saved to: {1}</value>
   </data>
   <data name="Messages/Print_Bill_Error" xml:space="preserve">
     <value>Can't print bill document</value>
@@ -467,6 +479,21 @@
   <data name="Messages/Dashboard_Total_Amount" xml:space="preserve">
     <value>Total Amount</value>
   </data>
+  <data name="Messages/Dashboard_Hours_Per_Week" xml:space="preserve">
+    <value>{0:F1} h/week</value>
+  </data>
+  <data name="Messages/Dashboard_Yearly_Hours_Average" xml:space="preserve">
+    <value>Year avg: {0:F1} h/week</value>
+  </data>
+  <data name="Messages/Dashboard_Effective_Hourly_Rate" xml:space="preserve">
+    <value>{0}/h</value>
+  </data>
+  <data name="Messages/Dashboard_Yearly_Hourly_Rate_Average" xml:space="preserve">
+    <value>Year avg: {0}/h</value>
+  </data>
+  <data name="Messages/Dashboard_Late_Cancellation_Detail" xml:space="preserve">
+    <value>{0} of {1} sessions</value>
+  </data>
   <data name="Messages/Paid" xml:space="preserve">
     <value>Paid</value>
   </data>
@@ -477,11 +504,11 @@
     <value>New</value>
   </data>
 
-  <!-- Messages - LessonForm -->
-  <data name="Message/New_Lesson" xml:space="preserve">
+  <!-- Messages - SessionForm -->
+  <data name="Message/New_Session" xml:space="preserve">
     <value>New Session — Total: {0}</value>
   </data>
-  <data name="Message/Edit_Lesson" xml:space="preserve">
+  <data name="Message/Edit_Session" xml:space="preserve">
     <value>Edit Session — Total: {0}</value>
   </data>
 
@@ -537,10 +564,10 @@
   <data name="Message/Edit_Specification_Success" xml:space="preserve">
     <value>Specification '{0}' updated for {1}</value>
   </data>
-  <data name="Message/Create_Lesson_Specification_Error" xml:space="preserve">
+  <data name="Message/Create_Session_Specification_Error" xml:space="preserve">
     <value>Can't create session from specification</value>
   </data>
-  <data name="Message/Create_Lesson_Specification_Success" xml:space="preserve">
+  <data name="Message/Create_Session_Specification_Success" xml:space="preserve">
     <value>Session '{0}' created for {1}</value>
   </data>
 
@@ -561,32 +588,32 @@
     <value>Service is not selected to edit specification</value>
   </data>
 
-  <!-- Messages - Students -->
-  <data name="Messages/Load_Students_Error" xml:space="preserve">
+  <!-- Messages - Clients -->
+  <data name="Messages/Load_Clients_Error" xml:space="preserve">
     <value>Can't load clients page</value>
   </data>
-  <data name="Messages/Load_Students_Success" xml:space="preserve">
+  <data name="Messages/Load_Clients_Success" xml:space="preserve">
     <value>{0} client(s) retrieved</value>
   </data>
-  <data name="Messages/Add_Student_Error" xml:space="preserve">
+  <data name="Messages/Add_Client_Error" xml:space="preserve">
     <value>Can't add client</value>
   </data>
-  <data name="Messages/Add_Student_Success" xml:space="preserve">
+  <data name="Messages/Add_Client_Success" xml:space="preserve">
     <value>Client '{0}' added successfully</value>
   </data>
-  <data name="Messages/Add_Student_Extra" xml:space="preserve">
+  <data name="Messages/Add_Client_Extra" xml:space="preserve">
     <value>Created payer with same name</value>
   </data>
-  <data name="Messages/Delete_Student_Error" xml:space="preserve">
+  <data name="Messages/Delete_Client_Error" xml:space="preserve">
     <value>Can't delete client</value>
   </data>
-  <data name="Messages/Delete_Student_Success" xml:space="preserve">
+  <data name="Messages/Delete_Client_Success" xml:space="preserve">
     <value>Client '{0}' delete successfully</value>
   </data>
-  <data name="Messages/Edit_Student_Error" xml:space="preserve">
+  <data name="Messages/Edit_Client_Error" xml:space="preserve">
     <value>Can't edit client</value>
   </data>
-  <data name="Messages/Edit_Student_Success" xml:space="preserve">
+  <data name="Messages/Edit_Client_Success" xml:space="preserve">
     <value>Client '{0}' updated successfully</value>
   </data>
 
@@ -708,13 +735,13 @@
   <data name="Messages/Settings_Export_Payers" xml:space="preserve">
     <value>Payers Imported</value>
   </data>
-  <data name="Messages/Settings_Export_Students" xml:space="preserve">
+  <data name="Messages/Settings_Export_Clients" xml:space="preserve">
     <value>Clients Imported</value>
   </data>
   <data name="Messages/Settings_Export_Specifications" xml:space="preserve">
     <value>Specifications Imported</value>
   </data>
-  <data name="Messages/Settings_Export_Lessons" xml:space="preserve">
+  <data name="Messages/Settings_Export_Sessions" xml:space="preserve">
     <value>Sessions Imported</value>
   </data>
   <data name="Messages/Settings_Export_Invoices" xml:space="preserve">
@@ -729,7 +756,7 @@
   <data name="Buttons/ApplyFilters.Content" xml:space="preserve">
     <value>Apply Filters</value>
   </data>
-  <data name="Buttons/LoadLessons.Content" xml:space="preserve">
+  <data name="Buttons/LoadSessions.Content" xml:space="preserve">
     <value>Load sessions</value>
   </data>
   <data name="Buttons/LoadBill.Content" xml:space="preserve">
@@ -837,7 +864,7 @@
   <data name="Common/Ticket" xml:space="preserve">
     <value>Ticket</value>
   </data>
-  <data name="Common/LessonActions" xml:space="preserve">
+  <data name="Common/SessionActions" xml:space="preserve">
     <value>Session actions</value>
   </data>
   <data name="Common/MinuteAbbrev.Text" xml:space="preserve">
@@ -864,10 +891,10 @@
   <data name="Common/EditService" xml:space="preserve">
     <value>Edit service</value>
   </data>
-  <data name="Common/CreateStudent" xml:space="preserve">
+  <data name="Common/CreateClient" xml:space="preserve">
     <value>Create client</value>
   </data>
-  <data name="Common/EditStudent" xml:space="preserve">
+  <data name="Common/EditClient" xml:space="preserve">
     <value>Edit client</value>
   </data>
   <data name="Common/CreateSpecification" xml:space="preserve">
@@ -876,13 +903,13 @@
   <data name="Common/EditSpecification.ToolTipService.ToolTip" xml:space="preserve">
     <value>Edit specification</value>
   </data>
-  <data name="Common/CreateLesson.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Common/CreateSession.ToolTipService.ToolTip" xml:space="preserve">
     <value>Create session</value>
   </data>
   <data name="Common/DeleteSpecification.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete specification</value>
   </data>
-  <data name="Common/EditLesson" xml:space="preserve">
+  <data name="Common/EditSession" xml:space="preserve">
     <value>Edit session</value>
   </data>
   <data name="Common/Filters.Text" xml:space="preserve">
@@ -954,10 +981,10 @@
   <data name="Common/Service.Header" xml:space="preserve">
     <value>Service</value>
   </data>
-  <data name="Common/LessonDetails.Text" xml:space="preserve">
+  <data name="Common/SessionDetails.Text" xml:space="preserve">
     <value>Session Details</value>
   </data>
-  <data name="Common/LessonName.Header" xml:space="preserve">
+  <data name="Common/SessionName.Header" xml:space="preserve">
     <value>Session name</value>
   </data>
   <data name="Common/SpecificationName.Header" xml:space="preserve">
@@ -980,6 +1007,9 @@
   </data>
   <data name="Common/WeekendOrHoliday.Text" xml:space="preserve">
     <value>Weekend or Holiday</value>
+  </data>
+  <data name="Common/CustomPrice.Text" xml:space="preserve">
+    <value>Custom Price</value>
   </data>
   <data name="Common/Notes" xml:space="preserve">
     <value>Notes</value>
@@ -1008,6 +1038,9 @@
   <data name="Common/TaxPercent.Header" xml:space="preserve">
     <value>IVA (VAT) Percent</value>
   </data>
+  <data name="Common/IrpfPercent.Header" xml:space="preserve">
+    <value>IRPF Percent</value>
+  </data>
   <data name="Common/Email.Header" xml:space="preserve">
     <value>Email</value>
   </data>
@@ -1029,21 +1062,24 @@
   <data name="Dialogs/CreateBillTitle" xml:space="preserve">
     <value>Create bill</value>
   </data>
-  <data name="Lessons/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+  <data name="Sessions/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Session actions</value>
   </data>
-  <data name="Lessons/EditLessonMenuItem.Text" xml:space="preserve">
+  <data name="Sessions/EditSessionMenuItem.Text" xml:space="preserve">
     <value>Edit session</value>
   </data>
-  <data name="Lessons/ChangePaymentMenuItem.Text" xml:space="preserve">
+  <data name="Sessions/ChangePaymentMenuItem.Text" xml:space="preserve">
     <value>Change payment status</value>
   </data>
-  <data name="Lessons/DeleteLessonMenuItem.Text" xml:space="preserve">
+  <data name="Sessions/DeleteSessionMenuItem.Text" xml:space="preserve">
     <value>Delete session</value>
   </data>
 
-  <!-- Lessons -->
-  <data name="Lessons/Title.Text" xml:space="preserve">
+  <!-- Sessions -->
+  <data name="Sessions/FlatRate.Text" xml:space="preserve">
+    <value>Flat rate</value>
+  </data>
+  <data name="Sessions/Title.Text" xml:space="preserve">
     <value>Sessions</value>
   </data>
 
@@ -1067,8 +1103,23 @@
   <data name="Dashboard/TotalUnpaidAllTime.Text" xml:space="preserve">
     <value>Total Unpaid (All Time)</value>
   </data>
-  <data name="Dashboard/LessonsSelectedMonth.Text" xml:space="preserve">
+  <data name="Dashboard/SessionsSelectedMonth.Text" xml:space="preserve">
     <value>Sessions (Selected Month)</value>
+  </data>
+  <data name="Dashboard/TipsSelectedMonth.Text" xml:space="preserve">
+    <value>Tips (Selected Month)</value>
+  </data>
+  <data name="Dashboard/HoursWorkedPerWeek.Text" xml:space="preserve">
+    <value>Hours Worked / Week (Selected Month)</value>
+  </data>
+  <data name="Dashboard/EffectiveHourlyRate.Text" xml:space="preserve">
+    <value>Effective Hourly Rate (Selected Month)</value>
+  </data>
+  <data name="Dashboard/LateCancellationRate.Text" xml:space="preserve">
+    <value>Late Cancellation Rate (Selected Month)</value>
+  </data>
+  <data name="Dashboard/RevenueByServiceSelectedMonth.Text" xml:space="preserve">
+    <value>Revenue by Service (Selected Month)</value>
   </data>
   <data name="Dashboard/IncomesPerYearComparison.Text" xml:space="preserve">
     <value>Incomes per Year Comparison</value>
@@ -1148,18 +1199,18 @@
     <value>Include Alternative Operational Scenarios</value>
   </data>
 
-  <!-- Students -->
-  <data name="Students/Title.Text" xml:space="preserve">
+  <!-- Clients -->
+  <data name="Clients/Title.Text" xml:space="preserve">
     <value>Clients</value>
   </data>
-  <data name="Students/Payer.Text" xml:space="preserve">
+  <data name="Clients/Payer.Text" xml:space="preserve">
     <value>Payer</value>
   </data>
-  <data name="Students/DeleteStudent.ToolTipService.ToolTip" xml:space="preserve">
+  <data name="Clients/DeleteClient.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete client</value>
   </data>
-  <data name="Students/EditStudent.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Edit estudiante</value>
+  <data name="Clients/EditClient.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit client</value>
   </data>
 
   <!-- Specifications -->
@@ -1243,7 +1294,7 @@
   <data name="Actions/DeleteArchive" xml:space="preserve">
     <value>delete archive</value>
   </data>
-  <data name="Actions/RemoveSelectedLessons" xml:space="preserve">
+  <data name="Actions/RemoveSelectedSessions" xml:space="preserve">
     <value>remove selected sessions</value>
   </data>
   <data name="Actions/DeleteBill" xml:space="preserve">
@@ -1255,13 +1306,13 @@
   <data name="Actions/DeleteService" xml:space="preserve">
     <value>delete service</value>
   </data>
-  <data name="Actions/DeleteStudent" xml:space="preserve">
+  <data name="Actions/DeleteClient" xml:space="preserve">
     <value>delete client</value>
   </data>
   <data name="Actions/DeleteSpecification" xml:space="preserve">
     <value>delete specification</value>
   </data>
-  <data name="Actions/DeleteLesson" xml:space="preserve">
+  <data name="Actions/DeleteSession" xml:space="preserve">
     <value>delete session</value>
   </data>
   <data name="App/UnexpectedErrorTitle" xml:space="preserve">
@@ -1279,10 +1330,10 @@
   <data name="Settings/GenerateTicketWithInvoice.Content" xml:space="preserve">
     <value>Generate a ticket with the invoice</value>
   </data>
-  <data name="Settings/IncludeLessonsInTicket.Content" xml:space="preserve">
+  <data name="Settings/IncludeSessionsInTicket.Content" xml:space="preserve">
     <value>Include sessions in the ticket</value>
   </data>
-  <data name="Settings/IncludeLessonsInInvoice.Content" xml:space="preserve">
+  <data name="Settings/IncludeSessionsInInvoice.Content" xml:space="preserve">
     <value>Include sessions in the invoice</value>
   </data>
   <data name="Settings/DeveloperMode.Content" xml:space="preserve">
@@ -1296,28 +1347,28 @@
   </data>
   
   <!-- Custom terms and invoice PDF -->
-  <data name="Settings/CustomLessonTerm.Header" xml:space="preserve">
+  <data name="Settings/CustomSessionTerm.Header" xml:space="preserve">
     <value>Custom 'Concept' Term</value>
   </data>
-  <data name="Settings/CustomLessonTerm.PlaceholderText" xml:space="preserve">
+  <data name="Settings/CustomSessionTerm.PlaceholderText" xml:space="preserve">
     <value>Default: Concept</value>
   </data>
-  <data name="Settings/CustomStudentTerm.Header" xml:space="preserve">
+  <data name="Settings/CustomClientTerm.Header" xml:space="preserve">
     <value>Custom 'Client' Term</value>
   </data>
-  <data name="Settings/CustomStudentTerm.PlaceholderText" xml:space="preserve">
+  <data name="Settings/CustomClientTerm.PlaceholderText" xml:space="preserve">
     <value>Default: Client</value>
   </data>
-  <data name="Settings/HideStudentColumn.Content" xml:space="preserve">
+  <data name="Settings/HideClientColumn.Content" xml:space="preserve">
     <value>Hide 'Client' column in PDF</value>
   </data>
   <data name="Invoice/Date" xml:space="preserve">
     <value>Date</value>
   </data>
-  <data name="Invoice/Lesson" xml:space="preserve">
+  <data name="Invoice/Session" xml:space="preserve">
     <value>Concept</value>
   </data>
-  <data name="Invoice/Student" xml:space="preserve">
+  <data name="Invoice/Client" xml:space="preserve">
     <value>Client</value>
   </data>
   <data name="Invoice/Duration" xml:space="preserve">
@@ -1325,6 +1376,21 @@
   </data>
   <data name="Invoice/Price" xml:space="preserve">
     <value>Price</value>
+  </data>
+  <data name="Invoice/LateCancellation" xml:space="preserve">
+    <value>Late cancellation</value>
+  </data>
+  <data name="LateCancellation.Text" xml:space="preserve">
+    <value>LATE CANCELLATION</value>
+  </data>
+  <data name="Form/LateCancellation.Header" xml:space="preserve">
+    <value>Late Cancellation:</value>
+  </data>
+  <data name="Form/LateCancellation.OnContent" xml:space="preserve">
+    <value>Late Cancellation</value>
+  </data>
+  <data name="Form/LateCancellation.OffContent" xml:space="preserve">
+    <value>Regular Session</value>
   </data>
   <data name="Settings/DocumentConfiguration.Header" xml:space="preserve">
     <value>Billing Document Configuration</value>
@@ -1388,6 +1454,250 @@
   </data>
   <data name="Settings/ColumnPrice.Content" xml:space="preserve">
     <value>Price</value>
+  </data>
+  <data name="Settings/PriceRounding.Text" xml:space="preserve">
+    <value>Price Rounding</value>
+  </data>
+  <data name="Settings/PriceRoundingDescription.Text" xml:space="preserve">
+    <value>Determines how calculated session prices are rounded, or disables rounding.</value>
+  </data>
+  <data name="Settings/PriceRoundingDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Settings/PriceRoundingExample" xml:space="preserve">
+    <value>Example: {0} → {1}</value>
+  </data>
+  <data name="Settings/Currency.Text" xml:space="preserve">
+    <value>Currency</value>
+  </data>
+  <data name="Settings/CurrencyDescription.Text" xml:space="preserve">
+    <value>Currency symbol used to display prices across sessions, bills, proposals, and the dashboard.</value>
+  </data>
+
+  <!-- Invoices Page & Billing Form -->
+  <data name="Messages/Create_Bill_Error" xml:space="preserve">
+    <value>Can't create bill document</value>
+  </data>
+  <data name="Messages/Create_Bill_Success" xml:space="preserve">
+    <value>Bill document '{0}' created successfully</value>
+  </data>
+  <data name="Messages/Open_Folder" xml:space="preserve">
+    <value>Open Folder</value>
+  </data>
+  <data name="Messages/Bill_Negative_Tip_Validation" xml:space="preserve">
+    <value>Tip cannot be negative.</value>
+  </data>
+  <data name="Messages/Bill_Invalid_Sequence_Validation" xml:space="preserve">
+    <value>Sequence number must be greater than zero.</value>
+  </data>
+  <data name="Messages/Bill_Invalid_Irpf_Validation" xml:space="preserve">
+    <value>IRPF percent must be between 0 and 100.</value>
+  </data>
+  <data name="Messages/Bill_Invalid_Iva_Validation" xml:space="preserve">
+    <value>IVA percent must be between 0 and 100.</value>
+  </data>
+  <data name="Messages/Bill_No_Sessions_Validation" xml:space="preserve">
+    <value>Select at least one session for the bill.</value>
+  </data>
+  <data name="Messages/Bill_Sequence_Taken_Reason" xml:space="preserve">
+    <value>sequence number already in use, next available is {0}</value>
+  </data>
+  <data name="Invoices/Title.Text" xml:space="preserve">
+    <value>Billing</value>
+  </data>
+  <data name="Invoices/DocumentTypeFilter.Header" xml:space="preserve">
+    <value>Document Type</value>
+  </data>
+  <data name="Invoices/AllTypes.Content" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Invoices/InvoiceType.Content" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Invoices/TicketType.Content" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="Invoices/TipLabel.Text" xml:space="preserve">
+    <value>Tip:</value>
+  </data>
+  <data name="Invoices/IvaLabel.Text" xml:space="preserve">
+    <value>IVA:</value>
+  </data>
+  <data name="Invoices/IrpfLabel.Text" xml:space="preserve">
+    <value>IRPF:</value>
+  </data>
+  <data name="Invoices/SessionsLabel.Text" xml:space="preserve">
+    <value>sessions</value>
+  </data>
+  <data name="Invoices/PaidBadge.Text" xml:space="preserve">
+    <value>Paid</value>
+  </data>
+  <data name="Invoices/UnpaidBadge.Text" xml:space="preserve">
+    <value>Unpaid</value>
+  </data>
+  <data name="Invoices/InvoiceBadge.Text" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="Invoices/TicketBadge.Text" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="Invoices/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Bill actions</value>
+  </data>
+  <data name="Invoices/ExportBillMenuItem.Text" xml:space="preserve">
+    <value>Export PDF</value>
+  </data>
+  <data name="Invoices/EditBillMenuItem.Text" xml:space="preserve">
+    <value>Edit bill</value>
+  </data>
+  <data name="Invoices/DeleteBillMenuItem.Text" xml:space="preserve">
+    <value>Delete bill</value>
+  </data>
+  <data name="BillingForm/BillDetailsHeader.Text" xml:space="preserve">
+    <value>Bill Details</value>
+  </data>
+  <data name="BillingForm/PayerCombo.Header" xml:space="preserve">
+    <value>Payer</value>
+  </data>
+  <data name="BillingForm/PayerCombo.PlaceholderText" xml:space="preserve">
+    <value>Select a payer...</value>
+  </data>
+  <data name="BillingForm/PayerReadOnlyLabel.Text" xml:space="preserve">
+    <value>Payer</value>
+  </data>
+  <data name="BillingForm/DocumentTypeLabel.Text" xml:space="preserve">
+    <value>Document type</value>
+  </data>
+  <data name="BillingForm/InvoiceRadio.Content" xml:space="preserve">
+    <value>Invoice</value>
+  </data>
+  <data name="BillingForm/TicketRadio.Content" xml:space="preserve">
+    <value>Ticket</value>
+  </data>
+  <data name="BillingForm/DatePicker.Header" xml:space="preserve">
+    <value>Creation date</value>
+  </data>
+  <data name="BillingForm/SequenceBox.Header" xml:space="preserve">
+    <value>Sequence number</value>
+  </data>
+  <data name="BillingForm/IvaBox.Header" xml:space="preserve">
+    <value>IVA (%)</value>
+  </data>
+  <data name="BillingForm/IrpfBox.Header" xml:space="preserve">
+    <value>IRPF (%)</value>
+  </data>
+  <data name="BillingForm/TipBox.Header" xml:space="preserve">
+    <value>Tip</value>
+  </data>
+  <data name="BillingForm/IncludedSessionsHeader.Text" xml:space="preserve">
+    <value>Included Sessions</value>
+  </data>
+  <data name="BillingForm/AvailableSessionsHeader.Text" xml:space="preserve">
+    <value>Unbilled Sessions</value>
+  </data>
+  <data name="BillingForm/MarkAllPaidButton.Content" xml:space="preserve">
+    <value>Mark all paid</value>
+  </data>
+  <data name="BillingForm/MarkAllUnpaidButton.Content" xml:space="preserve">
+    <value>Mark all unpaid</value>
+  </data>
+  <data name="BillingForm/RemoveAllButton.Content" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="BillingForm/AddAllButton.Content" xml:space="preserve">
+    <value>Add all</value>
+  </data>
+  <data name="BillingForm/NoIncludedSessions.Text" xml:space="preserve">
+    <value>No sessions added to this bill yet.</value>
+  </data>
+  <data name="BillingForm/NoAvailableSessions.Text" xml:space="preserve">
+    <value>No unbilled sessions available for this payer.</value>
+  </data>
+  <data name="BillingForm/SessionsTotalLabel.Text" xml:space="preserve">
+    <value>Sessions subtotal</value>
+  </data>
+  <data name="BillingForm/IvaAmountLabel.Text" xml:space="preserve">
+    <value>IVA amount</value>
+  </data>
+  <data name="BillingForm/IrpfAmountLabel.Text" xml:space="preserve">
+    <value>IRPF amount</value>
+  </data>
+  <data name="BillingForm/BillTotalLabel.Text" xml:space="preserve">
+    <value>Total</value>
+  </data>
+
+  <!-- Payer, Client & Service Forms -->
+  <data name="PayerForm/DetailsHeader.Text" xml:space="preserve">
+    <value>Payer Details</value>
+  </data>
+  <data name="PayerForm/FirstName.Header" xml:space="preserve">
+    <value>First Name</value>
+  </data>
+  <data name="PayerForm/LastName.Header" xml:space="preserve">
+    <value>Last Name</value>
+  </data>
+  <data name="ClientForm/DetailsHeader.Text" xml:space="preserve">
+    <value>Client Details</value>
+  </data>
+  <data name="ClientForm/FirstName.Header" xml:space="preserve">
+    <value>First Name</value>
+  </data>
+  <data name="ClientForm/LastName.Header" xml:space="preserve">
+    <value>Last Name</value>
+  </data>
+  <data name="ClientForm/PayerCombo.Header" xml:space="preserve">
+    <value>Payer</value>
+  </data>
+  <data name="ClientForm/PayerCombo.PlaceholderText" xml:space="preserve">
+    <value>Select existing or leave empty to auto-create</value>
+  </data>
+  <data name="ClientForm/ClearPayerButton.Content" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="ServiceForm/DetailsHeader.Text" xml:space="preserve">
+    <value>Service Details</value>
+  </data>
+  <data name="ServiceForm/PriceBox.Header" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="ServiceForm/PerHourSwitch.Header" xml:space="preserve">
+    <value>Pricing Type</value>
+  </data>
+  <data name="ServiceForm/PerHourSwitch.OnContent" xml:space="preserve">
+    <value>Per Hour</value>
+  </data>
+  <data name="Payers/EditPayer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit payer</value>
+  </data>
+  <data name="Payers/DeletePayer.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete payer</value>
+  </data>
+  <data name="Services/EditService.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit service</value>
+  </data>
+  <data name="Services/DeleteService.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Delete service</value>
+  </data>
+  <data name="ServiceForm/PerHourSwitch.OffContent" xml:space="preserve">
+    <value>Flat Rate</value>
+  </data>
+  <data name="Settings/UnpaidNotificationMonths.Text" xml:space="preserve">
+    <value>Unpaid sessions notification (months)</value>
+  </data>
+  <data name="Settings/UnpaidNotificationMonthsDescription.Text" xml:space="preserve">
+    <value>When launching the app, show a notification for unpaid sessions older than this number of months. Set to 0 to disable.</value>
+  </data>
+  <data name="App/UnpaidSessionsTitle" xml:space="preserve">
+    <value>Unpaid sessions</value>
+  </data>
+  <data name="App/UnpaidSessionsMessage" xml:space="preserve">
+    <value>{0} unpaid session(s) older than {1} month(s) ({2}): {3}.</value>
+  </data>
+  <data name="App/UnpaidSessionsMoreClients" xml:space="preserve">
+    <value>+{0} more</value>
+  </data>
+  <data name="App/ViewSessions" xml:space="preserve">
+    <value>View sessions</value>
   </data>
 </root>
 

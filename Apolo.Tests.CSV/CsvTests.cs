@@ -14,9 +14,9 @@ namespace Apolo.Tests.CSV
             var data = (
                 dummy.Services,
                 dummy.Payers,
-                dummy.Students,
+                dummy.Clients,
                 dummy.Specifications,
-                dummy.Lessons,
+                dummy.Sessions,
                 dummy.Bills
             );
 
@@ -34,14 +34,14 @@ namespace Apolo.Tests.CSV
             var reader = new Reader();
             await reader.ReadCSV(exportFolder, false);
 
-            foreach (var lesson in dummy.Lessons) 
-                lesson.Notes ??= string.Empty;
+            foreach (var session in dummy.Sessions) 
+                session.Notes ??= string.Empty;
 
             reader.Services.Should().BeEquivalentTo(dummy.Services);
             reader.Payers.Should().BeEquivalentTo(dummy.Payers);
-            reader.Students.Should().BeEquivalentTo(dummy.Students);
+            reader.Clients.Should().BeEquivalentTo(dummy.Clients);
             reader.Specifications.Should().BeEquivalentTo(dummy.Specifications);
-            reader.Lessons.Should().BeEquivalentTo(dummy.Lessons);
+            reader.Sessions.Should().BeEquivalentTo(dummy.Sessions);
             reader.Bills.Should().BeEquivalentTo(dummy.Bills);
 
             Directory.Delete(tempPath, true);
@@ -54,9 +54,9 @@ namespace Apolo.Tests.CSV
             var data = (
                 new List<Service>(), 
                 dummy.ArchivePayers,
-                dummy.ArchiveStudents,
+                dummy.ArchiveClients,
                 new List<Specification>(),
-                dummy.ArchiveLessons,
+                dummy.ArchiveSessions,
                 dummy.ArchiveBills
             );
 
@@ -74,15 +74,99 @@ namespace Apolo.Tests.CSV
             var reader = new Reader();
             await reader.ReadCSV(exportFolder, true);
 
-            foreach (var lesson in dummy.ArchiveLessons)
-                lesson.Notes ??= string.Empty;
+            foreach (var session in dummy.ArchiveSessions)
+                session.Notes ??= string.Empty;
 
             reader.Services.Should().BeEmpty();
             reader.Payers.Should().BeEquivalentTo(dummy.ArchivePayers);
-            reader.Students.Should().BeEquivalentTo(dummy.ArchiveStudents);
+            reader.Clients.Should().BeEquivalentTo(dummy.ArchiveClients);
             reader.Specifications.Should().BeEmpty();
-            reader.Lessons.Should().BeEquivalentTo(dummy.ArchiveLessons);
+            reader.Sessions.Should().BeEquivalentTo(dummy.ArchiveSessions);
             reader.Bills.Should().BeEquivalentTo(dummy.ArchiveBills);
+
+            Directory.Delete(tempPath, true);
+        }
+
+        [TestMethod]
+        public async Task Read_OldCsvWithIsPricePerHour_BackwardCompatible()
+        {
+            var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            Directory.CreateDirectory(tempPath);
+
+            // Create minimal required files for archive read
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Services.csv"), "Id,Name,Price,IsPricePerHour\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Payers.csv"), "Id,FirstName,LastName,Address,ZipCode,City,TaxId\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Clients.csv"), "Id,FirstName,LastName,PayerId\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Bills.csv"), "Id,DocumentNumber,Type,CreatedUTC,PayerId,SequenceNumber\n");
+
+            var clientId = Guid.NewGuid();
+            var session1Id = Guid.NewGuid();
+            var session2Id = Guid.NewGuid();
+
+            // Older CSV header containing IsPricePerHour
+            var sessionsCsvContent =
+                "Id,Date,Name,ClientName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,ClientId,BillId\n" +
+                $"{session1Id},10-06-2024,Session Per Hour,,40.00,True,,,True,60,40.00,True,0,False,0,0,{clientId},\n" +
+                $"{session2Id},11-06-2024,Session Flat Rate,,50.00,True,,,False,60,50.00,True,0,False,0,0,{clientId},\n";
+
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Sessions.csv"), sessionsCsvContent);
+
+            var reader = new Reader();
+            await reader.ReadCSV(tempPath, isArchive: true);
+
+            reader.Sessions.Should().HaveCount(2);
+
+            var session1 = reader.Sessions.First(l => l.Id == session1Id);
+            session1.DurationMinutes.Should().Be(60);
+
+            var session2 = reader.Sessions.First(l => l.Id == session2Id);
+            session2.DurationMinutes.Should().BeNull();
+
+            Directory.Delete(tempPath, true);
+        }
+
+        [TestMethod]
+        public async Task Read_OldCsvWithSessionTips_MigratedToBillingDocumentsAndUnattachedTipsRemoved()
+        {
+            var tempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
+            Directory.CreateDirectory(tempPath);
+
+            var billId = Guid.NewGuid();
+            var payerId = Guid.NewGuid();
+            var clientId = Guid.NewGuid();
+            var session1Id = Guid.NewGuid();
+            var session2Id = Guid.NewGuid();
+            var sessionNoBillId = Guid.NewGuid();
+
+            // Minimal required CSVs
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Services.csv"), "Id,Name,Price,IsPricePerHour\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Payers.csv"), $"Id,FirstName,LastName,Address,ZipCode,City,TaxId\n{payerId},Test,Payer,,,,\n");
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Clients.csv"), $"Id,FirstName,LastName,PayerId\n{clientId},Test,Client,{payerId}\n");
+            // Older Bills CSV without Tip or IrpfPercent
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Bills.csv"),
+                "Id,DocumentNumber,Type,CreatedUTC,PayerId,SequenceNumber\n" +
+                $"{billId},06-2024-1,Invoice,30-06-2024 00:00:00,{payerId},1\n");
+
+            // Older Sessions CSV with Tips: session 1 has 5.50 tip, session 2 has 4.50 tip (both on billId), session 3 has 10 tip (no bill)
+            var sessionsCsvContent =
+                "Id,Date,Name,ClientName,FinalPrice,IsPaid,Notes,BillName,IsPricePerHour,DurationMinutes,BasePrice,IsOnline,TravelAllowance,IsWeekendOrHoliday,WeekendFee,Tip,ClientId,BillId\n" +
+                $"{session1Id},10-06-2024,Session 1,,40.00,True,,,True,60,40.00,True,0,False,0,5.50,{clientId},{billId}\n" +
+                $"{session2Id},11-06-2024,Session 2,,50.00,True,,,True,60,50.00,True,0,False,0,4.50,{clientId},{billId}\n" +
+                $"{sessionNoBillId},12-06-2024,Session Unbilled,,30.00,False,,,True,60,30.00,True,0,False,0,10.00,{clientId},\n";
+
+            await File.WriteAllTextAsync(Path.Combine(tempPath, "Sessions.csv"), sessionsCsvContent);
+
+            var reader = new Reader();
+            await reader.ReadCSV(tempPath, isArchive: true);
+
+            reader.Bills.Should().HaveCount(1);
+            var bill = reader.Bills.First();
+            // Tips from session 1 (5.50) and session 2 (4.50) aggregated to 10.00
+            bill.Tip.Should().Be(10.00m);
+
+            reader.Sessions.Should().HaveCount(3);
+            var unbilledSession = reader.Sessions.First(l => l.Id == sessionNoBillId);
+            unbilledSession.BillingDocumentId.Should().BeNull();
 
             Directory.Delete(tempPath, true);
         }

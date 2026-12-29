@@ -26,11 +26,23 @@ namespace Repository.Migrations
                     b.Property<DateTime>("CreatedUTC")
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("IrpfPercent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("IvaPercent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("PayerId")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("SequenceNumber")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Tip")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Type")
                         .HasColumnType("INTEGER");
@@ -48,67 +60,28 @@ namespace Repository.Migrations
                     b.ToTable("BillingDocuments");
                 });
 
-            modelBuilder.Entity("Models.Lesson", b =>
+            modelBuilder.Entity("Models.Client", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<decimal>("BasePrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid?>("BillingDocumentId")
-                        .HasColumnType("TEXT");
-
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int?>("DurationMinutes")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<decimal>("FinalPrice")
-                        .HasColumnType("TEXT");
-
-                    b.Property<bool>("IsOnline")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("IsPaid")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("IsPricePerHour")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("IsWeekendOrHoliday")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Name")
+                    b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Notes")
+                    b.Property<string>("LastName")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("StudentId")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("Tip")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("TravelAllowance")
-                        .HasColumnType("TEXT");
-
-                    b.Property<decimal>("WeekendFee")
+                    b.Property<Guid>("PayerId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BillingDocumentId");
+                    b.HasIndex("PayerId", "LastName", "FirstName");
 
-                    b.HasIndex("StudentId");
-
-                    b.ToTable("Lessons");
+                    b.ToTable("Clients");
                 });
 
             modelBuilder.Entity("Models.Payer", b =>
@@ -168,13 +141,79 @@ namespace Repository.Migrations
                     b.ToTable("Services");
                 });
 
+            modelBuilder.Entity("Models.Session", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("BasePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("BillingDocumentId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ClientId")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("FinalPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsLateCancellation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsWeekendOrHoliday")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("PriceRounding")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("TravelAllowance")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("WeekendFee")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BillingDocumentId");
+
+                    b.HasIndex("ClientId");
+
+                    b.ToTable("Sessions");
+                });
+
             modelBuilder.Entity("Models.Specification", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("DurationMinutes")
+                    b.Property<Guid>("ClientId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DurationMinutes")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsOnline")
@@ -193,43 +232,16 @@ namespace Repository.Migrations
                     b.Property<Guid>("ServiceId")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("StudentId")
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("UsageCount")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClientId");
+
                     b.HasIndex("ServiceId");
 
-                    b.HasIndex("StudentId");
-
                     b.ToTable("Specifications");
-                });
-
-            modelBuilder.Entity("Models.Student", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("FirstName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("LastName")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<Guid>("PayerId")
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PayerId", "LastName", "FirstName");
-
-                    b.ToTable("Students");
                 });
 
             modelBuilder.Entity("Models.BillingDocument", b =>
@@ -243,47 +255,10 @@ namespace Repository.Migrations
                     b.Navigation("Payer");
                 });
 
-            modelBuilder.Entity("Models.Lesson", b =>
-                {
-                    b.HasOne("Models.BillingDocument", "BillingDocument")
-                        .WithMany("Lines")
-                        .HasForeignKey("BillingDocumentId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Models.Student", "Student")
-                        .WithMany("Lessons")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("BillingDocument");
-
-                    b.Navigation("Student");
-                });
-
-            modelBuilder.Entity("Models.Specification", b =>
-                {
-                    b.HasOne("Models.Service", "Service")
-                        .WithMany("Specifications")
-                        .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Models.Student", "Student")
-                        .WithMany("Specifications")
-                        .HasForeignKey("StudentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Service");
-
-                    b.Navigation("Student");
-                });
-
-            modelBuilder.Entity("Models.Student", b =>
+            modelBuilder.Entity("Models.Client", b =>
                 {
                     b.HasOne("Models.Payer", "Payer")
-                        .WithMany("Students")
+                        .WithMany("Clients")
                         .HasForeignKey("PayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -291,25 +266,62 @@ namespace Repository.Migrations
                     b.Navigation("Payer");
                 });
 
+            modelBuilder.Entity("Models.Session", b =>
+                {
+                    b.HasOne("Models.BillingDocument", "BillingDocument")
+                        .WithMany("Lines")
+                        .HasForeignKey("BillingDocumentId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Models.Client", "Client")
+                        .WithMany("Sessions")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BillingDocument");
+
+                    b.Navigation("Client");
+                });
+
+            modelBuilder.Entity("Models.Specification", b =>
+                {
+                    b.HasOne("Models.Client", "Client")
+                        .WithMany("Specifications")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Models.Service", "Service")
+                        .WithMany("Specifications")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Service");
+                });
+
             modelBuilder.Entity("Models.BillingDocument", b =>
                 {
                     b.Navigation("Lines");
                 });
 
+            modelBuilder.Entity("Models.Client", b =>
+                {
+                    b.Navigation("Sessions");
+
+                    b.Navigation("Specifications");
+                });
+
             modelBuilder.Entity("Models.Payer", b =>
                 {
-                    b.Navigation("Students");
+                    b.Navigation("Clients");
                 });
 
             modelBuilder.Entity("Models.Service", b =>
                 {
-                    b.Navigation("Specifications");
-                });
-
-            modelBuilder.Entity("Models.Student", b =>
-                {
-                    b.Navigation("Lessons");
-
                     b.Navigation("Specifications");
                 });
 #pragma warning restore 612, 618

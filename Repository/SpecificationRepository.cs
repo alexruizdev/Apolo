@@ -1,16 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Models;
 
 namespace Repository
 {
-    public sealed class SpecificationRepository : ISpecificationRepository
+    public sealed class SpecificationRepository(ApoloContext context) : ISpecificationRepository
     {
-        private readonly ApoloContext _context;
-
-        public SpecificationRepository(ApoloContext context)
-        {
-            _context = context;
-        }
+        private readonly ApoloContext _context = context;
 
         public async Task AddSpecificationAsync(Specification specification)
         {
@@ -26,43 +21,42 @@ namespace Repository
                 .Select(sp => new SpecificationSummary(
                     sp.Id,
                     sp.Name,
-                    sp.StudentId,
-                    sp.Student.FullName,
+                    sp.ClientId,
+                    sp.Client.FullName,
                     sp.ServiceId,
                     sp.Service.Name,
-                    sp.DurationMinutes,
-                    (double?)sp.Price,
+                    sp.DurationMinutes ?? 0,
+                    sp.Price,
                     sp.IsOnline,
                     sp.IsWeekendOrHoliday,
-                    sp.UsageCount
+                    sp.UsageCount,
+                    sp.Service.Price
                 ))
                 .ToListAsync();
         }
 
         public async Task IncrementUsageAsync(Guid id)
         {
-            var entity = await _context.Specifications.FirstOrDefaultAsync(s => s.Id == id);
-            if (entity is null)
+            var entity = await _context.Specifications.FirstOrDefaultAsync(s => s.Id == id) ?? 
                 throw new ArgumentNullException("Specification not found.");
-            
             entity.UsageCount++;
             await _context.SaveChangesAsync();
         }
 
-        public async Task<IEnumerable<SpecificationOption>> GetSpecificationsForStudentAsync(IEnumerable<Guid> studentsIds)
+        public async Task<IEnumerable<SpecificationOption>> GetSpecificationsForClientAsync(IEnumerable<Guid> clientsIds)
         {
-            var ids = studentsIds.Distinct().ToList();
-            if (ids.Count == 0) return new List<SpecificationOption>();
+            var ids = clientsIds.Distinct().ToList();
+            if (ids.Count == 0) return [];
 
             return await _context.Specifications
                 .AsNoTracking()
-                .Where(sp => ids.Contains(sp.StudentId))
+                .Where(sp => ids.Contains(sp.ClientId))
                 .Select(sp => new SpecificationOption(
                     sp.Id,
-                    $"{sp.Name} - {sp.Student.FullName}".Trim(),
+                    $"{sp.Name} - {sp.Client.FullName}".Trim(),
                     sp.ServiceId,
-                    (double?)sp.Price,
-                    sp.DurationMinutes,
+                    sp.Price,
+                    sp.DurationMinutes ?? 0,
                     sp.IsOnline,
                     sp.IsWeekendOrHoliday))
                 .ToListAsync();
@@ -71,32 +65,22 @@ namespace Repository
 
         public async Task DeleteAsync(Guid id)
         {
-            var entity = await _context.Specifications.FirstOrDefaultAsync(s => s.Id == id);
-
-            if (entity is null)
-            {
+            var entity = await _context.Specifications.FirstOrDefaultAsync(s => s.Id == id) ?? 
                 throw new ArgumentNullException("Specification not found.");
-            }
-
             _context.Specifications.Remove(entity);
             await _context.SaveChangesAsync();
         }
 
-        public async Task UpdateAsync(Guid id, Guid serviceId, string name, int duration, decimal? price, bool isOnline, bool isWeekend)
+        public async Task UpdateAsync(Specification s)
         {
-            var entity = await _context.Specifications.FirstOrDefaultAsync(sp => sp.Id == id);
-
-            if (entity is null)
-            {
-                throw new ArgumentNullException("Specification not found.");
-            }
-
-            entity.ServiceId = serviceId;   
-            entity.Name = name;
-            entity.DurationMinutes = duration;
-            entity.Price = price;
-            entity.IsOnline = isOnline;
-            entity.IsWeekendOrHoliday = isWeekend;
+            var entity = await _context.Specifications.FirstOrDefaultAsync(sp => sp.Id == s.Id) 
+                ?? throw new ArgumentNullException("Specification not found.");
+            entity.ServiceId = s.ServiceId;   
+            entity.Name = s.Name;
+            entity.DurationMinutes = s.DurationMinutes;
+            entity.Price = s.Price;
+            entity.IsOnline = s.IsOnline;
+            entity.IsWeekendOrHoliday = s.IsWeekendOrHoliday;
 
             await _context.SaveChangesAsync();
         }

@@ -11,13 +11,14 @@ namespace Models
     public record ProposalInput
     {
         public string ServiceName { get; set; } = string.Empty;
-        public double BasePrice { get; set; }
+        public decimal BasePrice { get; set; }
         public bool IsOnline { get; set; }
         public decimal TravelAllowance { get; set; }
         public bool IsWeekendOrHoliday { get; set; }
         public decimal WeekendFee { get; set; }
+        public decimal PriceRounding { get; set; } = 0.5m;
         public bool IsPricePerHour { get; set; }
-        public double Duration { get; set; }
+        public int Duration { get; set; }
         public int Frequency { get; set; } = 1;
         public FrequencyUnit Unit { get; set; } = FrequencyUnit.PerWeek;
         public bool IncludeFrequencyScalingBudgets { get; set; }
@@ -25,6 +26,7 @@ namespace Models
         public bool IncludeCancellationPolicy { get; set; } = true;
         public string CancellationPolicyTitle { get; set; } = string.Empty;
         public List<PolicySectionItem> CancellationPolicyItems { get; set; } = [];
+        public string Currency { get; set; } = CurrencyHelper.DefaultCurrencyCode;
     }
 
     public record BudgetColumn
@@ -66,6 +68,7 @@ namespace Models
         public bool IncludeCancellationPolicy { get; set; } = true;
         public string CancellationPolicyTitle { get; set; } = string.Empty;
         public List<PolicySectionItem> CancellationPolicyItems { get; set; } = [];
+        public string Currency { get; set; } = CurrencyHelper.DefaultCurrencyCode;
 
         // Display simplification rules
         public decimal RawBasePrice => BasePrice - WeekendFeeApplied;
@@ -111,29 +114,31 @@ namespace Models
                 IncludeAlternativeOperationalScenarios = input.IncludeAlternativeOperationalScenarios,
                 IncludeCancellationPolicy = input.IncludeCancellationPolicy,
                 CancellationPolicyTitle = input.CancellationPolicyTitle,
-                CancellationPolicyItems = input.CancellationPolicyItems != null ? [.. input.CancellationPolicyItems] : new()
+                CancellationPolicyItems = input.CancellationPolicyItems != null ? [.. input.CancellationPolicyItems] : new(),
+                Currency = CurrencyHelper.NormalizeCode(input.Currency)
             };
 
             report.BasePrice += report.WeekendFeeApplied;
 
             // Calculate Single Session Price based on your rules:
             // Weekend Fee is added to the base price before multiplying by duration.
-            report.PricePerSession = Lesson.GetPrice(input.IsOnline, input.TravelAllowance,
-            input.IsWeekendOrHoliday, input.WeekendFee, (decimal)input.BasePrice, input.IsPricePerHour, (int)input.Duration);
+            int? duration = input.IsPricePerHour ? input.Duration : null;
+            report.PricePerSession = Session.GetPrice(input.IsOnline, input.TravelAllowance,
+                input.IsWeekendOrHoliday, input.WeekendFee, input.BasePrice, duration, input.PriceRounding);
             report.Subtotal = report.PricePerSession - report.TravelAllowanceApplied;
-            report.RateMultiplier = Lesson.GetRate(input.IsPricePerHour, (int)input.Duration);
+            report.RateMultiplier = Session.GetRate(input.IsPricePerHour, input.Duration);
 
             // Calculate Frequency Multipliers
             report.SessionsPerMonth = CalculateSessionsPerMonth(input.Frequency, input.Unit);
             report.PricePerMonth = report.PricePerSession * (decimal)report.SessionsPerMonth;
 
             // Generate Cross-Modality Matrix Previews for request budget
-            var alternativeTravelPrice = Lesson.GetPrice(isOnline: !input.IsOnline, input.TravelAllowance,
-                input.IsWeekendOrHoliday, input.WeekendFee, (decimal)input.BasePrice, input.IsPricePerHour, (int)input.Duration);
+            var alternativeTravelPrice = Session.GetPrice(isOnline: !input.IsOnline, input.TravelAllowance,
+                input.IsWeekendOrHoliday, input.WeekendFee, input.BasePrice, duration, input.PriceRounding);
             var alternativeTravelTitle = input.IsOnline ? "IN-PERSON" : "ONLINE";
             report.AlternativeTravel = BuildColumn($"{alternativeTravelTitle} OPTION", input.Frequency, input.Unit, alternativeTravelPrice);
-            var alternativeFeePrice = Lesson.GetPrice(isOnline: input.IsOnline, input.TravelAllowance,
-                !input.IsWeekendOrHoliday, input.WeekendFee, (decimal)input.BasePrice, input.IsPricePerHour, (int)input.Duration);
+            var alternativeFeePrice = Session.GetPrice(isOnline: input.IsOnline, input.TravelAllowance,
+                !input.IsWeekendOrHoliday, input.WeekendFee, input.BasePrice, duration, input.PriceRounding);
             var alternativeFeeTitle = input.IsWeekendOrHoliday ? "WEEK DAY" : "WEEKEND OR HOLIDAY";
             report.AlternativeFee = BuildColumn($"{alternativeFeeTitle} OPTION", input.Frequency, input.Unit, alternativeFeePrice);
 

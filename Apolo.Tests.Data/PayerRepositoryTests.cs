@@ -140,7 +140,7 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task DeleteAsync_WithAssociatedStudents_ThrowsInvalidOperationException()
+        public async Task DeleteAsync_WithAssociatedClients_ThrowsInvalidOperationException()
         {
             var id = _data.Payers[0].Id;
             // Act & Assert
@@ -192,14 +192,14 @@ namespace Apolo.Tests.Data
         }
 
         [TestMethod]
-        public async Task GetPayerOptionsByUnbilledLessons_ReturnsAlphabeticalPayers()
+        public async Task GetPayerOptionsByUnbilledSessions_ReturnsAlphabeticalPayers()
         {
             // Act
-            var options = (await _repository.GetPayerOptionsByUnbilledLessons()).ToList();
+            var options = (await _repository.GetPayerOptionsByUnbilledSessions()).ToList();
 
             // Assert
-            Assert.AreEqual("Olivia Dubois - 4 lessons", options[0].FullName);
-            Assert.AreEqual("Carlos Gomez - 1 lesson", options[1].FullName);
+            Assert.AreEqual("Olivia Dubois - 4 sessions", options[0].FullName);
+            Assert.AreEqual("Carlos Gomez - 1 session", options[1].FullName);
             Assert.AreEqual("David Garcia", options[2].FullName);
         }
 

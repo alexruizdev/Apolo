@@ -8,9 +8,9 @@ namespace CSV
     {
         public List<Service> Services { get; } 
         public List<Payer> Payers { get; } 
-        public List<Student> Students { get; } 
+        public List<Client> Clients { get; } 
         public List<Specification> Specifications { get; } 
-        public List<Lesson> Lessons { get; } 
+        public List<Session> Sessions { get; } 
         public List<BillingDocument> Bills { get; }
         Task ReadCSV(string filePath, bool isArchive); 
     }
@@ -19,9 +19,9 @@ namespace CSV
     {
         public List<Service> Services { get; } = [];
         public List<Payer> Payers { get; } = [];
-        public List<Student> Students { get; } = [];
+        public List<Client> Clients { get; } = [];
         public List<Specification> Specifications { get; } = [];
-        public List<Lesson> Lessons { get; } = [];
+        public List<Session> Sessions { get; } = [];
         public List<BillingDocument> Bills { get; } = [];
 
         readonly private CsvConfiguration Config = new(System.Globalization.CultureInfo.InvariantCulture)
@@ -38,11 +38,11 @@ namespace CSV
                 {
                     ReadServices(filePath);
                     ReadPayers(filePath);
-                    ReadStudents(filePath);
+                    ReadClients(filePath);
                     if (!isArchive)
                         ReadSpecification(filePath);
                     ReadBills(filePath);
-                    ReadLessons(filePath);
+                    ReadSessions(filePath);
                 }
                 catch (Exception ex)
                 {
@@ -81,15 +81,15 @@ namespace CSV
             Payers.AddRange([.. csv.GetRecords<Payer>()]);
         }
 
-        private void ReadStudents(string folder)
+        private void ReadClients(string folder)
         {
-            var path = GenerateFullPath(folder, "Students");
+            var path = GenerateFullPath(folder, "Clients");
 
             using var reader = new StreamReader(path);
             using var csv = new CsvReader(reader, Config);
-            csv.Context.RegisterClassMap<StudentMap>();
+            csv.Context.RegisterClassMap<ClientMap>();
 
-            Students.AddRange([.. csv.GetRecords<Student>()]);
+            Clients.AddRange([.. csv.GetRecords<Client>()]);
         }
 
         private void ReadSpecification(string folder)
@@ -103,21 +103,41 @@ namespace CSV
             Specifications.AddRange([.. csv.GetRecords<Specification>()]);
         }
 
-        private void ReadLessons(string folder)
+        private void ReadSessions(string folder)
         {
-            var path = GenerateFullPath(folder, "Lessons");
+            var path = GenerateFullPath(folder, "Sessions");
 
             using var reader = new StreamReader(path);
             using var csv = new CsvReader(reader, Config);
-            csv.Context.RegisterClassMap<LessonMap>();
-            var lessons = csv.GetRecords<LessonData>();
+            csv.Context.RegisterClassMap<SessionMap>();
+            var sessionsList = csv.GetRecords<SessionData>().ToList();
 
-            Lessons.AddRange([.. lessons.Select(l => new Lesson(l.Date, l.Name, l.IsPaid, l.StudentId, l.BillingDocumentId,
-                l.IsPricePerHour, l.DurationMinutes, l.BasePrice, l.IsOnline, l.TravelAllowance, l.IsWeekendOrHoliday,
-                l.WeekendFee, l.Tip, l.Notes) 
+            Sessions.AddRange([.. sessionsList.Select(l =>
             {
-                Id = l.Id
+                // Backward compatibility: If an older CSV explicitly specifies IsPricePerHour == false,
+                // the session was flat-rate, so DurationMinutes should be null.
+                int? duration = (l.IsPricePerHour.HasValue && !l.IsPricePerHour.Value)
+                    ? null
+                    : l.DurationMinutes;
+
+                return new Session(l.Date, l.Name, l.IsPaid, l.ClientId, l.BillingDocumentId,
+                    duration, l.BasePrice, l.IsOnline, l.TravelAllowance, l.IsWeekendOrHoliday,
+                    l.WeekendFee, l.PriceRounding, l.Notes, l.IsLateCancellation)
+                {
+                    Id = l.Id
+                };
             })]);
+
+            // Convert older session tips to their corresponding billing document if document tip is not already set
+            foreach (var group in sessionsList.Where(l => l.BillingDocumentId.HasValue && l.Tip.HasValue && l.Tip.Value > 0)
+                                             .GroupBy(l => l.BillingDocumentId!.Value))
+            {
+                var bill = Bills.FirstOrDefault(b => b.Id == group.Key);
+                if (bill != null && bill.Tip == 0)
+                {
+                    bill.Tip = group.Sum(l => l.Tip!.Value);
+                }
+            }
         }
 
         private void ReadBills(string folder)
@@ -134,7 +154,10 @@ namespace CSV
                 Id = b.Id, 
                 Type = b.Type,
                 PayerId = b.PayerId,
-                SequenceNumber = b.SequenceNumber
+                SequenceNumber = b.SequenceNumber,
+                Tip = b.Tip,
+                IrpfPercent = b.IrpfPercent,
+                IvaPercent = b.IvaPercent
             })]);
         }
     }

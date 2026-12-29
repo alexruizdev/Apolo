@@ -1,4 +1,3 @@
-﻿using Apolo.Services;
 using Apolo.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Models;
@@ -16,12 +15,18 @@ namespace Apolo.Tests.ViewModels
         private Mock<IStringLocalizer> _localizerMock = null!;
         private Mock<IUserProfileService> _userProfileMock = null!;
 
-
         [TestInitialize]
         public void TestInit()
         {
             _mockRepo = new Mock<IServiceRepository>();
             _localizerMock = new Mock<IStringLocalizer>();
+            _localizerMock
+                .Setup(l => l.Get(It.IsAny<string>()))
+                .Returns((string key) => key);
+            _localizerMock
+                .Setup(l => l.Get(It.IsAny<string>(), It.IsAny<object[]>()))
+                .Returns((string key, object[] args) => args.Length > 0 ? $"{key}:{string.Join("|", args)}" : key);
+
             _userProfileMock = new Mock<IUserProfileService>();
             _userProfileMock.Setup(u => u.LoadProfileAsync()).ReturnsAsync(Models.DummyData.Profile());
             _viewModel = new ServicesViewModel(_mockRepo.Object, _localizerMock.Object, _userProfileMock.Object);
@@ -35,36 +40,12 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual(severity, _viewModel.InfoBarType);
         }
 
-        // Validate service
-        [TestMethod]
-        [DataRow(null)]
-        [DataRow("")]
-        [DataRow("   ")]
-        public void ValidateService_InvalidServiceName(string invalidName)
-        {
-            var result = _viewModel.ValidateServiceInput(ref invalidName, 60);
-            Assert.IsFalse(result);
-            VerifyAction(InfoBarType.Warning, isOpen: true, count: 0);
-        }
-
-        [TestMethod]
-        public void ValidateService_InvalidPrice()
-        {
-            var serviceName = "Service";
-            var result = _viewModel.ValidateServiceInput(ref serviceName, -60);
-            Assert.IsFalse(result);
-            VerifyAction(InfoBarType.Warning, isOpen: true, count: 0);
-        }
-
-        [TestMethod]
-        public void ValidateService()
-        {
-            var serviceName = "Service";
-            var result = _viewModel.ValidateServiceInput(ref serviceName, 60);
-            Assert.IsTrue(result);
-            Assert.AreEqual("Service", serviceName); // Name should be unchanged
-            VerifyAction(InfoBarType.Success, isOpen: false, count: 0);
-        }
+        private static ServiceViewModel CreateServiceVm(
+            Guid? id = null,
+            string? name = "Guitar Session",
+            bool isPricePerHour = true,
+            decimal price = 45m)
+            => new(new ServiceSummary(id ?? Guid.Empty, name ?? string.Empty, isPricePerHour, price));
 
         // Get Service
 
@@ -75,6 +56,7 @@ namespace Apolo.Tests.ViewModels
             Assert.IsFalse(_viewModel.IsBusy);
             Assert.IsNull(_viewModel.InfoMessage);
             Assert.IsFalse(_viewModel.OpenInfoBar);
+            Assert.IsNotNull(exception);
         }
 
         [TestMethod]
@@ -82,9 +64,9 @@ namespace Apolo.Tests.ViewModels
         {
             var services = new DummyData().ServiceSummaries;
             foreach (var service in services)
-                _viewModel.Services.Add(service);
+                _viewModel.Services.Add(new ServiceViewModel(service));
             var result = _viewModel.GetService(services[2].Id);
-            Assert.AreEqual("Language Lessons", result.service.Name);
+            Assert.AreEqual("Language Sessions", result.service.Name);
             Assert.AreEqual(2, result.index);
             VerifyAction(InfoBarType.Success, isOpen: false, count: 6);
         }
@@ -113,20 +95,15 @@ namespace Apolo.Tests.ViewModels
              .ReturnsAsync(firstLoad)
              .ReturnsAsync(secondLoad);
 
-            // Act
-            await _viewModel.LoadAsync(); // test that Services.Clear() is working
-            await _viewModel.LoadAsync(); // If LoadAsync is called twice, you should not have duplicate items in your list
+            await _viewModel.LoadAsync();
+            await _viewModel.LoadAsync();
 
-            // Assert
-            // 1. Verify repository was called with correct data
             _mockRepo.Verify(r => r.GetServicesAsync(), Times.Exactly(2));
-
-            // 2. Verify the UI collection was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: false, count: 3);
-            var addedSummary = _viewModel.Services.First();
-            Assert.AreEqual("Personal Coaching", addedSummary.Name);
-            Assert.AreEqual(50.0, addedSummary.Price);
-            Assert.IsTrue(addedSummary.IsPricePerHour);
+            var addedItem = _viewModel.Services.First();
+            Assert.AreEqual("Personal Coaching", addedItem.Name);
+            Assert.AreEqual(50.0m, addedItem.Price);
+            Assert.IsTrue(addedItem.IsPricePerHour);
         }
 
         [TestMethod]
@@ -151,7 +128,7 @@ namespace Apolo.Tests.ViewModels
         {
             _viewModel.IsBusy = true;
 
-            await _viewModel.AddServiceAsync("Valid Name", false, 10m);
+            await _viewModel.AddServiceAsync(CreateServiceVm(name: "Valid Name", isPricePerHour: false, price: 10m));
 
             VerifyAction(InfoBarType.Warning, isOpen: true, count: 0, isBusy: true);
             _mockRepo.Verify(r => r.AddAsync(It.IsAny<Service>()), Times.Never);
@@ -161,7 +138,7 @@ namespace Apolo.Tests.ViewModels
         public async Task AddServiceAsync_InvalidInput()
         {
             // Act
-            await _viewModel.AddServiceAsync("Math Tutoring", false, -5m);
+            await _viewModel.AddServiceAsync(CreateServiceVm(name: "Math Tutoring", isPricePerHour: false, price: -5m));
 
             // Assert
             VerifyAction(InfoBarType.Warning, isOpen: true, count: 0);
@@ -176,7 +153,7 @@ namespace Apolo.Tests.ViewModels
                      .ThrowsAsync(new DbUpdateException("Database connection lost."));
 
             // Act
-            await _viewModel.AddServiceAsync("Guitar Lesson", true, 20m);
+            await _viewModel.AddServiceAsync(CreateServiceVm(name: "Guitar Session", isPricePerHour: true, price: 20m));
 
             // Assert
             VerifyAction(InfoBarType.Error, isOpen: true, count: 0);
@@ -184,24 +161,25 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public async Task AddServiceAsync_ValidInput_SavesToRepoAndUpdatesCollection()
+        public async Task AddServiceAsync_ValidInput_SavesToRepoTrimsAndUpdatesCollection()
         {
+            var serviceVm = CreateServiceVm(name: " Guitar Session ", isPricePerHour: true, price: 45.00m);
+
             // Act
-            await _viewModel.AddServiceAsync("Guitar Lesson", true, 45.00m);
+            await _viewModel.AddServiceAsync(serviceVm);
 
             // Assert
-            // 1. Verify repository was called with correct data
             _mockRepo.Verify(r => r.AddAsync(It.Is<Service>(s =>
-                s.Name == "Guitar Lesson" &&
+                s.Name == "Guitar Session" &&
                 s.IsPricePerHour == true &&
                 s.Price == 45.00m)), Times.Once);
 
-            // 2. Verify the UI collection was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: true, count: 1);
-            var addedSummary = _viewModel.Services.First();
-            Assert.AreEqual("Guitar Lesson", addedSummary.Name); 
-            Assert.AreEqual(45.0, addedSummary.Price); 
-            Assert.IsTrue(addedSummary.IsPricePerHour); 
+            var added = _viewModel.Services.First();
+            Assert.AreEqual("Guitar Session", added.Name);
+            Assert.AreEqual(45.0m, added.Price);
+            Assert.IsTrue(added.IsPricePerHour);
+            Assert.AreNotEqual(Guid.Empty, added.Id);
         }
 
         // --- DeleteServiceAsync Tests ---
@@ -211,7 +189,7 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             _viewModel.IsBusy = true;
-            var itemToDelete = new ServiceSummary(Guid.NewGuid(), "Test", true, 10.0);
+            var itemToDelete = CreateServiceVm(Guid.NewGuid(), "Test", true, 10.0m);
 
             // Act
             await _viewModel.DeleteServiceAsync(itemToDelete.Id);
@@ -226,17 +204,15 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var targetId = Guid.NewGuid();
-            var itemToDelete = new ServiceSummary(targetId, "Math", true, 50.0);
-
-            // Add the item to the UI list so we can verify it DOESN'T get removed
+            var itemToDelete = CreateServiceVm(targetId, "Math", true, 50.0m);
             _viewModel.Services.Add(itemToDelete);
 
-            // Force the mock database to fail (e.g., a Foreign Key constraint violation)
             _mockRepo.Setup(r => r.DeleteAsync(targetId))
                      .ThrowsAsync(new DbUpdateException("Constraint failed"));
 
             // Act
             await _viewModel.DeleteServiceAsync(targetId);
+
             // Assert
             VerifyAction(InfoBarType.Error, isOpen: true, count: 1);
             _mockRepo.Verify(r => r.DeleteAsync(It.IsAny<Guid>()), Times.Once);
@@ -247,10 +223,9 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var targetId = Guid.NewGuid();
-            var itemToDelete = new ServiceSummary(targetId, "Science", true, 40.0);
-            var itemToKeep = new ServiceSummary(Guid.NewGuid(), "History", false, 30.0);
+            var itemToDelete = CreateServiceVm(targetId, "Science", true, 40.0m);
+            var itemToKeep = CreateServiceVm(Guid.NewGuid(), "History", false, 30.0m);
 
-            // Add both items to the UI list
             _viewModel.Services.Add(itemToDelete);
             _viewModel.Services.Add(itemToKeep);
 
@@ -258,15 +233,11 @@ namespace Apolo.Tests.ViewModels
             await _viewModel.DeleteServiceAsync(targetId);
 
             // Assert
-            // 1. Verify the repository was told to delete the correct ID
             _mockRepo.Verify(r => r.DeleteAsync(targetId), Times.Once);
-
-            // 2. Verify the UI list was updated correctly
             VerifyAction(InfoBarType.Success, isOpen: true, count: 1);
-            _mockRepo.Verify(r => r.DeleteAsync(targetId), Times.Once);
-            Assert.AreEqual("History", _viewModel.Services[0].Name); // Only the kept item remains
-            Assert.IsFalse(_viewModel.Services[0].IsPricePerHour); 
-            Assert.AreEqual(30.0, _viewModel.Services[0].Price); 
+            Assert.AreEqual("History", _viewModel.Services[0].Name);
+            Assert.IsFalse(_viewModel.Services[0].IsPricePerHour);
+            Assert.AreEqual(30.0m, _viewModel.Services[0].Price);
         }
 
         // --- UpdateServiceAsync Tests ---
@@ -278,7 +249,7 @@ namespace Apolo.Tests.ViewModels
             _viewModel.IsBusy = true;
 
             // Act
-            await _viewModel.UpdateServiceAsync(Guid.NewGuid(), "Test", true, 10.0m);
+            await _viewModel.UpdateServiceAsync(CreateServiceVm(Guid.NewGuid(), "Test", true, 10.0m));
 
             // Assert
             VerifyAction(InfoBarType.Warning, isOpen: true, count: 0, isBusy: true);
@@ -289,10 +260,23 @@ namespace Apolo.Tests.ViewModels
         public async Task UpdateServiceAsync_InvalidInput()
         {
             // Act
-            await _viewModel.UpdateServiceAsync(Guid.NewGuid(), "Math", true, -5.0m);
+            await _viewModel.UpdateServiceAsync(CreateServiceVm(Guid.NewGuid(), "Math", true, -5.0m));
 
             // Assert
             VerifyAction(InfoBarType.Warning, isOpen: true, count: 0);
+            _mockRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<decimal>()), Times.Never);
+        }
+
+        [TestMethod]
+        public async Task UpdateServiceAsync_DuplicateName_SetsErrorAndAborts()
+        {
+            var targetId = Guid.NewGuid();
+            _viewModel.Services.Add(CreateServiceVm(targetId, "Math", true, 40m));
+            _viewModel.Services.Add(CreateServiceVm(Guid.NewGuid(), "Science", false, 30m));
+
+            await _viewModel.UpdateServiceAsync(CreateServiceVm(targetId, " science ", true, 40m));
+
+            VerifyAction(InfoBarType.Error, isOpen: true, count: 2);
             _mockRepo.Verify(r => r.UpdateAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<decimal>()), Times.Never);
         }
 
@@ -301,8 +285,8 @@ namespace Apolo.Tests.ViewModels
         {
             // Arrange
             var targetId = Guid.NewGuid();
-            var originalItem = new ServiceSummary(targetId, "Math", true, 40.0);
-            var unrelatedItem = new ServiceSummary(Guid.NewGuid(), "Science", false, 30.0);
+            var originalItem = CreateServiceVm(targetId, "Math", true, 40.0m);
+            var unrelatedItem = CreateServiceVm(Guid.NewGuid(), "Science", false, 30.0m);
 
             _viewModel.Services.Add(originalItem);
             _viewModel.Services.Add(unrelatedItem);
@@ -311,7 +295,7 @@ namespace Apolo.Tests.ViewModels
                      .ThrowsAsync(new DbUpdateException("Update failed due to lock."));
 
             // Act
-            await _viewModel.UpdateServiceAsync(targetId, "Math", true, 50m);
+            await _viewModel.UpdateServiceAsync(CreateServiceVm(targetId, "Math", true, 50m));
 
             // Assert
             VerifyAction(InfoBarType.Error, isOpen: true, count: 2);
@@ -319,30 +303,26 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
-        public async Task UpdateServiceAsync_HappyPath_UpdatesDatabaseAndReplacesUIItem()
+        public async Task UpdateServiceAsync_HappyPath_UpdatesDatabaseAndUIItem()
         {
             // Arrange
             var targetId = Guid.NewGuid();
-            var originalItem = new ServiceSummary(targetId, "Math", true, 40.0);
-            var unrelatedItem = new ServiceSummary(Guid.NewGuid(), "Science", false, 30.0);
+            var originalItem = CreateServiceVm(targetId, "Math", true, 40.0m);
+            var unrelatedItem = CreateServiceVm(Guid.NewGuid(), "Science", false, 30.0m);
 
             _viewModel.Services.Add(originalItem);
             _viewModel.Services.Add(unrelatedItem);
 
-            // Act - Change Name and Price
-            await _viewModel.UpdateServiceAsync(targetId, "Advanced Math", true, 55.0m);
+            // Act
+            await _viewModel.UpdateServiceAsync(CreateServiceVm(targetId, " Advanced Math ", true, 55.0m));
 
             // Assert
-            // 1. Verify Repo call
             _mockRepo.Verify(r => r.UpdateAsync(targetId, "Advanced Math", true, 55.0m), Times.Once);
-
-            // 2. Verify UI Update
             VerifyAction(InfoBarType.Success, isOpen: true, count: 2);
 
-            // The item at index 0 should be our updated record
             var updatedItem = _viewModel.Services[0];
             Assert.AreEqual("Advanced Math", updatedItem.Name);
-            Assert.AreEqual(55.0, updatedItem.Price);
+            Assert.AreEqual(55.0m, updatedItem.Price);
             Assert.IsTrue(updatedItem.IsPricePerHour);
 
             // Unrelated item should be untouched

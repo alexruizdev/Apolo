@@ -7,7 +7,7 @@
 - Run the full automated test suite:
   - `dotnet test .\Apolo.sln -c Debug -p:Platform=x64`
 - Run a single MSTest when iterating on one behavior:
-  - `dotnet test .\Apolo.Tests.ViewModels\Apolo.Tests.ViewModels.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~LessonsViewModelTests.LoadAsync_WhenAlreadyBusy"`
+  - `dotnet test .\Apolo.Tests.ViewModels\Apolo.Tests.ViewModels.csproj -c Debug -p:Platform=x64 --filter "FullyQualifiedName~SessionsViewModelTests.LoadAsync_WhenAlreadyBusy"`
 - There is no dedicated repo lint command checked in. `dotnet build` is the main analyzer/compiler validation pass.
 
 ## High-level architecture
@@ -15,8 +15,8 @@
 - `Apolo\` is the WinUI 3 desktop app. `App.xaml.cs` wires dependency injection, creates the EF Core contexts, enables SQLite WAL mode, and stores the main and archive databases under `ApplicationData.Current.LocalFolder` as `app.context` and `archive.context`.
 - `MainWindow.xaml` hosts a top `NavigationView`; each page under `Apolo\Views\` is a thin shell that resolves its ViewModel from `Ioc.Default` and keeps code-behind focused on UI concerns such as navigation, `ContentDialog`s, and file/folder pickers.
 - `ViewModels\` contains most application behavior. ViewModels use CommunityToolkit.Mvvm source generators (`[ObservableProperty]`, `[RelayCommand]`) and coordinate repositories, document services, and UI state.
-- `Repository\` is the data access layer over EF Core + SQLite. It exposes repository interfaces plus two DbContexts: the main operational database and a separate archive database. Archive/retrieve flows move related payer/student/lesson/billing data across both contexts inside transactions.
-- `Models\` holds both EF entities and the summary/option records consumed by repositories and the UI. Business rules that must stay consistent across app, export, and tests live here (for example lesson price calculation and billing number-related display data).
+- `Repository\` is the data access layer over EF Core + SQLite. It exposes repository interfaces plus two DbContexts: the main operational database and a separate archive database. Archive/retrieve flows move related payer/client/session/billing data across both contexts inside transactions.
+- `Models\` holds both EF entities and the summary/option records consumed by repositories and the UI. Business rules that must stay consistent across app, export, and tests live here (for example session price calculation and billing number-related display data).
 - `Excel\` and `PDF\` are shared document services. Settings/import/export flows call the Excel reader/writer, while billing/proposal flows generate PDFs through QuestPDF.
 - Tests are split by layer: `Apolo.Tests.Models`, `Apolo.Tests.Data`, and `Apolo.Tests.ViewModels`.
 

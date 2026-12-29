@@ -7,23 +7,23 @@ namespace Repository
     public class ApoloArchiveContext(DbContextOptions<ApoloArchiveContext> options) : DbContext(options)
     {
         public DbSet<Payer> Payers { get; set; }
-        public DbSet<Student> Students { get; set; }
-        public DbSet<Lesson> Lessons { get; set; }
+        public DbSet<Client> Clients { get; set; }
+        public DbSet<Session> Sessions { get; set; }
         public DbSet<BillingDocument> BillingDocuments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Payer
             modelBuilder.Entity<Payer>()
-                .HasMany(p => p.Students)
+                .HasMany(p => p.Clients)
                 .WithOne(s => s.Payer)
                 .HasForeignKey(s => s.PayerId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Lesson>()
-                .HasOne(l => l.Student)
-                .WithMany(s => s.Lessons)
-                .HasForeignKey(a => a.StudentId)
+            modelBuilder.Entity<Session>()
+                .HasOne(l => l.Client)
+                .WithMany(s => s.Sessions)
+                .HasForeignKey(a => a.ClientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Invoice 
@@ -33,7 +33,7 @@ namespace Repository
                 doc.HasIndex(d => new { d.Type, d.Year, d.SequenceNumber }).IsUnique();
             });
 
-            modelBuilder.Entity<Lesson>()
+            modelBuilder.Entity<Session>()
                 .HasOne(l => l.BillingDocument)
                 .WithMany(i => i.Lines)
                 .HasForeignKey(a => a.BillingDocumentId)
@@ -43,23 +43,23 @@ namespace Repository
     public class ApoloContext(DbContextOptions<ApoloContext> options) : DbContext(options)
     {
         public DbSet<Payer> Payers { get; set; }
-        public DbSet<Student> Students { get; set; }
+        public DbSet<Client> Clients { get; set; }
         public DbSet<Service> Services { get; set; }
         public DbSet<Specification> Specifications { get; set; }
-        public DbSet<Lesson> Lessons { get; set; }
+        public DbSet<Session> Sessions { get; set; }
         public DbSet<BillingDocument> BillingDocuments { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Payer
             modelBuilder.Entity<Payer>()
-                .HasMany(p => p.Students)
+                .HasMany(p => p.Clients)
                 .WithOne(s => s.Payer)
                 .HasForeignKey(s => s.PayerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Student
-            modelBuilder.Entity<Student>()
+            // Client
+            modelBuilder.Entity<Client>()
                 .HasIndex(s => new { s.PayerId, s.LastName, s.FirstName });
 
             // Service 
@@ -73,9 +73,9 @@ namespace Repository
 
             // Specifications (N:1 to Customer, N:1 to Service)
             modelBuilder.Entity<Specification>()
-                .HasOne(sp => sp.Student)
+                .HasOne(sp => sp.Client)
                 .WithMany(s => s.Specifications)
-                .HasForeignKey(sp => sp.StudentId)
+                .HasForeignKey(sp => sp.ClientId)
                 .OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Specification>()
                 .HasOne(sp => sp.Service)
@@ -83,11 +83,11 @@ namespace Repository
                 .HasForeignKey(sp => sp.ServiceId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Lesson (join: Lesson x Customer, unique per pair)
-            modelBuilder.Entity<Lesson>()
-                .HasOne(l => l.Student)
-                .WithMany(s => s.Lessons)
-                .HasForeignKey(a => a.StudentId)
+            // Session (join: Session x Customer, unique per pair)
+            modelBuilder.Entity<Session>()
+                .HasOne(l => l.Client)
+                .WithMany(s => s.Sessions)
+                .HasForeignKey(a => a.ClientId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Invoice 
@@ -97,7 +97,7 @@ namespace Repository
                 doc.HasIndex(d => new { d.Type, d.Year, d.SequenceNumber }).IsUnique();
             });
 
-            modelBuilder.Entity<Lesson>()
+            modelBuilder.Entity<Session>()
                 .HasOne(l => l.BillingDocument)
                 .WithMany(i => i.Lines)
                 .HasForeignKey(a => a.BillingDocumentId)
