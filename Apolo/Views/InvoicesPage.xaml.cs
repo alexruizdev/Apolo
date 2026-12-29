@@ -33,7 +33,8 @@ namespace Apolo.Views
             if (ViewModel != null)
             {
                 if (string.IsNullOrWhiteSpace(_pendingNavigationParameter) ||
-                    !_pendingNavigationParameter.StartsWith("payer:", StringComparison.OrdinalIgnoreCase))
+                    (!_pendingNavigationParameter.StartsWith("payer:", StringComparison.OrdinalIgnoreCase) &&
+                     !_pendingNavigationParameter.StartsWith("document:", StringComparison.OrdinalIgnoreCase)))
                 {
                     ViewModel.FilterBillName = string.Empty;
                     ViewModel.FilterPayerName = string.Empty;
@@ -70,21 +71,31 @@ namespace Apolo.Views
                 return;
             }
 
-            await ViewModel.LoadAsync();
-
             if (!string.IsNullOrWhiteSpace(navParam) && navParam.StartsWith("document:", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(navParam["document:".Length..], out Guid docId))
                 {
-                    var target = ViewModel.Bills.FirstOrDefault(b => b.Id == docId)
-                                 ?? await ViewModel.GetBillByIdAsync(docId);
+                    var target = await ViewModel.GetBillByIdAsync(docId);
 
                     if (target is not null)
                     {
-                        await OpenEditBillDialogAsync(target);
+                        ViewModel.FilterBillName = target.Name;
+                        ViewModel.FilterPayerName = string.Empty;
+                        ViewModel.SelectedDocumentTypeIndex = 0;
+                        ViewModel.SelectedPaymentStatusIndex = 0;
+                        ViewModel.FilterStartDate = null;
+                        ViewModel.FilterEndDate = null;
+                        ViewModel.IsFilterPanelOpen = true;
+
+                        await ViewModel.LoadAsync();
+                        ViewModel.Bills.Clear();
+                        ViewModel.Bills.Add(target);
+                        return;
                     }
                 }
             }
+
+            await ViewModel.LoadAsync();
         }
 
         private async void ApplyFilters_Click(object sender, RoutedEventArgs e)
