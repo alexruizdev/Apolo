@@ -547,6 +547,45 @@ namespace Apolo.Tests.ViewModels
             _repositoryMock.Verify(r => r.RetrieveDataFromArchiveAsync(ids), Times.Once);
         }
 
+        [TestMethod]
+        public void UnpaidNotificationMonths_DefaultIsZero()
+        {
+            Assert.AreEqual(0, _viewModel.Profile.UnpaidNotificationMonths);
+        }
+
+        [TestMethod]
+        public async Task SaveAsync_SavesUnpaidNotificationMonths()
+        {
+            _viewModel.Profile.UnpaidNotificationMonths = 3;
+
+            await _viewModel.SaveProfileAsync();
+
+            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p => p.UnpaidNotificationMonths == 3)), Times.Once);
+        }
+
+        [TestMethod]
+        public async Task SaveAsync_ClampsNegativeUnpaidNotificationMonthsToZero()
+        {
+            _viewModel.Profile.UnpaidNotificationMonths = -2;
+
+            await _viewModel.SaveProfileAsync();
+
+            Assert.AreEqual(0, _viewModel.Profile.UnpaidNotificationMonths);
+            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p => p.UnpaidNotificationMonths == 0)), Times.Once);
+        }
+
+        [TestMethod]
+        public async Task RefreshProfileAsync_UpdatesUnpaidNotificationMonths()
+        {
+            var profile = DummyData.Profile();
+            profile.UnpaidNotificationMonths = 6;
+            _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(profile);
+
+            await _viewModel.RefreshProfileAsync();
+
+            Assert.AreEqual(6, _viewModel.Profile.UnpaidNotificationMonths);
+        }
+
         public TestContext TestContext { get; set; }
     }
 }

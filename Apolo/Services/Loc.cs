@@ -1,4 +1,4 @@
-﻿using Microsoft.Windows.ApplicationModel.Resources;
+using Microsoft.Windows.ApplicationModel.Resources;
 using Microsoft.Windows.Globalization;
 using System;
 using Models;
@@ -124,6 +124,8 @@ namespace Apolo.Services
 
         // App / dialogs
         public static string App_UnexpectedErrorTitle => S("App/UnexpectedErrorTitle");
+        public static string App_UnpaidSessionsTitle => S("App/UnpaidSessionsTitle");
+        public static string App_ViewSessions => S("App/ViewSessions");
 
     }
 }

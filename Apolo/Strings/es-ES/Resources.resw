@@ -1633,6 +1633,24 @@
     <data name="ServiceForm/PerHourSwitch.OffContent" xml:space="preserve">
         <value>Tarifa Fija</value>
     </data>
+    <data name="Settings/UnpaidNotificationMonths.Text" xml:space="preserve">
+        <value>Notificación de sesiones sin pagar (meses)</value>
+    </data>
+    <data name="Settings/UnpaidNotificationMonthsDescription.Text" xml:space="preserve">
+        <value>Al iniciar la aplicación, muestra una notificación con las sesiones sin pagar con más de esta cantidad de meses. Establece 0 para desactivar.</value>
+    </data>
+    <data name="App/UnpaidSessionsTitle" xml:space="preserve">
+        <value>Sesiones sin pagar</value>
+    </data>
+    <data name="App/UnpaidSessionsMessage" xml:space="preserve">
+        <value>{0} sesión(es) sin pagar con más de {1} mes(es) ({2}): {3}.</value>
+    </data>
+    <data name="App/UnpaidSessionsMoreClients" xml:space="preserve">
+        <value>+{0} más</value>
+    </data>
+    <data name="App/ViewSessions" xml:space="preserve">
+        <value>Ver sesiones</value>
+    </data>
 </root>
 
 

@@ -64,6 +64,7 @@ namespace Models
         public bool DeveloperMode { get; set; } = false;
         public decimal PriceRounding { get; set; } = 0.5m;
         public string Currency { get; set; } = CurrencyHelper.DefaultCurrencyCode;
+        public int UnpaidNotificationMonths { get; set; } = 0;
 
     }
 

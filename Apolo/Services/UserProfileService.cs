@@ -1,5 +1,6 @@
 using Microsoft.Windows.Storage;
 using Models;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -73,7 +74,8 @@ namespace Apolo.Services
                 ShowTicketDurationColumn = v[nameof(UserProfile.ShowTicketDurationColumn)] as bool? ?? true,
                 ShowTicketPriceColumn = v[nameof(UserProfile.ShowTicketPriceColumn)] as bool? ?? true,
                 PriceRounding = GetDecimal(v[nameof(UserProfile.PriceRounding)], 0.5m),
-                Currency = CurrencyHelper.NormalizeCode(v[nameof(UserProfile.Currency)] as string)
+                Currency = CurrencyHelper.NormalizeCode(v[nameof(UserProfile.Currency)] as string),
+                UnpaidNotificationMonths = GetInt(v[nameof(UserProfile.UnpaidNotificationMonths)], 0)
             };
 
             return p;
@@ -118,9 +120,21 @@ namespace Apolo.Services
             v[nameof(UserProfile.ShowTicketPriceColumn)] = profile.ShowTicketPriceColumn;
             v[nameof(UserProfile.PriceRounding)] = (double)profile.PriceRounding;
             v[nameof(UserProfile.Currency)] = CurrencyHelper.NormalizeCode(profile.Currency);
+            v[nameof(UserProfile.UnpaidNotificationMonths)] = Math.Max(0, profile.UnpaidNotificationMonths);
             _cachedProfile = profile;
 
             return Task.CompletedTask;
+        }
+
+        private static int GetInt(object? value, int defaultValue = 0)
+        {
+            return value switch
+            {
+                int i => Math.Max(0, i),
+                long l => Math.Max(0, (int)l),
+                double d when !double.IsNaN(d) && !double.IsInfinity(d) => Math.Max(0, (int)Math.Round(d)),
+                _ => defaultValue
+            };
         }
 
         private static decimal GetDecimal(object? value, decimal defaultValue = 0m)

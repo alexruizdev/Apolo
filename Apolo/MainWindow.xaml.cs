@@ -2,15 +2,25 @@ using Apolo.Pages;
 using Apolo.Services;
 using Apolo.ViewModels;
 using Apolo.Views;
+using CommunityToolkit.Mvvm.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
+using Microsoft.Windows.AppNotifications;
+using Microsoft.Windows.AppNotifications.Builder;
+using Models;
+using Repository;
+using Serilog;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
 using ViewModels;
 using WinRT;
 
@@ -81,6 +91,8 @@ namespace Apolo
 
         MicaController? _mica;
         SystemBackdropConfiguration? _config;
+        private bool _hasCheckedUnpaidSessions;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -172,10 +184,119 @@ namespace Apolo
             return true;
         }
 
-        private void Window_Activated(object sender, WindowActivatedEventArgs e)
+        private async void Window_Activated(object sender, WindowActivatedEventArgs e)
         {
             System.ArgumentNullException.ThrowIfNull(e);
-            // Do something when the window is activated
+            if (!_hasCheckedUnpaidSessions)
+            {
+                _hasCheckedUnpaidSessions = true;
+                await CheckOverdueUnpaidSessionsAsync();
+            }
+        }
+
+        private async Task CheckOverdueUnpaidSessionsAsync()
+        {
+            try
+            {
+                if (Application.Current is not App app) return;
+
+                using var scope = app.Services.CreateScope();
+                var profileService = scope.ServiceProvider.GetRequiredService<IUserProfileService>();
+                var profile = await profileService.LoadProfileAsync();
+
+                if (profile.UnpaidNotificationMonths <= 0)
+                    return;
+
+                var cutoffDate = DateOnly.FromDateTime(DateTime.Today.AddMonths(-profile.UnpaidNotificationMonths));
+                var sessionRepository = scope.ServiceProvider.GetRequiredService<ISessionRepository>();
+                var overdueSessions = (await sessionRepository.GetSessionsAsync(
+                    clientName: string.Empty,
+                    payerName: string.Empty,
+                    isPaid: false,
+                    startDate: null,
+                    endDate: cutoffDate)).ToList();
+
+                if (overdueSessions.Count == 0)
+                    return;
+
+                var message = FormatUnpaidSessionsMessage(
+                    overdueSessions,
+                    profile.UnpaidNotificationMonths,
+                    CurrencyHelper.NormalizeCode(profile.Currency));
+
+                var cutoffArgument = cutoffDate.ToString("yyyy-MM-dd");
+                var notification = new AppNotificationBuilder()
+                    .AddArgument("action", "viewUnpaidSessions")
+                    .AddArgument("cutoff", cutoffArgument)
+                    .AddText(Loc.App_UnpaidSessionsTitle)
+                    .AddText(message)
+                    .AddButton(new AppNotificationButton(Loc.App_ViewSessions)
+                        .AddArgument("action", "viewUnpaidSessions")
+                        .AddArgument("cutoff", cutoffArgument))
+                    .BuildNotification();
+
+                AppNotificationManager.Default.Show(notification);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to check overdue unpaid sessions on startup.");
+            }
+        }
+
+        private static string FormatUnpaidSessionsMessage(List<SessionSummary> overdueSessions, int months, string currency)
+        {
+            var totalAmount = overdueSessions.Sum(s => s.FinalPrice);
+            var formattedTotal = CurrencyHelper.Format(totalAmount, currency);
+
+            const int maxClientsShown = 5;
+            var groupedClients = overdueSessions
+                .GroupBy(s => s.ClientName)
+                .OrderByDescending(g => g.Count())
+                .ThenBy(g => g.Key)
+                .Select(g => $"{g.Key} ({g.Count()})")
+                .ToList();
+
+            string clientsSummary;
+            if (groupedClients.Count > maxClientsShown)
+            {
+                var remaining = groupedClients.Count - maxClientsShown;
+                clientsSummary = string.Join(", ", groupedClients.Take(maxClientsShown))
+                    + $", {Loc.F("App/UnpaidSessionsMoreClients", remaining)}";
+            }
+            else
+            {
+                clientsSummary = string.Join(", ", groupedClients);
+            }
+
+            return Loc.F(
+                "App/UnpaidSessionsMessage",
+                overdueSessions.Count,
+                months,
+                formattedTotal,
+                clientsSummary);
+        }
+
+        public async Task NavigateToUnpaidSessionsAsync(DateOnly cutoffDate)
+        {
+            NavView.SelectionChanged -= NavView_SelectionChanged;
+            foreach (var item in NavView.MenuItems)
+            {
+                if (item is NavigationViewItem navItem && navItem.Tag?.ToString() == NavigationTags.Sessions)
+                {
+                    NavView.SelectedItem = navItem;
+                    break;
+                }
+            }
+            NavView.SelectionChanged += NavView_SelectionChanged;
+
+            if (RootFrame.Content is SessionsPage sessionsPage)
+            {
+                await sessionsPage.ShowUnpaidSessionsUntilAsync(cutoffDate);
+            }
+            else
+            {
+                RootFrame.Navigate(typeof(SessionsPage), cutoffDate);
+            }
         }
 
         private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

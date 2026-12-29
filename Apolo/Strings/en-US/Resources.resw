@@ -1651,6 +1651,24 @@
   <data name="ServiceForm/PerHourSwitch.OffContent" xml:space="preserve">
     <value>Flat Rate</value>
   </data>
+  <data name="Settings/UnpaidNotificationMonths.Text" xml:space="preserve">
+    <value>Unpaid sessions notification (months)</value>
+  </data>
+  <data name="Settings/UnpaidNotificationMonthsDescription.Text" xml:space="preserve">
+    <value>When launching the app, show a notification for unpaid sessions older than this number of months. Set to 0 to disable.</value>
+  </data>
+  <data name="App/UnpaidSessionsTitle" xml:space="preserve">
+    <value>Unpaid sessions</value>
+  </data>
+  <data name="App/UnpaidSessionsMessage" xml:space="preserve">
+    <value>{0} unpaid session(s) older than {1} month(s) ({2}): {3}.</value>
+  </data>
+  <data name="App/UnpaidSessionsMoreClients" xml:space="preserve">
+    <value>+{0} more</value>
+  </data>
+  <data name="App/ViewSessions" xml:space="preserve">
+    <value>View sessions</value>
+  </data>
 </root>
 
 

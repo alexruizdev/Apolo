@@ -117,6 +117,7 @@ namespace Apolo.ViewModels
             Profile.Language = SelectedLenguage.Code;
             Profile.PriceRounding = SelectedPriceRounding?.Value ?? 0.5m;
             Profile.Currency = SelectedCurrency?.Code ?? CurrencyHelper.DefaultCurrencyCode;
+            Profile.UnpaidNotificationMonths = Math.Max(0, Profile.UnpaidNotificationMonths);
 
             await _userProfileService.SaveAsync(Profile.Export());
 

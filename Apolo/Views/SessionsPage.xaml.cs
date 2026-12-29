@@ -126,7 +126,26 @@ namespace Apolo.Views
             if (ViewModel != null)
             {
                 await ViewModel.RefreshProfileAsync();
+
+                if (e.Parameter is DateOnly endDate)
+                {
+                    ViewModel.FilterClientName = string.Empty;
+                    ViewModel.FilterPayerName = string.Empty;
+                    ViewModel.SelectedPaymentStatusIndex = 2; // Unpaid
+                    ViewModel.FilterStartDate = null;
+                    ViewModel.FilterEndDate = new DateTimeOffset(endDate.ToDateTime(TimeOnly.MinValue));
+                }
             }
+        }
+
+        public async System.Threading.Tasks.Task ShowUnpaidSessionsUntilAsync(DateOnly endDate)
+        {
+            ViewModel.FilterClientName = string.Empty;
+            ViewModel.FilterPayerName = string.Empty;
+            ViewModel.SelectedPaymentStatusIndex = 2; // Unpaid
+            ViewModel.FilterStartDate = null;
+            ViewModel.FilterEndDate = new DateTimeOffset(endDate.ToDateTime(TimeOnly.MinValue));
+            await ViewModel.LoadAsync();
         }
 
         private void InvoiceLink_Click(object sender, RoutedEventArgs e)

@@ -32,6 +32,7 @@ namespace ViewModels
         [ObservableProperty] bool developerMode = false;
         [ObservableProperty] decimal priceRounding = 0.5m;
         [ObservableProperty] string currency = CurrencyHelper.DefaultCurrencyCode;
+        [ObservableProperty] int unpaidNotificationMonths = 0;
         [ObservableProperty] string sessionTerm = string.Empty;
         [ObservableProperty] string clientTerm = string.Empty;
 
@@ -100,6 +101,7 @@ namespace ViewModels
             DeveloperMode = p.DeveloperMode;
             PriceRounding = p.PriceRounding;
             Currency = CurrencyHelper.NormalizeCode(p.Currency);
+            UnpaidNotificationMonths = p.UnpaidNotificationMonths;
         }
 
         public UserSetting() { }
@@ -155,6 +157,7 @@ namespace ViewModels
                 DeveloperMode = DeveloperMode,
                 PriceRounding = PriceRounding,
                 Currency = CurrencyHelper.NormalizeCode(Currency),
+                UnpaidNotificationMonths = UnpaidNotificationMonths,
             };
         }
 
