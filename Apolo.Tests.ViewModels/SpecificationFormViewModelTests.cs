@@ -40,10 +40,9 @@ namespace Apolo.Tests.ViewModels
             // Mode
             Assert.IsFalse(_formViewModel.IsEditMode);
 
-            // Default values (validation runs on construction)
-            Assert.IsNotNull(_formViewModel.InfoMessage);
-            Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
-            Assert.IsTrue(_formViewModel.OpenInfoBar);
+            // Default values (validation deferred until interaction)
+            Assert.IsNull(_formViewModel.InfoMessage);
+            Assert.IsFalse(_formViewModel.OpenInfoBar);
 
             Assert.IsTrue(string.IsNullOrWhiteSpace(_formViewModel.Specification.Name));
             Assert.IsNull(_formViewModel.SelectedService);

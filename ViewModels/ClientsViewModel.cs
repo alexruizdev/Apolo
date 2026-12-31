@@ -7,13 +7,22 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class ClientsViewModel(IClientRepository clientRepository, IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) : BaseViewModel(stringLocalizer, userProfileService)
+    public partial class ClientsViewModel : BaseViewModel
     {
-        readonly IClientRepository _clientRepository = clientRepository;
-        readonly IPayerRepository _payerRepository = payerRepository;
+        readonly IClientRepository _clientRepository;
+        readonly IPayerRepository _payerRepository;
 
         public ObservableCollection<ClientViewModel> Clients { get; } = [];
         public ObservableCollection<PayerOption> Payers { get; } = [];
+        public int ItemCount => Clients.Count;
+
+        public ClientsViewModel(IClientRepository clientRepository, IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService)
+            : base(stringLocalizer, userProfileService)
+        {
+            _clientRepository = clientRepository;
+            _payerRepository = payerRepository;
+            Clients.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ItemCount));
+        }
 
         public (ClientViewModel value, int index) GetClient(Guid id)
         {
@@ -42,7 +51,7 @@ namespace Apolo.ViewModels
             Clients.Clear();
             foreach (var s in clientItems) Clients.Add(new ClientViewModel(s));
 
-            SetExitFunction($"{_loc.Get(ResourceKeys.Clients.LoadSuccess, Clients.Count)}.", InfoBarType.Success);
+            SetExitFunction();
         }
 
         public async Task AddClientAsync(ClientViewModel s)

@@ -116,6 +116,19 @@ namespace ViewModels
             ActionButtonCommand = null;
         }
 
+        public static string FormatValidationErrors(IReadOnlyList<string> errors)
+        {
+            if (errors.Count == 0)
+                return string.Empty;
+
+            if (errors.Count == 1)
+                return errors[0].TrimStart('•', ' ');
+
+            return string.Join(
+                Environment.NewLine,
+                errors.Select(e => $"• {e.TrimStart('•', ' ')}"));
+        }
+
     }
 
     public partial class SessionsBaseViewModel(ISessionRepository sessionRepository, IClientRepository clientRepository, IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) :

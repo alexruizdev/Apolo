@@ -17,8 +17,10 @@
         <!-- ================================================================= -->
         <StackPanel Grid.Row="0"
                     Spacing="4">
-            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             <InfoBar IsOpen="{x:Bind ViewModel.OpenInfoBar, Mode=TwoWay}"
+                     Visibility="{x:Bind ViewModel.OpenInfoBar, Mode=OneWay}"
                      Severity="{x:Bind ViewModel.InfoBarType, Converter={StaticResource InfoBarTypeConverter}, Mode=TwoWay}"
                      Message="{x:Bind ViewModel.InfoMessage, Mode=TwoWay}" />
         </StackPanel>

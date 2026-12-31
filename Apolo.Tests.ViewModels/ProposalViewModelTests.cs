@@ -1,4 +1,4 @@
-﻿using Models;
+using Models;
 using Moq;
 using PDF;
 using Repository;
@@ -50,9 +50,9 @@ namespace Apolo.Tests.ViewModels
             _mockServiceRepo.Verify(r => r.GetServicesAsync(), Times.Once);
             Assert.HasCount(6, _viewModel.Services);
 
-            Assert.IsNotNull(_viewModel.InfoMessage);
-            Assert.IsTrue(_viewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Error, _viewModel.InfoBarType);
+            Assert.IsNull(_viewModel.InfoMessage);
+            Assert.IsFalse(_viewModel.OpenInfoBar);
+            Assert.IsFalse(_viewModel.IsPrimaryButtonEnabled);
             Assert.IsNull(_viewModel.SelectedService);
             Assert.IsFalse(_viewModel.IsPricePerHour);
             Assert.AreEqual(0, _viewModel.BasePrice);

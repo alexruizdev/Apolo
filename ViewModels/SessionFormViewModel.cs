@@ -52,7 +52,7 @@ namespace ViewModels
 
             UpdatePriceHeader();
             UpdateDatesHeader();
-            ValidateForm();
+            ValidateForm(showErrors: false);
         }
 
         public SessionFormViewModel(
@@ -70,7 +70,7 @@ namespace ViewModels
             Session = new SessionViewModel(session);
 
             UpdatePriceHeader();
-            ValidateForm();
+            ValidateForm(showErrors: true);
         }
 
         public SessionFormViewModel(
@@ -123,7 +123,7 @@ namespace ViewModels
 
             UpdatePriceHeader();
             UpdateDatesHeader();
-            ValidateForm();
+            ValidateForm(showErrors: false);
         }
 
         // --- CASCADING LOGIC ---
@@ -290,7 +290,7 @@ namespace ViewModels
             }
 
             UpdatePriceHeader();
-            ValidateForm();
+            ValidateForm(showErrors: true);
         }
 
         override protected void UpdateServiceDerivedFields(decimal? forcedPrice)

@@ -132,7 +132,7 @@ namespace Apolo.Views
         private async Task OpenEditBillDialogAsync(BillViewModel bill)
         {
             var formControl = new BillingFormDialog(ViewModel, bill);
-            var dialog = CreateFormDialog(formControl.ViewModel, Loc.Buttons_Edit, formControl);
+            var dialog = CreateFormDialog(formControl.ViewModel, Loc.Buttons_Save, formControl);
 
             var result = await dialog.ShowAsync();
             if (result == ContentDialogResult.Primary)
@@ -179,6 +179,7 @@ namespace Apolo.Views
                 XamlRoot = Content.XamlRoot,
                 Content = content
             };
+            dialog.Resources["ContentDialogMaxWidth"] = 920d;
 
             BindingOperations.SetBinding(dialog, ContentDialog.IsPrimaryButtonEnabledProperty, new Binding
             {

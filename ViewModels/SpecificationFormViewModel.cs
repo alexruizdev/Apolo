@@ -19,7 +19,7 @@ namespace ViewModels
             _editTitle = ResourceKeys.Specifications.EditTitle;
             _newTitle = ResourceKeys.Specifications.NewTitle;
             UpdatePriceHeader();
-            ValidateForm();
+            ValidateForm(showErrors: false);
         }
 
         public SpecificationFormViewModel(
@@ -52,7 +52,7 @@ namespace ViewModels
             }
 
             UpdatePriceHeader();
-            ValidateForm();
+            ValidateForm(showErrors: true);
         }
 
         public SpecificationFormViewModel(

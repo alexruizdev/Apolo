@@ -4,130 +4,330 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ================================================================= -->
-    <!-- MAIN VIEW                                                         -->
+    <!-- THEME DICTIONARIES (Merged AFTER XamlControlsResources to win)    -->
     <!-- ================================================================= -->
-    
-    <!-- Grid -->
+    <ResourceDictionary.ThemeDictionaries>
+        <!-- LIGHT THEME: Feather Brand Blues + Slate/Ice Neutrals -->
+        <ResourceDictionary x:Key="Light">
+            <!-- System Accent Color Overrides -->
+            <Color x:Key="SystemAccentColor">#2162C9</Color>
+            <Color x:Key="SystemAccentColorDark1">#2162C9</Color>
+            <Color x:Key="SystemAccentColorDark2">#1C3B9D</Color>
+            <Color x:Key="SystemAccentColorDark3">#152C75</Color>
+            <Color x:Key="SystemAccentColorLight1">#17A0D5</Color>
+            <Color x:Key="SystemAccentColorLight2">#2162C9</Color>
+            <Color x:Key="SystemAccentColorLight3">#51BBDF</Color>
+
+            <!-- Brand Brushes -->
+            <SolidColorBrush x:Key="BrandPrimaryDeepBrush" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="BrandSecondaryBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="BrandAccentBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="BrandHighlightBrush" Color="#51BBDF" />
+            <SolidColorBrush x:Key="BrandCanvasBrush" Color="#CCF8FAFC" />
+            <SolidColorBrush x:Key="FilterPaneBackgroundBrush" Color="#F8FAFC" />
+
+            <!-- Neutral Surfaces & Typography (Opaque cards so overlays never bleed) -->
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="SurfaceStrokeColorDefaultBrush" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#111827" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#64748B" />
+
+            <!-- Fluent Accent Overrides (Cobalt Blue + White Text) -->
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#2162C9" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#17A0D5" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#F8FAFC" />
+
+            <!-- Links, Selection Indicators & Accent Text -->
+            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="AccentAAFillColorDefaultBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#2162C9" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#17A0D5" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#2162C9" />
+
+            <!-- Tinted ToggleButton Checked State (Subtle vs Primary Button) -->
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#E0F2FE" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#BAE6FD" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#7DD3FC" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#111827" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#17A0D5" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#2162C9" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="#1C3B9D" />
+
+            <!-- Semantic Billing & Status Tokens -->
+            <SolidColorBrush x:Key="StatusPaidBgBrush" Color="#D1FAE5" />
+            <SolidColorBrush x:Key="StatusPaidFgBrush" Color="#065F46" />
+            <SolidColorBrush x:Key="StatusPendingBgBrush" Color="#FEF3C7" />
+            <SolidColorBrush x:Key="StatusPendingFgBrush" Color="#92400E" />
+            <SolidColorBrush x:Key="StatusUnpaidBgBrush" Color="#FEE2E2" />
+            <SolidColorBrush x:Key="StatusUnpaidFgBrush" Color="#991B1B" />
+            <SolidColorBrush x:Key="StatusInfoBgBrush" Color="#E0F2FE" />
+            <SolidColorBrush x:Key="StatusInfoFgBrush" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="StatusSecondaryInfoBgBrush" Color="#EFF6FF" />
+            <SolidColorBrush x:Key="StatusSecondaryInfoFgBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="StatusOutstandingFgBrush" Color="#B45309" />
+            <SolidColorBrush x:Key="StatusSuccessMetricBrush" Color="#059669" />
+            <SolidColorBrush x:Key="StatusCriticalMetricBrush" Color="#DC2626" />
+            <SolidColorBrush x:Key="CountBadgeBgBrush" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="CountBadgeFgBrush" Color="#475569" />
+        </ResourceDictionary>
+
+        <!-- DARK THEME: Feather Brand Blues + Opaque Dark Slate Surfaces -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- System Accent Color Overrides -->
+            <Color x:Key="SystemAccentColor">#2162C9</Color>
+            <Color x:Key="SystemAccentColorDark1">#2162C9</Color>
+            <Color x:Key="SystemAccentColorDark2">#1C3B9D</Color>
+            <Color x:Key="SystemAccentColorDark3">#152C75</Color>
+            <Color x:Key="SystemAccentColorLight1">#17A0D5</Color>
+            <Color x:Key="SystemAccentColorLight2">#2162C9</Color>
+            <Color x:Key="SystemAccentColorLight3">#51BBDF</Color>
+
+            <!-- Brand Brushes -->
+            <SolidColorBrush x:Key="BrandPrimaryDeepBrush" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="BrandPrimaryBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="BrandSecondaryBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="BrandAccentBrush" Color="#51BBDF" />
+            <SolidColorBrush x:Key="BrandHighlightBrush" Color="#51BBDF" />
+            <SolidColorBrush x:Key="BrandCanvasBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="FilterPaneBackgroundBrush" Color="#1A1F2B" />
+
+            <!-- Neutral Surfaces & Typography (Opaque dark slate cards prevent overlay bleed-through) -->
+            <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#222733" />
+            <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#1A1F2B" />
+            <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#222733" />
+            <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#1A1F2B" />
+            <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#323949" />
+            <SolidColorBrush x:Key="SurfaceStrokeColorDefaultBrush" Color="#323949" />
+            <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#323949" />
+            <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#94A3B8" />
+
+            <!-- Fluent Accent Overrides (Cobalt Blue + White Text, Hover Cerulean) -->
+            <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#2162C9" />
+            <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorSecondaryBrush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#2162C9" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#17A0D5" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#1C3B9D" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#F8FAFC" />
+
+            <!-- Links, Selection Indicators & Accent Text (Sky Cyan for high dark legibility) -->
+            <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#51BBDF" />
+            <SolidColorBrush x:Key="AccentTextFillColorSecondaryBrush" Color="#17A0D5" />
+            <SolidColorBrush x:Key="AccentTextFillColorTertiaryBrush" Color="#7DD3FC" />
+            <SolidColorBrush x:Key="AccentAAFillColorDefaultBrush" Color="#51BBDF" />
+            <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#51BBDF" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#7DD3FC" />
+            <SolidColorBrush x:Key="HyperlinkButtonForegroundPressed" Color="#17A0D5" />
+            <SolidColorBrush x:Key="NavigationViewSelectionIndicatorForeground" Color="#51BBDF" />
+
+            <!-- Tinted ToggleButton Checked State (Subtle vs Primary Button) -->
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#332162C9" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#472162C9" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#5C1C3B9D" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#51BBDF" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#7DD3FC" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="#6651BBDF" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="#9951BBDF" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="#51BBDF" />
+
+            <!-- Semantic Billing & Status Tokens -->
+            <SolidColorBrush x:Key="StatusPaidBgBrush" Color="#2610B981" />
+            <SolidColorBrush x:Key="StatusPaidFgBrush" Color="#34D399" />
+            <SolidColorBrush x:Key="StatusPendingBgBrush" Color="#26F59E0B" />
+            <SolidColorBrush x:Key="StatusPendingFgBrush" Color="#FBBF24" />
+            <SolidColorBrush x:Key="StatusUnpaidBgBrush" Color="#26EF4444" />
+            <SolidColorBrush x:Key="StatusUnpaidFgBrush" Color="#F87171" />
+            <SolidColorBrush x:Key="StatusInfoBgBrush" Color="#2617A0D5" />
+            <SolidColorBrush x:Key="StatusInfoFgBrush" Color="#51BBDF" />
+            <SolidColorBrush x:Key="StatusSecondaryInfoBgBrush" Color="#262162C9" />
+            <SolidColorBrush x:Key="StatusSecondaryInfoFgBrush" Color="#93C5FD" />
+            <SolidColorBrush x:Key="StatusOutstandingFgBrush" Color="#FBBF24" />
+            <SolidColorBrush x:Key="StatusSuccessMetricBrush" Color="#34D399" />
+            <SolidColorBrush x:Key="StatusCriticalMetricBrush" Color="#F87171" />
+            <SolidColorBrush x:Key="CountBadgeBgBrush" Color="#2A3140" />
+            <SolidColorBrush x:Key="CountBadgeFgBrush" Color="#94A3B8" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- ================================================================= -->
+    <!-- MAIN VIEW LAYOUT                                                  -->
+    <!-- ================================================================= -->
+
+    <!-- Standardized Page Container (Consistent MaxWidth across views) -->
     <Style x:Key="MainGridStyle" TargetType="Grid">
-        <Setter Property="Padding" Value="24 0"/>
-        <Setter Property="RowSpacing" Value="16"/>
+        <Setter Property="Padding" Value="24,16,24,16" />
+        <Setter Property="RowSpacing" Value="16" />
+        <Setter Property="MaxWidth" Value="1160" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- Standardized ListViewItem & ListView for Card Rows -->
+    <Style x:Key="CardListViewItemStyle" TargetType="ListViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+
+    <Style x:Key="CardListViewStyle" TargetType="ListView">
+        <Setter Property="SelectionMode" Value="None" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource CardListViewItemStyle}" />
+    </Style>
+
+    <!-- Subtle Item Count Pill Next to Page Header -->
+    <Style x:Key="CountBadgeStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CountBadgeBgBrush}" />
+        <Setter Property="Padding" Value="10,2" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="CountBadgeTextStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource CountBadgeFgBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <!-- ================================================================= -->
-    <!-- SEMANTIC STATUS BADGES (ADAPTIVE TO LIGHT/DARK THEMES)            -->
+    <!-- SEMANTIC STATUS BADGES (ADAPTIVE TO LIGHT/DARK BRAND PALETTE)     -->
     <!-- ================================================================= -->
 
     <!-- PAID Badge Style -->
     <Style x:Key="PaidBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorSuccessBackgroundBrush}" />
-        <Setter Property="Padding" Value="6,2" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource StatusPaidBgBrush}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Margin" Value="0,4,0,0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="PaidTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorSuccess }"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{ThemeResource StatusPaidFgBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- UNPAID Badge Style -->
+    <!-- UNPAID / OVERDUE Badge Style -->
     <Style x:Key="UnpaidBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBackgroundBrush}" />
-        <Setter Property="Padding" Value="6,2" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource StatusUnpaidBgBrush}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Margin" Value="0,4,0,0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="UnpaidTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCritical}"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{ThemeResource StatusUnpaidFgBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- LATE CANCELLATION Badge Style -->
+    <!-- PENDING / LATE CANCELLATION Badge Style -->
     <Style x:Key="LateCancellationBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
-        <Setter Property="Padding" Value="6,2" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource StatusPendingBgBrush}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Margin" Value="0,4,0,0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="LateCancellationTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{ThemeResource StatusPendingFgBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- ONLINE Badge Style -->
+    <!-- ONLINE / INVOICE / PER-HOUR Badge Style -->
     <Style x:Key="OnlineBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource LayerOnAcrylicFillColorDefaultBrush}" />
-        <Setter Property="Padding" Value="6,2" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource StatusInfoBgBrush}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="OnlineTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource SystemAccentColor}"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{ThemeResource StatusInfoFgBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <!-- WEEKEND Badge Style -->
     <Style x:Key="WeekendBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCautionBackgroundBrush}" />
-        <Setter Property="Padding" Value="6,2" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource StatusPendingBgBrush}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="WeekendTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{ThemeResource StatusPendingFgBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- CUSTOM PRICE Badge Style -->
+    <!-- CUSTOM PRICE / TICKET Badge Style -->
     <Style x:Key="CustomPriceBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorAttentionBackgroundBrush}" />
-        <Setter Property="Padding" Value="6,2" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource StatusSecondaryInfoBgBrush}" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="CornerRadius" Value="6" />
         <Setter Property="Margin" Value="0" />
         <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
 
     <Style x:Key="CustomPriceTextStyle" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorAttentionBrush}"/>
-        <Setter Property="FontSize" Value="12"/>
-        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="Foreground" Value="{ThemeResource StatusSecondaryInfoFgBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
-    <!-- SETTINGS Badge Style -->
+    <!-- SETTINGS Container Style -->
     <Style x:Key="SettingUtilitiesStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource LayerFillColorDefaultBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Margin" Value="0" />
     </Style>
-
 
     <!-- ================================================================= -->
     <!-- LIST VIEW ITEM CARD LAYOUTS                                       -->
     <!-- ================================================================= -->
 
-    <!-- Standardized Container for Session Rows -->
+    <!-- Standardized Container for List Rows -->
     <Style x:Key="CardGridStyle" TargetType="Grid">
-        <Setter Property="Padding" Value="12" />
-        <Setter Property="Margin" Value="0,4,0,4" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Margin" Value="0,4" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="ColumnSpacing" Value="16" />
     </Style>
@@ -137,15 +337,15 @@
         <Setter Property="Margin" Value="0" />
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Spacing" Value="12" />
     </Style>
 
     <Style x:Key="OverlayPaneBorderStyle" TargetType="Border">
-        <Setter Target="Background" Value="{ThemeResource ApplicationPageBackgroundThemeBrush}" />
-        <Setter Target="BorderBrush" Value="{ThemeResource SystemControlForegroundBaseLowBrush}" />
-        <Setter Target="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{ThemeResource FilterPaneBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
     </Style>
 
@@ -158,65 +358,67 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Padding" Value="8,8" />
+        <Setter Property="Padding" Value="8" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
     </Style>
-    
+
     <!-- Destructive/Delete Action Button Style -->
-    <Style x:Key="RowDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}" >
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    <Style x:Key="RowDeleteButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource StatusCriticalMetricBrush}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Padding" Value="8,8" />
+        <Setter Property="Padding" Value="8" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
     </Style>
 
     <Style x:Key="RowDeleteMenuFlyoutItemStyle" TargetType="MenuFlyoutItem">
-        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource StatusCriticalMetricBrush}" />
     </Style>
+
     <!-- ================================================================= -->
-    <!-- ROW INTERACTION BUTTONS                                           -->
+    <!-- DIALOG FORM CONTROLS                                              -->
     <!-- ================================================================= -->
 
-    <!-- Scroll Viewer -->
+    <!-- Dialog ScrollViewer -->
     <Style x:Key="MainScrollStyle" TargetType="ScrollViewer">
-        <Setter Property="Padding" Value="24" />
-        <Setter Property="MaxHeight" Value="600" />
+        <Setter Property="Padding" Value="0,4,4,4" />
+        <Setter Property="MaxHeight" Value="580" />
         <Setter Property="VerticalScrollMode" Value="Enabled" />
-        <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
     </Style>
 
     <Style x:Key="PriceNumberBox" TargetType="NumberBox">
-        <Setter Property="SpinButtonPlacementMode" Value="Inline"/>
+        <Setter Property="SpinButtonPlacementMode" Value="Inline" />
         <Setter Property="SmallChange" Value="2.5" />
         <Setter Property="LargeChange" Value="5" />
-        <Setter Property="MaxWidth" Value="250" />
-        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Minimum" Value="0" />
     </Style>
+
     <Style x:Key="TimeNumberBox" TargetType="NumberBox">
-        <Setter Property="SpinButtonPlacementMode" Value="Inline"/>
+        <Setter Property="SpinButtonPlacementMode" Value="Inline" />
         <Setter Property="SmallChange" Value="15" />
         <Setter Property="LargeChange" Value="30" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Minimum" Value="15" />
     </Style>
 
     <!-- ================================================================= -->
-    <!-- DASHBOARD                                                         -->
+    <!-- DASHBOARD & PROPOSAL METRIC CARDS                                 -->
     <!-- ================================================================= -->
 
     <Style x:Key="MetricBorder" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/>
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="16" />
-        <Setter Property="BorderBrush" Value="{ThemeResource SurfaceStrokeColorDefaultBrush}" /> <!--CardStrokeColorDefaultBrush-->
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
-    
+
     <Style x:Key="ReportTitle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
-        <Setter Property="FontWeight" Value="Bold"/>
-        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
-        <Setter Property="CharacterSpacing" Value="60"/>
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        <Setter Property="CharacterSpacing" Value="60" />
     </Style>
 </ResourceDictionary>

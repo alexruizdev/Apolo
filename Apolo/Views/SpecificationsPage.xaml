@@ -26,19 +26,39 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Uid="Specifications/Title" Style="{ThemeResource TitleLargeTextBlockStyle}" />
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
+                <TextBlock x:Uid="Specifications/Title"
+                           Style="{ThemeResource TitleLargeTextBlockStyle}"
+                           VerticalAlignment="Center" />
+                <Border Style="{StaticResource CountBadgeStyle}">
+                    <TextBlock Text="{x:Bind ViewModel.ItemCount, Mode=OneWay}"
+                               Style="{StaticResource CountBadgeTextStyle}" />
+                </Border>
+            </StackPanel>
 
-            <CommandBar Grid.Column="1" DefaultLabelPosition="Right" Background="Transparent" IsDynamicOverflowEnabled="False">
-                <AppBarButton x:Uid="Buttons/New" Icon="Add"
-                  Click="NewSpecification_Click"
-                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}" />
-            </CommandBar>
+            <Button Grid.Column="1"
+                    Style="{StaticResource AccentButtonStyle}"
+                    VerticalAlignment="Center"
+                    Click="NewSpecification_Click"
+                    IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8">
+                    <FontIcon Glyph="&#xE710;"
+                              FontSize="12" />
+                    <TextBlock x:Uid="Buttons/NewText" />
+                </StackPanel>
+            </Button>
         </Grid>
 
         <!-- ========================================== -->
         <!-- 2. MAIN DATA LIST VIEW                     -->
         <!-- ========================================== -->
-        <ListView ItemsSource="{x:Bind ViewModel.Specifications, Mode=OneWay}" Grid.Row="1" SelectionMode="None">
+        <ListView ItemsSource="{x:Bind ViewModel.Specifications, Mode=OneWay}"
+                  Grid.Row="1"
+                  Style="{StaticResource CardListViewStyle}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="viewmodels:SpecificationViewModel">
                     <Grid Style="{StaticResource CardGridStyle}">
@@ -53,25 +73,25 @@
                             <!-- Client & Specification Identification Header -->
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBlock Text="{x:Bind ClientName, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                <TextBlock Text="•" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                <TextBlock Text="•" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <TextBlock Text="{x:Bind Name, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" />
                             </StackPanel>
 
                             <!-- Service, Duration, and Price Sub-Details -->
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <TextBlock Style="{ThemeResource CaptionTextBlockStyle}">
-                                    <Run x:Uid="Specifications/Service" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                    <Run x:Uid="Specifications/Service" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <Run Text="{x:Bind ServiceName, Mode=OneWay}" FontWeight="SemiBold" />
                                 </TextBlock>
 
                                 <TextBlock Style="{ThemeResource CaptionTextBlockStyle}">
-                                    <Run x:Uid="Specifications/Duration" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                    <Run x:Uid="Specifications/Duration" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <Run Text="{x:Bind DurationMinutes, Mode=OneWay}" FontWeight="SemiBold" />
                                     <Run x:Uid="Common/MinuteAbbrev" />
                                 </TextBlock>
 
                                 <TextBlock Style="{ThemeResource CaptionTextBlockStyle}">
-                                    <Run x:Uid="Common/Price" Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                    <Run x:Uid="Common/Price" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <Run Text="{x:Bind FinalPrice, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>

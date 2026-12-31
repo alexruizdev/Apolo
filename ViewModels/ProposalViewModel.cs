@@ -31,6 +31,8 @@ namespace ViewModels
         [ObservableProperty] private bool _includeAlternativeOperationalScenarios = false;
 
         public readonly ProposalInput _input = new();
+        private bool _isInitializing;
+        private bool _hasInteracted;
 
         // Descriptive UI formatting tags matching unit values
         public string BudgetMinusFrequencyString => FormatFreq(Report.BudgetMinus);
@@ -57,8 +59,16 @@ namespace ViewModels
             _input.CancellationPolicyTitle = Profile.ProposalCancellationPolicyTitle;
             _input.CancellationPolicyItems = Profile.GetSections();
             _input.Currency = Currency;
-            Duration = 60;
-            Frequency = 1;
+            _isInitializing = true;
+            try
+            {
+                Duration = 60;
+                Frequency = 1;
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
 
             var serviceItems = await serviceRepository.GetServicesAsync();
 
@@ -67,7 +77,7 @@ namespace ViewModels
 
             SetExitFunction();
 
-            Validate();
+            Validate(showErrors: false);
         }
 
         [RelayCommand]
@@ -205,8 +215,14 @@ namespace ViewModels
 
         // --- VALIDATION LOGIC ---
 
-        private void Validate()
+        private void Validate(bool showErrors = true)
         {
+            if (_isInitializing)
+                return;
+
+            if (showErrors)
+                _hasInteracted = true;
+
             SetEnterFunction();
 
             var errors = new List<string>();
@@ -232,7 +248,15 @@ namespace ViewModels
                     CancellationPolicyTitle = Profile.ProposalCancellationPolicyTitle,
                     CancellationPolicyItems = Profile.GetSections()
                 };
-                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Error);
+
+                if (showErrors || _hasInteracted)
+                {
+                    SetExitFunction(FormatValidationErrors(errors), InfoBarType.Error);
+                }
+                else
+                {
+                    SetExitFunction();
+                }
             }
             else
             {

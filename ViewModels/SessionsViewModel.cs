@@ -13,6 +13,7 @@ namespace Apolo.ViewModels
         readonly ISpecificationRepository _specificationRepository;
 
         public ObservableCollection<SessionViewModel> Sessions { get; } = [];
+        public int ItemCount => Sessions.Count;
 
         // Filter
         [ObservableProperty] private string _filterClientName = string.Empty;
@@ -36,6 +37,7 @@ namespace Apolo.ViewModels
         {
             _specificationRepository = specificationRepository;
             FilterStartDate = DateTimeOffset.Now.AddMonths(-2);
+            Sessions.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ItemCount));
         }
 
         [RelayCommand]
@@ -76,7 +78,7 @@ namespace Apolo.ViewModels
 
             AreFiltersActive = CheckFilters;
 
-            SetExitFunction($"{_loc.Get(ResourceKeys.Sessions.LoadSuccess, Sessions.Count)}.", InfoBarType.Success);
+            SetExitFunction();
         }
 
         public SessionViewModel GetSession(Guid id) 

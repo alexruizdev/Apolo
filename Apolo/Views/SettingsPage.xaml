@@ -8,7 +8,7 @@
       x:Name="PageRoot">
 
     <ScrollView VerticalScrollBarVisibility="Auto">
-        <StackPanel Padding="24" Spacing="16" MaxWidth="1000" HorizontalAlignment="Stretch">
+        <StackPanel Padding="24,16,24,24" Spacing="16" MaxWidth="1160" HorizontalAlignment="Stretch">
             
             <!-- ========================================== -->
             <!-- HEADER & STATE ZONE                        -->
@@ -164,7 +164,7 @@
                                                            Style="{StaticResource BodyStrongTextBlockStyle}" 
                                                            VerticalAlignment="Center" />
                                                 <Button Grid.Column="1" Click="RemovePolicySection_Click" 
-                                                        Foreground="{ThemeResource SystemFillColorCriticalBrush}">
+                                                        Foreground="{ThemeResource StatusCriticalMetricBrush}">
                                                     <FontIcon Glyph="&#xE74D;" FontSize="14" />
                                                 </Button>
                                             </Grid>
@@ -210,7 +210,7 @@
                 <StackPanel Spacing="12" Padding="0,8,0,4">
                     <TextBlock x:Uid="Settings/CommunicationsPlaceholders"
                                Style="{ThemeResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap" />
 
                     <TextBox x:Uid="Settings/ShareMessageTemplate"
@@ -248,7 +248,7 @@
 
                         <TextBlock Text="Changing this will instantly translate supported UI controls and layouts."
                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
 
                     <!-- Price Rounding Option -->
@@ -266,7 +266,7 @@
 
                         <TextBlock x:Uid="Settings/PriceRoundingDescription"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                         <TextBlock Text="{x:Bind ViewModel.PriceRoundingExample, Mode=OneWay}"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
@@ -289,7 +289,7 @@
 
                         <TextBlock x:Uid="Settings/CurrencyDescription"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
 
                     <!-- Unpaid Sessions Notification Option -->
@@ -310,7 +310,7 @@
 
                         <TextBlock x:Uid="Settings/UnpaidNotificationMonthsDescription"
                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}" />
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                     
                     <!--Developer Option-->
@@ -320,13 +320,26 @@
             </Expander>
 
             <!-- PRIMARY SAVING ACTION TOOLBAR -->
-            <CommandBar DefaultLabelPosition="Right" HorizontalAlignment="Left" Background="Transparent" Margin="0,4,0,0">
-                <AppBarButton Icon="Save" x:Uid="Buttons/Save" Command="{Binding SaveProfileCommand}"/>
-                <AppBarSeparator />
-                <AppBarButton Icon="Refresh" x:Uid="Buttons/DiscardChanges"  Command="{Binding RefreshProfileCommand}"/>
-                <AppBarSeparator />
-                <AppBarButton Icon="Delete" x:Uid="Buttons/DeleteProfile" Foreground="{ThemeResource SystemFillColorCriticalBrush}"  Command="{Binding DeleteProfileCommand}"/>
-            </CommandBar>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0" VerticalAlignment="Center">
+                <Button Style="{StaticResource AccentButtonStyle}" Command="{Binding SaveProfileCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <SymbolIcon Symbol="Save" />
+                        <TextBlock x:Uid="Buttons/SaveText" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding RefreshProfileCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <SymbolIcon Symbol="Refresh" />
+                        <TextBlock x:Uid="Buttons/DiscardChangesText" />
+                    </StackPanel>
+                </Button>
+                <Button Foreground="{ThemeResource StatusCriticalMetricBrush}" Command="{Binding DeleteProfileCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <SymbolIcon Symbol="Delete" />
+                        <TextBlock x:Uid="Buttons/DeleteProfileText" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
 
             <!-- ========================================== -->
             <!-- DATA MANAGEMENT UTILITIES                  -->
@@ -353,10 +366,10 @@
 
                         <!-- Danger/Destructive Actions Strip -->
                         <StackPanel Spacing="8">
-                            <TextBlock x:Uid="Settings/DangerZone" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                            <TextBlock x:Uid="Settings/DangerZone" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource StatusCriticalMetricBrush}" />
                             <CommandBar DefaultLabelPosition="Right" HorizontalAlignment="Left" Background="Transparent">
-                                <AppBarButton x:Uid="Settings/DeleteDatabase" Icon="Delete" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Click="DeleteDatabaseButton_Click"/>
-                                <AppBarButton x:Uid="Settings/DeleteArchive" Icon="Delete" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Click="DeleteArchiveButton_Click"/>
+                                <AppBarButton x:Uid="Settings/DeleteDatabase" Icon="Delete" Foreground="{ThemeResource StatusCriticalMetricBrush}" Click="DeleteDatabaseButton_Click"/>
+                                <AppBarButton x:Uid="Settings/DeleteArchive" Icon="Delete" Foreground="{ThemeResource StatusCriticalMetricBrush}" Click="DeleteArchiveButton_Click"/>
                             </CommandBar>
                         </StackPanel>
 

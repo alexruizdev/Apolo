@@ -24,6 +24,7 @@ namespace ViewModels
 
         [ObservableProperty] private string _dialogTitle = string.Empty;
         protected bool _isUpdating;
+        protected bool _hasInteracted;
         protected string _editTitle = string.Empty;
         protected string _newTitle = string.Empty;
 
@@ -68,8 +69,13 @@ namespace ViewModels
 
         virtual public void ValidateItem(ref List<string> errors) { }
 
-        public bool ValidateForm()
+        public bool ValidateForm(bool showErrors = true)
         {
+            if (showErrors)
+            {
+                _hasInteracted = true;
+            }
+
             var errors = new List<string>();
 
             if (!IsEditMode)
@@ -88,13 +94,13 @@ namespace ViewModels
 
             UpdateTitle(!isValid);
 
-            if (isValid)
+            if (isValid || (!showErrors && !_hasInteracted))
             {
                 SetExitFunction();
             }
             else
             {
-                SetExitFunction(string.Join(Environment.NewLine, errors), InfoBarType.Error);
+                SetExitFunction(FormatValidationErrors(errors), InfoBarType.Error);
             }
 
             return isValid;

@@ -305,7 +305,7 @@ namespace ViewModels
 
             if (errors.Count > 0)
             {
-                InfoMessage = string.Join(" ", errors);
+                InfoMessage = FormatValidationErrors(errors);
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }

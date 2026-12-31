@@ -7,12 +7,19 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class ServicesViewModel(IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) 
-        : BaseViewModel(stringLocalizer, userProfileService)
+    public partial class ServicesViewModel : BaseViewModel
     {
-        readonly IServiceRepository _repository = serviceRepository;
+        readonly IServiceRepository _repository;
 
         public ObservableCollection<ServiceViewModel> Services { get; } = [];
+        public int ItemCount => Services.Count;
+
+        public ServicesViewModel(IServiceRepository serviceRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService)
+            : base(stringLocalizer, userProfileService)
+        {
+            _repository = serviceRepository;
+            Services.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ItemCount));
+        }
 
         public (ServiceViewModel service, int index) GetService(Guid id)
         {

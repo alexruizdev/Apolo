@@ -73,7 +73,7 @@
     <value>Sessions</value>
   </data>
   <data name="Menu/Invoicing" xml:space="preserve">
-    <value>Invoicing</value>
+    <value>Billing</value>
   </data>
   <data name="Menu/Payers" xml:space="preserve">
     <value>Payers</value>
@@ -111,10 +111,25 @@
     <value>Cancel</value>
   </data>
   <data name="Buttons/PricePerHour.Content" xml:space="preserve">
-    <value>Price/Hour:</value>
+    <value>Price / Hour</value>
   </data>
   <data name="Buttons/New.Label" xml:space="preserve">
     <value>New</value>
+  </data>
+  <data name="Buttons/NewText.Text" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="Buttons/ExportPdfText.Text" xml:space="preserve">
+    <value>Export to PDF</value>
+  </data>
+  <data name="Buttons/SaveText.Text" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Buttons/DiscardChangesText.Text" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="Buttons/DeleteProfileText.Text" xml:space="preserve">
+    <value>Delete profile</value>
   </data>
   <data name="Buttons/Add.Label" xml:space="preserve">
     <value>Add</value>
@@ -168,7 +183,7 @@
     <value>Pricing &amp; Options</value>
   </data>
   <data name="Title/Invoicing.Text" xml:space="preserve">
-    <value>Invoicing</value>
+    <value>Billing</value>
   </data>
 
   <!-- Forms -->
@@ -200,60 +215,60 @@
     <value>Date</value>
   </data>
   <data name="Price.Header" xml:space="preserve">
-    <value>Price:</value>
+    <value>Price</value>
   </data>
   <data name="PricePerHour.Header" xml:space="preserve">
-    <value>Price/Hour:</value>
+    <value>Price / Hour</value>
   </data>
   <data name="Specification.Header" xml:space="preserve">
     <value>Specification (optional)</value>
   </data>
   <data name="Form/Tip.Header" xml:space="preserve">
-    <value>Tip:</value>
+    <value>Tip</value>
   </data>
   <data name="Form/Online.Header" xml:space="preserve">
-    <value>Session Delivery Modality:</value>
+    <value>Modality</value>
   </data>
   <data name="Form/Online.OnContent" xml:space="preserve">
-    <value>Online Session</value>
+    <value>Online</value>
   </data>
   <data name="Form/Online.OffContent" xml:space="preserve">
-    <value>In-Person</value>
+    <value>In-person</value>
   </data>
   <data name="Form/Travel_Allowance.Header" xml:space="preserve">
-    <value>Travel Allowance:</value>
+    <value>Travel Allowance</value>
   </data>
   <data name="Form/Weekend.Header" xml:space="preserve">
-    <value>Weekend or Holiday Scheduling:</value>
+    <value>Pricing Tier</value>
   </data>
   <data name="Form/Weekend.OnContent" xml:space="preserve">
-    <value>Weekend or Holiday</value>
+    <value>Weekend / Holiday</value>
   </data>
   <data name="Form/Weekend.OffContent" xml:space="preserve">
-    <value>Weekday Pricing</value>
+    <value>Weekday</value>
   </data>
   <data name="Form/Weekend_Fee.Header" xml:space="preserve">
-    <value>Weekend or holiday fee:</value>
+    <value>Weekend / Holiday Fee</value>
   </data>
   <data name="Form/Notes.Header" xml:space="preserve">
-    <value>Notes:</value>
+    <value>Notes</value>
   </data>
   <data name="Form/Price_Type.Header" xml:space="preserve">
-    <value>Price Rate:</value>
+    <value>Pricing Type</value>
   </data>
   <data name="Form/Price_Type.OnContent" xml:space="preserve">
-    <value>Price/Hour</value>
+    <value>Per Hour</value>
   </data>
   <data name="Form/Price_Type.OffContent" xml:space="preserve">
-    <value>Flat rate</value>
+    <value>Flat Rate</value>
   </data>
 
   <!-- Messages - Base-->
   <data name="Messages/Price" xml:space="preserve">
-    <value>Price:</value>
+    <value>Price</value>
   </data>
   <data name="Messages/PricePerHour" xml:space="preserve">
-    <value>Price/Hour:</value>
+    <value>Price / Hour</value>
   </data>
   <data name="Messages/Client_Not_Loaded" xml:space="preserve">
     <value>Client '{0}' not loaded.</value>
@@ -274,43 +289,43 @@
     <value>Specification '{0}' not loaded</value>
   </data>
   <data name="Messages/Session_Name_Validation" xml:space="preserve">
-    <value>• Session name is required.</value>
+    <value>Session name is required.</value>
   </data>
   <data name="Messages/Service_Name_Validation" xml:space="preserve">
-    <value>• Service name is required.</value>
+    <value>Service name is required.</value>
   </data>
   <data name="Message/Specification_Name_Validation" xml:space="preserve">
-    <value>• Specification name is required.</value>
+    <value>Specification name is required.</value>
   </data>
   <data name="Messages/Person_Name_Validation" xml:space="preserve">
-    <value>• Enter at least a first or last name.</value>
+    <value>Enter at least a first or last name.</value>
   </data>
   <data name="Messages/Tip_Validation" xml:space="preserve">
-    <value>• Enter a valid non-negative tip (e.g., 15.5).</value>
+    <value>Enter a valid non-negative tip (e.g., 15.5).</value>
   </data>
   <data name="Messages/Duration_Validation" xml:space="preserve">
-    <value>• Duration is required when the session is priced per hour.</value>
+    <value>Duration is required when the session is priced per hour.</value>
   </data>
   <data name="Messages/Duration_Value_Validation" xml:space="preserve">
-    <value>• Enter a valid non-negative duration (e.g., 60).</value>
+    <value>Enter a valid non-negative duration (e.g., 60).</value>
   </data>
   <data name="Messages/Price_Validation" xml:space="preserve">
-    <value>• Enter a valid non-negative base price (e.g., 42.5).</value>
+    <value>Enter a valid non-negative base price (e.g., 42.5).</value>
   </data>
   <data name="Messages/Client_Selection_Validation" xml:space="preserve">
-    <value>• Select a client.</value>
+    <value>Select a client.</value>
   </data>
   <data name="Messages/Service_Selection_Validation" xml:space="preserve">
-    <value>• Select a service.</value>
+    <value>Select a service.</value>
   </data>
   <data name="Messages/Session_Paid_Validation" xml:space="preserve">
-    <value>• Is not possible to edit a session if it's paid.</value>
+    <value>Cannot edit a session that is marked as paid.</value>
   </data>
   <data name="Messages/Session_Bill_Validation" xml:space="preserve">
-    <value>• Is not possible to edit a session it it has a bill document associated.</value>
+    <value>Cannot edit a session that has an associated billing document.</value>
   </data>
   <data name="Messages/Frequency_Validation" xml:space="preserve">
-    <value>• Frequency must be a positive integer.</value>
+    <value>Frequency must be a positive integer.</value>
   </data>
   <data name="Messages/Change_Payment_Error" xml:space="preserve">
     <value>Can't change payment</value>
@@ -383,7 +398,7 @@
     <value>{0} sessions '{1}' added successfully</value>
   </data>
   <data name="Messages/Session_Date_Selection_Validation" xml:space="preserve">
-    <value>• At least one date must be selected.</value>
+    <value>At least one date must be selected.</value>
   </data>
   <data name="Messages/Session_Selected_Dates" xml:space="preserve">
     <value>Dates ({0} selected)</value>
@@ -506,10 +521,10 @@
 
   <!-- Messages - SessionForm -->
   <data name="Message/New_Session" xml:space="preserve">
-    <value>New Session — Total: {0}</value>
+    <value>Create session — Total: {0}</value>
   </data>
   <data name="Message/Edit_Session" xml:space="preserve">
-    <value>Edit Session — Total: {0}</value>
+    <value>Edit session — Total: {0}</value>
   </data>
 
   <!-- Messages - Services -->
@@ -573,10 +588,10 @@
 
   <!-- Messages - SpecificationForm -->
   <data name="Message/New_Specification" xml:space="preserve">
-    <value>New Specification — Total: {0}</value>
+    <value>Create specification — Total: {0}</value>
   </data>
   <data name="Message/Edit_Specification" xml:space="preserve">
-    <value>Edit Specification — Total: {0}</value>
+    <value>Edit specification — Total: {0}</value>
   </data>
   <data name="Message/Save_Specification_Error" xml:space="preserve">
     <value>Client or service is null</value>
@@ -997,7 +1012,7 @@
     <value>Service Details</value>
   </data>
   <data name="Common/DurationMinutes.Header" xml:space="preserve">
-    <value>Duration (minutes):</value>
+    <value>Duration (minutes)</value>
   </data>
   <data name="Common/Tip" xml:space="preserve">
     <value>Tip:</value>
@@ -1175,13 +1190,13 @@
     <value>Estimated monthly cost:</value>
   </data>
   <data name="Proposal/FrequencyInput.Header" xml:space="preserve">
-    <value>Frequency:</value>
+    <value>Frequency</value>
   </data>
   <data name="Proposal/FrequencyReport.Text" xml:space="preserve">
     <value>Frequency:</value>
   </data>
   <data name="Proposal/FrequencyVariant.Header" xml:space="preserve">
-    <value>Frequency Variant:</value>
+    <value>Frequency Variant</value>
   </data>
   <data name="Proposal/FrequencyVariantReport.Text" xml:space="preserve">
     <value>Frequency Variant:</value>
@@ -1195,8 +1210,20 @@
   <data name="Proposal/IncludeFrequencyScalingBudgets.Header" xml:space="preserve">
     <value>Include Frequency Scaling Budgets</value>
   </data>
+  <data name="Proposal/IncludeFrequencyScalingBudgets.OnContent" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Proposal/IncludeFrequencyScalingBudgets.OffContent" xml:space="preserve">
+    <value>No</value>
+  </data>
   <data name="Proposal/IncludeAlternativeOperationalScenarios.Header" xml:space="preserve">
     <value>Include Alternative Operational Scenarios</value>
+  </data>
+  <data name="Proposal/IncludeAlternativeOperationalScenarios.OnContent" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="Proposal/IncludeAlternativeOperationalScenarios.OffContent" xml:space="preserve">
+    <value>No</value>
   </data>
 
   <!-- Clients -->
@@ -1204,7 +1231,7 @@
     <value>Clients</value>
   </data>
   <data name="Clients/Payer.Text" xml:space="preserve">
-    <value>Payer</value>
+    <value>Payer:</value>
   </data>
   <data name="Clients/DeleteClient.ToolTipService.ToolTip" xml:space="preserve">
     <value>Delete client</value>
@@ -1384,13 +1411,13 @@
     <value>LATE CANCELLATION</value>
   </data>
   <data name="Form/LateCancellation.Header" xml:space="preserve">
-    <value>Late Cancellation:</value>
-  </data>
-  <data name="Form/LateCancellation.OnContent" xml:space="preserve">
     <value>Late Cancellation</value>
   </data>
+  <data name="Form/LateCancellation.OnContent" xml:space="preserve">
+    <value>Yes</value>
+  </data>
   <data name="Form/LateCancellation.OffContent" xml:space="preserve">
-    <value>Regular Session</value>
+    <value>No</value>
   </data>
   <data name="Settings/DocumentConfiguration.Header" xml:space="preserve">
     <value>Billing Document Configuration</value>

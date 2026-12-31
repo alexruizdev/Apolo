@@ -83,6 +83,9 @@ namespace Apolo
         public Visibility GetProgressBarVisibility(bool isBusy) =>
             isBusy ? Visibility.Visible : Visibility.Collapsed;
 
+        public Visibility GetStatusPanelVisibility(bool isBusy, bool isOpen) =>
+            (isBusy || isOpen) ? Visibility.Visible : Visibility.Collapsed;
+
         public Visibility GetActionButtonVisibility(string? text) =>
             string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
 

@@ -8,25 +8,36 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class BillsViewModel(
-        IBillingRepository billingRepository,
-        ISessionRepository sessionRepository,
-        IPayerRepository payerRepository,
-        IWriter pdfWriter,
-        IShareService shareService,
-        IStringLocalizer stringLocalizer,
-        IUserProfileService userProfileService)
-        : BaseViewModel(stringLocalizer, userProfileService)
+    public partial class BillsViewModel : BaseViewModel
     {
-        private readonly IBillingRepository _billingRepository = billingRepository;
-        private readonly ISessionRepository _sessionRepository = sessionRepository;
-        private readonly IPayerRepository _payerRepository = payerRepository;
-        private readonly IWriter _pdfWriter = pdfWriter;
-        private readonly IShareService _shareService = shareService;
+        private readonly IBillingRepository _billingRepository;
+        private readonly ISessionRepository _sessionRepository;
+        private readonly IPayerRepository _payerRepository;
+        private readonly IWriter _pdfWriter;
+        private readonly IShareService _shareService;
         private string _lastExportFolder = string.Empty;
 
         public ObservableCollection<BillViewModel> Bills { get; } = [];
         public ObservableCollection<PayerOption> Payers { get; } = [];
+        public int ItemCount => Bills.Count;
+
+        public BillsViewModel(
+            IBillingRepository billingRepository,
+            ISessionRepository sessionRepository,
+            IPayerRepository payerRepository,
+            IWriter pdfWriter,
+            IShareService shareService,
+            IStringLocalizer stringLocalizer,
+            IUserProfileService userProfileService)
+            : base(stringLocalizer, userProfileService)
+        {
+            _billingRepository = billingRepository;
+            _sessionRepository = sessionRepository;
+            _payerRepository = payerRepository;
+            _pdfWriter = pdfWriter;
+            _shareService = shareService;
+            Bills.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ItemCount));
+        }
 
         [ObservableProperty]
         private bool _isFilterPanelOpen;

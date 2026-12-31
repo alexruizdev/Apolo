@@ -22,25 +22,37 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0"
-                       x:Uid="Clients/Title"
-                       Style="{ThemeResource TitleLargeTextBlockStyle}" />
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
+                <TextBlock x:Uid="Clients/Title"
+                           Style="{ThemeResource TitleLargeTextBlockStyle}"
+                           VerticalAlignment="Center" />
+                <Border Style="{StaticResource CountBadgeStyle}">
+                    <TextBlock Text="{x:Bind ViewModel.ItemCount, Mode=OneWay}"
+                               Style="{StaticResource CountBadgeTextStyle}" />
+                </Border>
+            </StackPanel>
 
-            <CommandBar Grid.Column="1"
-                        DefaultLabelPosition="Right"
-                        Background="Transparent"
-                        IsDynamicOverflowEnabled="False">
-                <AppBarButton x:Uid="Buttons/New"
-                              Icon="Add"
-                              Click="NewClient_Click"
-                              IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}" />
-            </CommandBar>
+            <Button Grid.Column="1"
+                    Style="{StaticResource AccentButtonStyle}"
+                    VerticalAlignment="Center"
+                    Click="NewClient_Click"
+                    IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8">
+                    <FontIcon Glyph="&#xE710;"
+                              FontSize="12" />
+                    <TextBlock x:Uid="Buttons/NewText" />
+                </StackPanel>
+            </Button>
         </Grid>
 
         <!--List of client -->
         <ListView Grid.Row="1"
                   ItemsSource="{x:Bind ViewModel.Clients, Mode=OneWay}"
-                  SelectionMode="None">
+                  Style="{StaticResource CardListViewStyle}">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="viewmodels:ClientViewModel">
                     <Grid Style="{StaticResource CardGridStyle}">
@@ -58,10 +70,10 @@
                             <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                        Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBlock Text="•"
-                                       Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource BodyTextBlockStyle}">
                                 <Run x:Uid="Clients/Payer"
-                                     Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <Run Text="{x:Bind PayerName, Mode=OneWay}"
                                      FontWeight="SemiBold" />
                             </TextBlock>
