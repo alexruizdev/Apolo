@@ -1544,6 +1544,32 @@
   <data name="Invoices/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Bill actions</value>
   </data>
+  <data name="Invoices/ShareFile.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Share PDF</value>
+  </data>
+  <data name="Invoices/ShareFile.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Share bill PDF</value>
+  </data>
+  <data name="Messages/Share_Bill_Email_Subject" xml:space="preserve">
+    <value>Bill {0}</value>
+  </data>
+  <data name="Messages/Share_Bill_Email_Body" xml:space="preserve">
+    <value>Hello {0},
+
+Please find attached bill {1}.</value>
+  </data>
+  <data name="Messages/Share_Bill_File_Error" xml:space="preserve">
+    <value>Could not share bill PDF</value>
+  </data>
+  <data name="Messages/Share_Bill_File_Success" xml:space="preserve">
+    <value>Share dialog opened for bill {0}.</value>
+  </data>
+  <data name="Messages/Share_MainWindowUnavailable" xml:space="preserve">
+    <value>Main window is not available for sharing.</value>
+  </data>
+  <data name="Messages/Share_NoDocumentAvailable" xml:space="preserve">
+    <value>No document available to share.</value>
+  </data>
   <data name="Invoices/ExportBillMenuItem.Text" xml:space="preserve">
     <value>Export PDF</value>
   </data>
@@ -1686,6 +1712,18 @@
   </data>
   <data name="Settings/UnpaidNotificationMonthsDescription.Text" xml:space="preserve">
     <value>When launching the app, show a notification for unpaid sessions older than this number of months. Set to 0 to disable.</value>
+  </data>
+  <data name="Settings/Communications.Header" xml:space="preserve">
+    <value>Communications</value>
+  </data>
+  <data name="Settings/CommunicationsPlaceholders.Text" xml:space="preserve">
+    <value>Configure the message used when sharing bills. Available placeholders: {payer} (payer name) and {bill} (bill number). Leave empty to use the default message.</value>
+  </data>
+  <data name="Settings/ShareMessageTemplate.Header" xml:space="preserve">
+    <value>Share message</value>
+  </data>
+  <data name="Settings/ShareMessageTemplate.PlaceholderText" xml:space="preserve">
+    <value>Hello {payer}, please find attached bill {bill}.</value>
   </data>
   <data name="App/UnpaidSessionsTitle" xml:space="preserve">
     <value>Unpaid sessions</value>

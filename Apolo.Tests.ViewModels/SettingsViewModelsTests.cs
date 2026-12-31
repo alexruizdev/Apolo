@@ -87,6 +87,17 @@ namespace Apolo.Tests.ViewModels
         }
 
         [TestMethod]
+        public async Task SaveAsync_SavesCommunicationsTemplates()
+        {
+            _viewModel.Profile.ShareMessageTemplate = "Hello {payer}, attached is {bill}.";
+
+            await _viewModel.SaveProfileAsync();
+
+            _mockUserProfileService.Verify(u => u.SaveAsync(It.Is<UserProfile>(p =>
+                p.ShareMessageTemplate == "Hello {payer}, attached is {bill}.")), Times.Once);
+        }
+
+        [TestMethod]
         public async Task RefreshProfileAsync_UpdatesPriceRoundingSelection()
         {
             var profile = DummyData.Profile();

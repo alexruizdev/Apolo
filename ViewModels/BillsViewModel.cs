@@ -13,6 +13,7 @@ namespace Apolo.ViewModels
         ISessionRepository sessionRepository,
         IPayerRepository payerRepository,
         IWriter pdfWriter,
+        IShareService shareService,
         IStringLocalizer stringLocalizer,
         IUserProfileService userProfileService)
         : BaseViewModel(stringLocalizer, userProfileService)
@@ -21,6 +22,7 @@ namespace Apolo.ViewModels
         private readonly ISessionRepository _sessionRepository = sessionRepository;
         private readonly IPayerRepository _payerRepository = payerRepository;
         private readonly IWriter _pdfWriter = pdfWriter;
+        private readonly IShareService _shareService = shareService;
         private string _lastExportFolder = string.Empty;
 
         public ObservableCollection<BillViewModel> Bills { get; } = [];
@@ -300,43 +302,12 @@ namespace Apolo.ViewModels
 
             try
             {
-                await RefreshProfileAsync();
-
-                string billingFolder = Profile.BillingFolder;
-                if (string.IsNullOrWhiteSpace(billingFolder) || !Directory.Exists(billingFolder))
-                {
-                    SetExitFunction(
-                        $"{_loc.Get(ResourceKeys.Billing.GenerateBillError)}: {_loc.Get(ResourceKeys.Billing.BillingFolderReason, billingFolder ?? string.Empty)}",
-                        InfoBarType.Error);
+                var result = await GenerateBillPdfAsync(bill);
+                if (result is null)
                     return;
-                }
 
-                var doc = await _billingRepository.GetBill(bill.Id);
-                var payer = await _payerRepository.GetPayerSummaryNoOutstandingAsync(doc.PayerId);
-                var sessions = (await _billingRepository.GetSessionsFromBillAsync(bill.Id)).ToList();
-
-                var summary = Helper.ConverToBillSumary(doc);
-                string filePath = Path.Combine(billingFolder, $"{doc.DocumentNumber}.pdf");
-                var userProfile = Profile.Export();
-
-                if (doc.Type == DocumentType.Invoice)
-                {
-                    _pdfWriter.GenerateInvoice(doc.DocumentNumber, payer, sessions, userProfile, filePath, summary.Date, doc.IrpfPercent, doc.IvaPercent);
-
-                    if (Profile.GenerateTicketWithInvoice)
-                    {
-                        string ticketPath = Path.Combine(billingFolder, $"{doc.DocumentNumber}-list.pdf");
-                        _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, sessions, userProfile, ticketPath, summary.Date);
-                    }
-                }
-                else
-                {
-                    _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, sessions, userProfile, filePath, summary.Date);
-                }
-
-                _lastExportFolder = billingFolder;
                 SetExitFunction(
-                    _loc.Get(ResourceKeys.Billing.GenerateBillSuccess, doc.DocumentNumber, filePath),
+                    _loc.Get(ResourceKeys.Billing.GenerateBillSuccess, result.Value.DocumentNumber, result.Value.FilePath),
                     InfoBarType.Success,
                     _loc.Get(ResourceKeys.Billing.OpenFolder),
                     OpenBillingFolderCommand);
@@ -345,6 +316,89 @@ namespace Apolo.ViewModels
             {
                 SetExitFunction(_loc.Get(ResourceKeys.Billing.GenerateBillError), InfoBarType.Error);
             }
+        }
+
+        public async Task ShareBillAsync(BillViewModel bill)
+        {
+            if (!SetEnterFunction(_loc.Get(ResourceKeys.Billing.ShareFileError)))
+                return;
+
+            try
+            {
+                var result = await GenerateBillPdfAsync(bill);
+                if (result is null)
+                    return;
+
+                string title = _loc.Get(ResourceKeys.Billing.ShareEmailSubject, result.Value.DocumentNumber);
+
+                string message = ResolveMessageTemplate(
+                    Profile.ShareMessageTemplate,
+                    _loc.Get(ResourceKeys.Billing.ShareEmailBody, result.Value.Payer.Name, result.Value.DocumentNumber),
+                    result.Value.Payer.Name,
+                    result.Value.DocumentNumber);
+
+                await _shareService.ShareFileAsync(title, message, result.Value.FilePath);
+
+                SetExitFunction(
+                    _loc.Get(ResourceKeys.Billing.ShareFileSuccess, result.Value.DocumentNumber),
+                    InfoBarType.Success,
+                    _loc.Get(ResourceKeys.Billing.OpenFolder),
+                    OpenBillingFolderCommand);
+            }
+            catch (Exception)
+            {
+                SetExitFunction(_loc.Get(ResourceKeys.Billing.ShareFileError), InfoBarType.Error);
+            }
+        }
+
+        private static string ResolveMessageTemplate(string template, string fallback, string payerName, string billNumber)
+        {
+            if (string.IsNullOrWhiteSpace(template))
+                return fallback;
+
+            return template
+                .Replace("{payer}", payerName, StringComparison.OrdinalIgnoreCase)
+                .Replace("{bill}", billNumber, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private async Task<(string DocumentNumber, string FilePath, PayerSummary Payer)?> GenerateBillPdfAsync(BillViewModel bill)
+        {
+            await RefreshProfileAsync();
+
+            string billingFolder = Profile.BillingFolder;
+            if (string.IsNullOrWhiteSpace(billingFolder) || !Directory.Exists(billingFolder))
+            {
+                SetExitFunction(
+                    $"{_loc.Get(ResourceKeys.Billing.GenerateBillError)}: {_loc.Get(ResourceKeys.Billing.BillingFolderReason, billingFolder ?? string.Empty)}",
+                    InfoBarType.Error);
+                return null;
+            }
+
+            var doc = await _billingRepository.GetBill(bill.Id);
+            var payer = await _payerRepository.GetPayerSummaryNoOutstandingAsync(doc.PayerId);
+            var sessions = (await _billingRepository.GetSessionsFromBillAsync(bill.Id)).ToList();
+
+            var summary = Helper.ConverToBillSumary(doc);
+            string filePath = Path.Combine(billingFolder, $"{doc.DocumentNumber}.pdf");
+            var userProfile = Profile.Export();
+
+            if (doc.Type == DocumentType.Invoice)
+            {
+                _pdfWriter.GenerateInvoice(doc.DocumentNumber, payer, sessions, userProfile, filePath, summary.Date, doc.IrpfPercent, doc.IvaPercent);
+
+                if (Profile.GenerateTicketWithInvoice)
+                {
+                    string ticketPath = Path.Combine(billingFolder, $"{doc.DocumentNumber}-list.pdf");
+                    _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, sessions, userProfile, ticketPath, summary.Date);
+                }
+            }
+            else
+            {
+                _pdfWriter.GenerateTicket(doc.DocumentNumber, payer, sessions, userProfile, filePath, summary.Date);
+            }
+
+            _lastExportFolder = billingFolder;
+            return (doc.DocumentNumber, filePath, payer);
         }
 
         [RelayCommand]

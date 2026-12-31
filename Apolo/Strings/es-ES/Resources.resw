@@ -1526,6 +1526,32 @@
     <data name="Invoices/RowActions.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
         <value>Acciones de factura</value>
     </data>
+    <data name="Invoices/ShareFile.ToolTipService.ToolTip" xml:space="preserve">
+        <value>Compartir PDF</value>
+    </data>
+    <data name="Invoices/ShareFile.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+        <value>Compartir PDF de factura</value>
+    </data>
+    <data name="Messages/Share_Bill_Email_Subject" xml:space="preserve">
+        <value>Factura {0}</value>
+    </data>
+    <data name="Messages/Share_Bill_Email_Body" xml:space="preserve">
+        <value>Hola {0},
+
+Te adjunto la factura {1}.</value>
+    </data>
+    <data name="Messages/Share_Bill_File_Error" xml:space="preserve">
+        <value>No se pudo compartir el PDF de la factura</value>
+    </data>
+    <data name="Messages/Share_Bill_File_Success" xml:space="preserve">
+        <value>Ventana de compartir abierta para la factura {0}.</value>
+    </data>
+    <data name="Messages/Share_MainWindowUnavailable" xml:space="preserve">
+        <value>La ventana principal no está disponible para compartir.</value>
+    </data>
+    <data name="Messages/Share_NoDocumentAvailable" xml:space="preserve">
+        <value>No hay ningún documento disponible para compartir.</value>
+    </data>
     <data name="Invoices/ExportBillMenuItem.Text" xml:space="preserve">
         <value>Exportar PDF</value>
     </data>
@@ -1668,6 +1694,18 @@
     </data>
     <data name="Settings/UnpaidNotificationMonthsDescription.Text" xml:space="preserve">
         <value>Al iniciar la aplicación, muestra una notificación con las sesiones sin pagar con más de esta cantidad de meses. Establece 0 para desactivar.</value>
+    </data>
+    <data name="Settings/Communications.Header" xml:space="preserve">
+        <value>Comunicaciones</value>
+    </data>
+    <data name="Settings/CommunicationsPlaceholders.Text" xml:space="preserve">
+        <value>Configura el mensaje usado al compartir facturas. Marcadores disponibles: {payer} (nombre del pagador) y {bill} (número de factura). Déjalo vacío para usar el mensaje predeterminado.</value>
+    </data>
+    <data name="Settings/ShareMessageTemplate.Header" xml:space="preserve">
+        <value>Mensaje para compartir</value>
+    </data>
+    <data name="Settings/ShareMessageTemplate.PlaceholderText" xml:space="preserve">
+        <value>Hola {payer}, te adjunto la factura {bill}.</value>
     </data>
     <data name="App/UnpaidSessionsTitle" xml:space="preserve">
         <value>Sesiones sin pagar</value>

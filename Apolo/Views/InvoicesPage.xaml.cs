@@ -1,6 +1,3 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using Apolo.Controls;
 using Apolo.Services;
 using Apolo.ViewModels;
@@ -9,7 +6,11 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Navigation;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using ViewModels;
+using Windows.Storage;
 
 namespace Apolo.Views
 {
@@ -146,6 +147,14 @@ namespace Apolo.Views
                 return;
 
             await ViewModel.ExportBillAsync(row);
+        }
+
+        private async void ShareBill_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button btn || btn.DataContext is not BillViewModel row)
+                return;
+
+            await ViewModel.ShareBillAsync(row);
         }
 
         private async void DeleteBill_Click(object sender, RoutedEventArgs e)

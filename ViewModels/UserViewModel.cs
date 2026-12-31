@@ -33,6 +33,7 @@ namespace ViewModels
         [ObservableProperty] decimal priceRounding = 0.5m;
         [ObservableProperty] string currency = CurrencyHelper.DefaultCurrencyCode;
         [ObservableProperty] int unpaidNotificationMonths = 0;
+        [ObservableProperty] string shareMessageTemplate = string.Empty;
         [ObservableProperty] string sessionTerm = string.Empty;
         [ObservableProperty] string clientTerm = string.Empty;
 
@@ -102,6 +103,9 @@ namespace ViewModels
             PriceRounding = p.PriceRounding;
             Currency = CurrencyHelper.NormalizeCode(p.Currency);
             UnpaidNotificationMonths = p.UnpaidNotificationMonths;
+
+            // Communications Configuration
+            ShareMessageTemplate = p.ShareMessageTemplate ?? string.Empty;
         }
 
         public UserSetting() { }
@@ -158,6 +162,9 @@ namespace ViewModels
                 PriceRounding = PriceRounding,
                 Currency = CurrencyHelper.NormalizeCode(Currency),
                 UnpaidNotificationMonths = UnpaidNotificationMonths,
+
+                // Communications Configuration
+                ShareMessageTemplate = ShareMessageTemplate ?? string.Empty,
             };
         }
 

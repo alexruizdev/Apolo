@@ -15,7 +15,7 @@ namespace Repository.Migrations.ApoloArchive
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "9.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("Models.BillingDocument", b =>
                 {
@@ -57,7 +57,7 @@ namespace Repository.Migrations.ApoloArchive
                     b.HasIndex("Type", "Year", "SequenceNumber")
                         .IsUnique();
 
-                    b.ToTable("BillingDocuments");
+                    b.ToTable("BillingDocuments", (string)null);
                 });
 
             modelBuilder.Entity("Models.Client", b =>
@@ -81,7 +81,7 @@ namespace Repository.Migrations.ApoloArchive
 
                     b.HasIndex("PayerId");
 
-                    b.ToTable("Clients");
+                    b.ToTable("Clients", (string)null);
                 });
 
             modelBuilder.Entity("Models.Payer", b =>
@@ -112,7 +112,7 @@ namespace Repository.Migrations.ApoloArchive
 
                     b.HasKey("Id");
 
-                    b.ToTable("Payers");
+                    b.ToTable("Payers", (string)null);
                 });
 
             modelBuilder.Entity("Models.Service", b =>
@@ -134,7 +134,7 @@ namespace Repository.Migrations.ApoloArchive
 
                     b.HasKey("Id");
 
-                    b.ToTable("Service");
+                    b.ToTable("Service", (string)null);
                 });
 
             modelBuilder.Entity("Models.Session", b =>
@@ -197,7 +197,7 @@ namespace Repository.Migrations.ApoloArchive
 
                     b.HasIndex("ClientId");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("Models.Specification", b =>
@@ -237,7 +237,7 @@ namespace Repository.Migrations.ApoloArchive
 
                     b.HasIndex("ServiceId");
 
-                    b.ToTable("Specification");
+                    b.ToTable("Specification", (string)null);
                 });
 
             modelBuilder.Entity("Models.BillingDocument", b =>

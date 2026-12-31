@@ -66,6 +66,9 @@ namespace Models
         public string Currency { get; set; } = CurrencyHelper.DefaultCurrencyCode;
         public int UnpaidNotificationMonths { get; set; } = 0;
 
+        // Communications Configuration
+        public string ShareMessageTemplate { get; set; } = string.Empty;
+
     }
 
     public interface IUserProfileService
@@ -83,6 +86,14 @@ namespace Models
     {
         string Get(string key);
         string Get(string key, params object[] args);
+    }
+
+    public interface IShareService
+    {
+        /// <summary>
+        /// Opens the native Windows Share Sheet with the PDF file directly attached.
+        /// </summary>
+        Task ShareFileAsync(string title, string message, string attachmentFilePath);
     }
 
 }

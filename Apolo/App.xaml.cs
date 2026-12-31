@@ -79,6 +79,7 @@ namespace Apolo
                 builder.AddSingleton<IUserProfileService, UserProfileService>();
                 builder.AddSingleton<ILanguageService, LanguageService>();
                 builder.AddSingleton<IStringLocalizer, StringLocalizer>();
+                builder.AddTransient<IShareService, ShareService>();
 
                 // Repositories
                 builder.AddTransient<IPayerRepository, PayerRepository>();
