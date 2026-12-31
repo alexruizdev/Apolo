@@ -13,6 +13,7 @@ namespace Apolo.Tests.ViewModels
         private Mock<ISessionRepository> _mockSessionRepo = null!;
         private Mock<IPayerRepository> _mockPayerRepo = null!;
         private Mock<PDF.IWriter> _mockPdfWriter = null!;
+        private Mock<IShareService> _mockShareService = null!;
         private Mock<IUserProfileService> _mockUserProfileService = null!;
         private Mock<IStringLocalizer> _localizerMock = null!;
         private BillsViewModel _viewModel = null!;
@@ -24,6 +25,7 @@ namespace Apolo.Tests.ViewModels
             _mockSessionRepo = new Mock<ISessionRepository>();
             _mockPayerRepo = new Mock<IPayerRepository>();
             _mockPdfWriter = new Mock<PDF.IWriter>();
+            _mockShareService = new Mock<IShareService>();
             _mockUserProfileService = new Mock<IUserProfileService>();
             _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(DummyData.Profile());
 
@@ -40,6 +42,7 @@ namespace Apolo.Tests.ViewModels
                 _mockSessionRepo.Object,
                 _mockPayerRepo.Object,
                 _mockPdfWriter.Object,
+                _mockShareService.Object,
                 _localizerMock.Object,
                 _mockUserProfileService.Object);
         }
@@ -411,6 +414,44 @@ namespace Apolo.Tests.ViewModels
                 Assert.IsNotNull(_viewModel.ActionButtonCommand);
                 _mockPdfWriter.Verify(p => p.GenerateInvoice(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<SessionLine>>(), It.IsAny<UserProfile>(), Path.Combine(tempDir, $"{doc.DocumentNumber}.pdf"), It.IsAny<string>(), 15m, 21m), Times.Once);
                 _mockPdfWriter.Verify(p => p.GenerateTicket(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<SessionLine>>(), It.IsAny<UserProfile>(), Path.Combine(tempDir, $"{doc.DocumentNumber}-list.pdf"), It.IsAny<string>()), Times.Once);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        [TestMethod]
+        public async Task ShareBillAsync_ValidInvoice_GeneratesPdfAndOpensShareSheet()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), $"apolo-test-{Guid.NewGuid()}");
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                var profile = DummyData.Profile();
+                profile.BillingFolder = tempDir;
+                profile.GenerateTicketWithInvoice = false;
+                profile.ShareMessageTemplate = "Hi {payer}, attached is {bill}.";
+                _mockUserProfileService.Setup(u => u.LoadProfileAsync()).ReturnsAsync(profile);
+
+                var payerId = Guid.NewGuid();
+                var billId = Guid.NewGuid();
+                var doc = new BillingDocument(new DateTime(2026, 3, 10)) { Id = billId, PayerId = payerId, Type = DocumentType.Invoice, SequenceNumber = 6 };
+                var payerSummary = new PayerSummary(payerId, "Alice", "Smith", 0m, null, null, null, null);
+                var sessions = new List<SessionLine> { new(Guid.NewGuid(), Guid.NewGuid(), new DateOnly(2026, 3, 1), "Math", "Stu", 40m, true, 60) };
+                string expectedPath = Path.Combine(tempDir, $"{doc.DocumentNumber}.pdf");
+
+                _mockBillingRepo.Setup(r => r.GetBill(billId)).ReturnsAsync(doc);
+                _mockPayerRepo.Setup(r => r.GetPayerSummaryNoOutstandingAsync(payerId)).ReturnsAsync(payerSummary);
+                _mockBillingRepo.Setup(r => r.GetSessionsFromBillAsync(billId)).ReturnsAsync(sessions);
+
+                await _viewModel.ShareBillAsync(new BillViewModel(Helper.ConverToBillSumary(doc)));
+
+                Assert.AreEqual(InfoBarType.Success, _viewModel.InfoBarType);
+                Assert.Contains(ResourceKeys.Billing.ShareFileSuccess, _viewModel.InfoMessage!);
+                _mockPdfWriter.Verify(p => p.GenerateInvoice(doc.DocumentNumber, payerSummary, It.IsAny<IEnumerable<SessionLine>>(), It.IsAny<UserProfile>(), expectedPath, It.IsAny<string>(), It.IsAny<decimal>(), It.IsAny<decimal?>()), Times.Once);
+                _mockShareService.Verify(s => s.ShareFileAsync($"{ResourceKeys.Billing.ShareEmailSubject}:{doc.DocumentNumber}", $"Hi Alice Smith, attached is {doc.DocumentNumber}.", expectedPath), Times.Once);
             }
             finally
             {

@@ -127,5 +127,9 @@ namespace Apolo.Services
         public static string App_UnpaidSessionsTitle => S("App/UnpaidSessionsTitle");
         public static string App_ViewSessions => S("App/ViewSessions");
 
+        // Share
+        public static string Share_MainWindowUnavailable => S("Messages/Share_MainWindowUnavailable");
+        public static string Share_NoDocumentAvailable => S("Messages/Share_NoDocumentAvailable");
+
     }
 }

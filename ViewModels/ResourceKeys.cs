@@ -53,6 +53,10 @@ namespace ViewModels
             public const string DeleteBillSuccess = "Messages/Delete_Bill_Success";
             public const string GenerateBillError = "Messages/Generate_Bill_Error";
             public const string GenerateBillSuccess = "Messages/Generate_Bill_Success";
+            public const string ShareEmailSubject = "Messages/Share_Bill_Email_Subject";
+            public const string ShareEmailBody = "Messages/Share_Bill_Email_Body";
+            public const string ShareFileError = "Messages/Share_Bill_File_Error";
+            public const string ShareFileSuccess = "Messages/Share_Bill_File_Success";
             public const string PrintBillError = "Messages/Print_Bill_Error";
             public const string EditBillError = "Messages/Edit_Bill_Error";
             public const string EditBillSuccess = "Messages/Edit_Bill_Success";

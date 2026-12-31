@@ -204,7 +204,25 @@
             </Expander>
 
             <!-- ========================================== -->
-            <!-- SECTION 6: APP CONFIGURATION               -->
+            <!-- SECTION 6: COMMUNICATIONS                  -->
+            <!-- ========================================== -->
+            <Expander x:Uid="Settings/Communications" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                <StackPanel Spacing="12" Padding="0,8,0,4">
+                    <TextBlock x:Uid="Settings/CommunicationsPlaceholders"
+                               Style="{ThemeResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource SystemControlPageTextBaseMediumBrush}"
+                               TextWrapping="Wrap" />
+
+                    <TextBox x:Uid="Settings/ShareMessageTemplate"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             MinHeight="80"
+                             Text="{x:Bind ViewModel.Profile.ShareMessageTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </Expander>
+
+            <!-- ========================================== -->
+            <!-- SECTION 7: APP CONFIGURATION               -->
             <!-- ========================================== -->
             <Expander x:Uid="Settings/AppConfiguration" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
                 <StackPanel Spacing="12" Margin="0,10,0,0">
