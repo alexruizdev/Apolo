@@ -10,7 +10,11 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <ResourceDictionary Source="Themes/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+
+            <!-- Dialog Sizing Override -->
+            <x:Double x:Key="ContentDialogMaxWidth">920</x:Double>
+
+            <!-- Value Converters -->
             <conv:BooleanToVisibilityConverter x:Key="InverseBooleanToVisibilityConverter" Invert="True" />
             <conv:NullToVisibilityConverter x:Key="NullToVisibilityConverter" />
             <conv:DecimalToCurrencyConverter x:Key="DecimalToCurrencyConverter" />

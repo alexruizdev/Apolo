@@ -18,7 +18,12 @@ namespace ViewModels
         public string Name => Helper.GetFullName(FirstName, LastName);
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasOutstanding))]
+        [NotifyPropertyChangedFor(nameof(HasNoOutstanding))]
         private decimal _outstanding;
+
+        public bool HasOutstanding => Outstanding > 0m;
+        public bool HasNoOutstanding => Outstanding <= 0m;
 
         [ObservableProperty]
         private string _address = string.Empty;

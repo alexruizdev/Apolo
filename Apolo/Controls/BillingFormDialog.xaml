@@ -6,9 +6,13 @@
              xmlns:vm="using:ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             Loaded="Dialog_Loaded"
+             Unloaded="Dialog_Unloaded"
              mc:Ignorable="d">
 
-    <Grid Width="500">
+    <Grid x:Name="RootGrid"
+          Width="820"
+          RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -17,19 +21,34 @@
         <!-- ERROR & PROGRESS BAR -->
         <StackPanel Grid.Row="0"
                     Spacing="4">
-            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             <InfoBar IsOpen="{x:Bind ViewModel.OpenInfoBar, Mode=TwoWay}"
+                     Visibility="{x:Bind ViewModel.OpenInfoBar, Mode=OneWay}"
                      Severity="{x:Bind ViewModel.InfoBarType, Converter={StaticResource InfoBarTypeConverter}, Mode=TwoWay}"
                      Message="{x:Bind ViewModel.InfoMessage, Mode=TwoWay}" />
         </StackPanel>
 
-        <ScrollViewer Style="{StaticResource MainScrollStyle}"
-                      Grid.Row="1">
-            <StackPanel Spacing="16"
-                        Padding="0,0,4,0">
+        <!-- RESPONSIVE DIALOG BODY (2-column when wide, 1-column stacked when narrow) -->
+        <ScrollViewer x:Name="OuterScrollViewer"
+                      Grid.Row="1"
+                      Style="{StaticResource MainScrollStyle}">
+            <Grid x:Name="ContentLayoutGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="LeftColumnDef" Width="320" />
+                    <ColumnDefinition x:Name="RightColumnDef" Width="*" />
+                </Grid.ColumnDefinitions>
 
-                <!-- BILL DETAILS -->
-                <StackPanel Style="{StaticResource CardPanelStyle}">
+                <!-- BILL DETAILS & FINANCIAL SUMMARY -->
+                <StackPanel x:Name="BillDetailsCard"
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource CardPanelStyle}"
+                            VerticalAlignment="Top">
                     <TextBlock x:Uid="BillingForm/BillDetailsHeader"
                                Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
@@ -53,34 +72,24 @@
                     </StackPanel>
 
                     <!-- Document Type & Creation Date -->
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Uid="BillingForm/DocumentTypeLabel"
+                                   Style="{ThemeResource BodyTextBlockStyle}" />
+                        <RadioButtons MaxColumns="2"
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      SelectedIndex="{x:Bind ViewModel.Bill.DocumentTypeIndex, Mode=TwoWay}">
+                            <RadioButton x:Uid="BillingForm/InvoiceRadio" />
+                            <RadioButton x:Uid="BillingForm/TicketRadio" />
+                        </RadioButtons>
+                    </StackPanel>
 
-                        <StackPanel Grid.Column="0"
-                                    Spacing="4">
-                            <TextBlock x:Uid="BillingForm/DocumentTypeLabel"
-                                       Style="{ThemeResource BodyTextBlockStyle}" />
-                            <RadioButtons MaxColumns="2"
-                                          IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                          SelectedIndex="{x:Bind ViewModel.Bill.DocumentTypeIndex, Mode=TwoWay}">
-                                <RadioButton x:Uid="BillingForm/InvoiceRadio" />
-                                <RadioButton x:Uid="BillingForm/TicketRadio" />
-                            </RadioButtons>
-                        </StackPanel>
-
-                        <CalendarDatePicker Grid.Column="1"
-                                            x:Uid="BillingForm/DatePicker"
-                                            IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                            FirstDayOfWeek="Monday"
-                                            IsTodayHighlighted="True"
-                                            HorizontalAlignment="Stretch"
-                                            VerticalAlignment="Bottom"
-                                            DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
-                                            Date="{x:Bind ViewModel.Bill.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
-                    </Grid>
+                    <CalendarDatePicker x:Uid="BillingForm/DatePicker"
+                                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                        FirstDayOfWeek="Monday"
+                                        IsTodayHighlighted="True"
+                                        HorizontalAlignment="Stretch"
+                                        DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                        Date="{x:Bind ViewModel.Bill.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
 
                     <!-- Sequence Number & Tip -->
                     <Grid ColumnSpacing="12">
@@ -131,8 +140,8 @@
                     <!-- Totals summary -->
                     <Border BorderThickness="0,1,0,0"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            Padding="0,8,0,0">
-                        <StackPanel Spacing="4">
+                            Padding="0,10,0,0">
+                        <StackPanel Spacing="6">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -182,199 +191,220 @@
                                            Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                 <TextBlock Grid.Column="1"
                                            Text="{x:Bind ViewModel.Bill.InvoiceTotal, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                           FontSize="16"
                                            Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             </Grid>
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
-                <!-- INCLUDED SESSIONS -->
-                <StackPanel Style="{StaticResource CardPanelStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                <!-- INCLUDED & UNBILLED SESSIONS (Right column when wide, Row 1 when narrow) -->
+                <ScrollViewer x:Name="SessionsScrollViewer"
+                              Grid.Row="0"
+                              Grid.Column="1"
+                              Margin="16,0,0,0"
+                              MaxHeight="540"
+                              Padding="0,0,4,0"
+                              VerticalScrollMode="Enabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12">
 
-                        <TextBlock Grid.Column="0"
-                                   x:Uid="BillingForm/IncludedSessionsHeader"
-                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                   VerticalAlignment="Center" />
+                        <!-- INCLUDED SESSIONS -->
+                        <StackPanel Style="{StaticResource CardPanelStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="1"
-                                    Orientation="Horizontal"
-                                    Spacing="4"
-                                    Visibility="{x:Bind ViewModel.HasBillSessions, Mode=OneWay}">
-                            <Button x:Uid="BillingForm/MarkAllPaidButton"
-                                    Command="{x:Bind ViewModel.MarkAllPaidCommand}"
-                                    Padding="8,4"
-                                    FontSize="12" />
-                            <Button x:Uid="BillingForm/MarkAllUnpaidButton"
-                                    Command="{x:Bind ViewModel.MarkAllUnpaidCommand}"
-                                    Padding="8,4"
-                                    FontSize="12" />
-                            <Button x:Uid="BillingForm/RemoveAllButton"
-                                    Command="{x:Bind ViewModel.RemoveAllSessionsCommand}"
-                                    Padding="8,4"
-                                    FontSize="12" />
-                        </StackPanel>
-                    </Grid>
+                                <TextBlock Grid.Column="0"
+                                           x:Uid="BillingForm/IncludedSessionsHeader"
+                                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                           VerticalAlignment="Center" />
 
-                    <TextBlock x:Uid="BillingForm/NoIncludedSessions"
-                               Style="{ThemeResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Visibility="{x:Bind ViewModel.HasNoBillSessions, Mode=OneWay}" />
+                                <Button Grid.Column="1"
+                                        x:Uid="BillingForm/RemoveAllButton"
+                                        Command="{x:Bind ViewModel.RemoveAllSessionsCommand}"
+                                        Padding="8,4"
+                                        FontSize="12"
+                                        Visibility="{x:Bind ViewModel.HasBillSessions, Mode=OneWay}" />
+                            </Grid>
 
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.BillSessions, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:InvoiceLine">
-                                <Border Margin="0,4"
-                                        Padding="8"
-                                        CornerRadius="{ThemeResource ControlCornerRadius}"
-                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                                    <Grid ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal"
+                                        Spacing="6"
+                                        Visibility="{x:Bind ViewModel.HasBillSessions, Mode=OneWay}">
+                                <Button x:Uid="BillingForm/MarkAllPaidButton"
+                                        Command="{x:Bind ViewModel.MarkAllPaidCommand}"
+                                        Padding="8,4"
+                                        FontSize="12" />
+                                <Button x:Uid="BillingForm/MarkAllUnpaidButton"
+                                        Command="{x:Bind ViewModel.MarkAllUnpaidCommand}"
+                                        Padding="8,4"
+                                        FontSize="12" />
+                            </StackPanel>
 
-                                        <StackPanel Grid.Column="0"
-                                                    VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind Name}"
-                                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <StackPanel Orientation="Horizontal"
-                                                        Spacing="8">
-                                                <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
-                                                           Style="{ThemeResource CaptionTextBlockStyle}"
-                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind ClientName}"
-                                                           Style="{ThemeResource CaptionTextBlockStyle}"
-                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </StackPanel>
+                            <TextBlock x:Uid="BillingForm/NoIncludedSessions"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind ViewModel.HasNoBillSessions, Mode=OneWay}" />
 
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{x:Bind Price, Converter={StaticResource DecimalToCurrencyConverter}}"
-                                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                   VerticalAlignment="Center" />
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.BillSessions, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:InvoiceLine">
+                                        <Border Margin="0,3"
+                                                Padding="10,8"
+                                                CornerRadius="{ThemeResource ControlCornerRadius}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                                        <Button Grid.Column="2"
-                                                Click="TogglePayment_Click"
-                                                Padding="6,3"
-                                                Background="Transparent"
-                                                BorderThickness="0"
-                                                VerticalAlignment="Center">
-                                            <Grid>
-                                                <Border Style="{StaticResource PaidBadgeStyle}"
-                                                        Margin="0"
-                                                        Visibility="{x:Bind IsPaid, Mode=OneWay}">
-                                                    <TextBlock x:Uid="Invoices/PaidBadge"
-                                                               Style="{StaticResource PaidTextStyle}" />
-                                                </Border>
-                                                <Border Style="{StaticResource UnpaidBadgeStyle}"
-                                                        Margin="0"
-                                                        Visibility="{x:Bind IsPaid, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                                                    <TextBlock x:Uid="Invoices/UnpaidBadge"
-                                                               Style="{StaticResource UnpaidTextStyle}" />
-                                                </Border>
+                                                <StackPanel Grid.Column="0"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind Name}"
+                                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal"
+                                                                Spacing="8">
+                                                        <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
+                                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind ClientName}"
+                                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{x:Bind Price, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                           VerticalAlignment="Center" />
+
+                                                <Button Grid.Column="2"
+                                                        Click="TogglePayment_Click"
+                                                        Padding="4,2"
+                                                        Background="Transparent"
+                                                        BorderThickness="0"
+                                                        VerticalAlignment="Center">
+                                                    <Grid>
+                                                        <Border Style="{StaticResource PaidBadgeStyle}"
+                                                                Margin="0"
+                                                                Visibility="{x:Bind IsPaid, Mode=OneWay}">
+                                                            <TextBlock x:Uid="Invoices/PaidBadge"
+                                                                       Style="{StaticResource PaidTextStyle}" />
+                                                        </Border>
+                                                        <Border Style="{StaticResource UnpaidBadgeStyle}"
+                                                                Margin="0"
+                                                                Visibility="{x:Bind IsPaid, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                                                            <TextBlock x:Uid="Invoices/UnpaidBadge"
+                                                                       Style="{StaticResource UnpaidTextStyle}" />
+                                                        </Border>
+                                                    </Grid>
+                                                </Button>
+
+                                                <Button Grid.Column="3"
+                                                        Click="RemoveSession_Click"
+                                                        Style="{StaticResource RowActionButtonStyle}"
+                                                        VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE738;"
+                                                              FontSize="12" />
+                                                </Button>
                                             </Grid>
-                                        </Button>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
-                                        <Button Grid.Column="3"
-                                                Click="RemoveSession_Click"
-                                                Style="{StaticResource RowActionButtonStyle}"
-                                                VerticalAlignment="Center">
-                                            <FontIcon Glyph="&#xE738;"
-                                                      FontSize="12" />
-                                        </Button>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
+                        <!-- AVAILABLE UNBILLED SESSIONS -->
+                        <StackPanel Style="{StaticResource CardPanelStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                <!-- AVAILABLE UNBILLED SESSIONS -->
-                <StackPanel Style="{StaticResource CardPanelStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                           x:Uid="BillingForm/AvailableSessionsHeader"
+                                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                           VerticalAlignment="Center" />
 
-                        <TextBlock Grid.Column="0"
-                                   x:Uid="BillingForm/AvailableSessionsHeader"
-                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                   VerticalAlignment="Center" />
+                                <Button Grid.Column="1"
+                                        x:Uid="BillingForm/AddAllButton"
+                                        Command="{x:Bind ViewModel.AddAllSessionsCommand}"
+                                        Padding="8,4"
+                                        FontSize="12"
+                                        Visibility="{x:Bind ViewModel.HasAvailableSessions, Mode=OneWay}" />
+                            </Grid>
 
-                        <Button Grid.Column="1"
-                                x:Uid="BillingForm/AddAllButton"
-                                Command="{x:Bind ViewModel.AddAllSessionsCommand}"
-                                Padding="8,4"
-                                FontSize="12"
-                                Visibility="{x:Bind ViewModel.HasAvailableSessions, Mode=OneWay}" />
-                    </Grid>
+                            <TextBlock x:Uid="BillingForm/NoAvailableSessions"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Visibility="{x:Bind ViewModel.HasNoAvailableSessions, Mode=OneWay}" />
 
-                    <TextBlock x:Uid="BillingForm/NoAvailableSessions"
-                               Style="{ThemeResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               Visibility="{x:Bind ViewModel.HasNoAvailableSessions, Mode=OneWay}" />
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.AvailableSessions, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:InvoiceLine">
+                                        <Border Margin="0,3"
+                                                Padding="10,8"
+                                                CornerRadius="{ThemeResource ControlCornerRadius}"
+                                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                                BorderThickness="1"
+                                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.AvailableSessions, Mode=OneWay}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="vm:InvoiceLine">
-                                <Border Margin="0,4"
-                                        Padding="8"
-                                        CornerRadius="{ThemeResource ControlCornerRadius}"
-                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}">
-                                    <Grid ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0"
+                                                            VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind Name}"
+                                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal"
+                                                                Spacing="8">
+                                                        <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
+                                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                        <TextBlock Text="{x:Bind ClientName}"
+                                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </StackPanel>
 
-                                        <StackPanel Grid.Column="0"
-                                                    VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind Name}"
-                                                       Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                       TextTrimming="CharacterEllipsis" />
-                                            <StackPanel Orientation="Horizontal"
-                                                        Spacing="8">
-                                                <TextBlock Text="{x:Bind Date, Converter={StaticResource DateFormatConverter}}"
-                                                           Style="{ThemeResource CaptionTextBlockStyle}"
-                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Text="{x:Bind ClientName}"
-                                                           Style="{ThemeResource CaptionTextBlockStyle}"
-                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                        </StackPanel>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{x:Bind Price, Converter={StaticResource DecimalToCurrencyConverter}}"
+                                                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                           VerticalAlignment="Center" />
 
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{x:Bind Price, Converter={StaticResource DecimalToCurrencyConverter}}"
-                                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                                   VerticalAlignment="Center" />
+                                                <Button Grid.Column="2"
+                                                        Click="AddSession_Click"
+                                                        Style="{StaticResource RowActionButtonStyle}"
+                                                        VerticalAlignment="Center">
+                                                    <FontIcon Glyph="&#xE710;"
+                                                              FontSize="12" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
 
-                                        <Button Grid.Column="2"
-                                                Click="AddSession_Click"
-                                                Style="{StaticResource RowActionButtonStyle}"
-                                                VerticalAlignment="Center">
-                                            <FontIcon Glyph="&#xE710;"
-                                                      FontSize="12" />
-                                        </Button>
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-
-            </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>

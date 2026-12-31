@@ -19,24 +19,34 @@
         <!-- HEADER                                     -->
         <!-- ========================================== -->
 
-        <Grid Grid.Row="0" Margin="0,0,0,16">
+        <Grid Grid.Row="0"
+              VerticalAlignment="Center">
             
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Uid="Proposal/Title" Style="{ThemeResource TitleLargeTextBlockStyle}" />
+            <TextBlock x:Uid="Proposal/Title"
+                       Style="{ThemeResource TitleLargeTextBlockStyle}"
+                       VerticalAlignment="Center" />
 
-            <AppBarButton x:Uid="Buttons/ExportPdf"
-                          Grid.Column="1"
-                          Icon="Document"
-                          Command="{x:Bind ViewModel.GeneratePDFCommand}"
-                          IsEnabled="{x:Bind ViewModel.IsPrimaryButtonEnabled, Mode=OneWay}" />
+            <Button Grid.Column="1"
+                    Style="{StaticResource AccentButtonStyle}"
+                    VerticalAlignment="Center"
+                    Command="{x:Bind ViewModel.GeneratePDFCommand}"
+                    IsEnabled="{x:Bind ViewModel.IsPrimaryButtonEnabled, Mode=OneWay}">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="8">
+                    <FontIcon Glyph="&#xE8A5;"
+                              FontSize="14" />
+                    <TextBlock x:Uid="Buttons/ExportPdfText" />
+                </StackPanel>
+            </Button>
 
         </Grid>
 
-        <Grid Grid.Row="1" ColumnSpacing="4">
+        <Grid Grid.Row="1" ColumnSpacing="16">
 
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -84,7 +94,7 @@
                                 
                                 <!-- Duration -->
                                 <NumberBox Grid.Column="1"
-                                           Header="Duration (minutes):"
+                                           x:Uid="Common/DurationMinutes"
                                            Style="{StaticResource TimeNumberBox}"
                                            IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                            Visibility="{x:Bind ViewModel.IsPricePerHour, Mode=OneWay}"
@@ -190,7 +200,7 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Grid.Column="0" x:Uid="Proposal/WeekendHolidayFee" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Report.WeekendFeeApplied, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource SystemFillColorAttentionBrush}" HorizontalAlignment="Right" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Report.WeekendFeeApplied, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource StatusPendingFgBrush}" HorizontalAlignment="Right" />
                                 </Grid>
 
                                 <!-- Duration multiplier -->
@@ -246,7 +256,7 @@
                             <!-- Final Price -->
                             <TextBlock Text="{x:Bind ViewModel.Report.PricePerSession, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                        Style="{StaticResource HeaderTextBlockStyle}"
-                                       Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                       Foreground="{ThemeResource StatusSuccessMetricBrush}"
                                        FontWeight="SemiBold" />
 
                          </StackPanel>
@@ -260,13 +270,15 @@
                             <TextBlock Text="{x:Bind ViewModel.Report.BudgetRequested.TotalPricePerMonth, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                        Style="{StaticResource HeaderTextBlockStyle}"
                                        FontWeight="SemiBold"
-                                       Foreground="{ThemeResource AccentAAFillColorDefaultBrush}" />
+                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                             <TextBlock x:Uid="Proposal/EstimatedMonthlyCost"
                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,8,0,0" />
                             <MenuFlyoutSeparator />
                             <TextBlock x:Uid="Proposal/FrequencyReport"
-                                       Style="{StaticResource CaptionTextBlockStyle}" />
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.BudgetRequestedFrequencyString, Mode=OneWay}"
                                        Style="{StaticResource BodyTextBlockStyle}" />
                         </StackPanel>
@@ -278,14 +290,16 @@
                         <StackPanel Spacing="8">
                             <TextBlock Text="{x:Bind ViewModel.Report.BudgetMinus.Label, Mode=OneWay}"
                                        Style="{StaticResource ReportTitle}"
-                                       Foreground="{ThemeResource SystemFillColorAttentionBrush}" />
+                                       Foreground="{ThemeResource StatusPendingFgBrush}" />
                             <MenuFlyoutSeparator />
                             <TextBlock x:Uid="Proposal/FrequencyVariantReport"
-                                        Style="{StaticResource CaptionTextBlockStyle}" />
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.BudgetMinusFrequencyString, Mode=OneWay}"
                                         Style="{StaticResource BodyTextBlockStyle}" />
                             <TextBlock x:Uid="Proposal/EstimatedMonthlyCost"
                                         Style="{StaticResource CaptionTextBlockStyle}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         Margin="0,8,0,0" />
                             <TextBlock Text="{x:Bind ViewModel.Report.BudgetMinus.TotalPricePerMonth, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                         Style="{StaticResource SubtitleTextBlockStyle}" />
@@ -299,14 +313,16 @@
                         <StackPanel Spacing="8">
                             <TextBlock Text="{x:Bind ViewModel.Report.BudgetPlus.Label, Mode=OneWay}"
                                        Style="{StaticResource ReportTitle}"
-                                       Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                                       Foreground="{ThemeResource StatusSuccessMetricBrush}" />
                             <MenuFlyoutSeparator />
-                            <TextBlock Text="Frequency Variant:"
-                                       Style="{StaticResource CaptionTextBlockStyle}" />
+                            <TextBlock x:Uid="Proposal/FrequencyVariantReport"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.BudgetPlusFrequencyString, Mode=OneWay}"
                                        Style="{StaticResource BodyTextBlockStyle}" />
-                            <TextBlock Text="Estimated monthly cost:"
+                            <TextBlock x:Uid="Proposal/EstimatedMonthlyCost"
                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Margin="0,8,0,0" />
                             <TextBlock Text="{x:Bind ViewModel.Report.BudgetPlus.TotalPricePerMonth, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                        Style="{StaticResource SubtitleTextBlockStyle}" />

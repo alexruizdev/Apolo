@@ -21,6 +21,12 @@
                     <VisualState.Setters>
                         <Setter Target="FilterSplitView.DisplayMode"
                                 Value="Overlay" />
+                        <Setter Target="FilterPaneBorder.Background"
+                                Value="{ThemeResource FilterPaneBackgroundBrush}" />
+                        <Setter Target="FilterPaneBorder.BorderThickness"
+                                Value="1,0,0,0" />
+                        <Setter Target="FilterPaneBorder.Padding"
+                                Value="12,8,12,12" />
                     </VisualState.Setters>
                 </VisualState>
 
@@ -31,6 +37,12 @@
                     <VisualState.Setters>
                         <Setter Target="FilterSplitView.DisplayMode"
                                 Value="Inline" />
+                        <Setter Target="FilterPaneBorder.Background"
+                                Value="Transparent" />
+                        <Setter Target="FilterPaneBorder.BorderThickness"
+                                Value="0" />
+                        <Setter Target="FilterPaneBorder.Padding"
+                                Value="12,4,0,0" />
                     </VisualState.Setters>
                 </VisualState>
 
@@ -43,35 +55,54 @@
         </Grid.RowDefinitions>
 
         <!--Header-->
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="0"
+              VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock x:Uid="Sessions/Title"
-                        Style="{ThemeResource TitleLargeTextBlockStyle}" />
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
+                <TextBlock x:Uid="Sessions/Title"
+                           Style="{ThemeResource TitleLargeTextBlockStyle}"
+                           VerticalAlignment="Center" />
+                <Border Style="{StaticResource CountBadgeStyle}">
+                    <TextBlock Text="{x:Bind ViewModel.ItemCount, Mode=OneWay}"
+                               Style="{StaticResource CountBadgeTextStyle}" />
+                </Border>
+            </StackPanel>
 
             <StackPanel Grid.Column="1"
                         Orientation="Horizontal"
-                        Spacing="8">
+                        Spacing="8"
+                        VerticalAlignment="Center">
                 <Button x:Uid="Common/ClearFilters"
                         Command="{x:Bind ViewModel.ClearFiltersCommand}"
                         Visibility="{x:Bind ViewModel.AreFiltersActive, Mode=OneWay}" />
 
                 <ToggleButton x:Name="SidebarToggle"
-                                IsChecked="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
+                              IsChecked="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
-                        <SymbolIcon Symbol="Filter" />
+                        <FontIcon Glyph="&#xE71C;"
+                                  FontSize="14" />
                         <TextBlock x:Uid="Common/Filters" />
                     </StackPanel>
                 </ToggleButton>
 
-                <AppBarButton x:Uid="Buttons/New"
-                                Icon="Add"
-                                Click="NewSession_Click"
-                                IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}" />
+                <Button Style="{StaticResource AccentButtonStyle}"
+                        Click="NewSession_Click"
+                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+                        <FontIcon Glyph="&#xE710;"
+                                  FontSize="12" />
+                        <TextBlock x:Uid="Buttons/NewText" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -79,19 +110,19 @@
         <Grid Grid.Row="1">
 
             <SplitView x:Name="FilterSplitView"
-                        PanePlacement="Right"
-                        OpenPaneLength="320"
-                        DisplayMode="Inline"
-                        IsPaneOpen="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
+                       PanePlacement="Right"
+                       PaneBackground="Transparent"
+                       OpenPaneLength="320"
+                       DisplayMode="Inline"
+                       IsPaneOpen="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
 
                 <SplitView.Content>
                     <!-- Sessions List -->
                     <ListView ItemsSource="{x:Bind ViewModel.Sessions, Mode=OneWay}"
-                                SelectionMode="None">
+                              Style="{StaticResource CardListViewStyle}">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="viewmodels:SessionViewModel">
-                                <Grid Style="{StaticResource CardGridStyle}"
-                                        MaxWidth="900">
+                                <Grid Style="{StaticResource CardGridStyle}">
 
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="110" />
@@ -108,10 +139,12 @@
                                                     Margin="0,8,0,0"
                                                     Visibility="{x:Bind IsPricePerHour, Mode=OneWay}">
                                             <SymbolIcon Symbol="Clock"
-                                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock Text="{x:Bind DurationMinutes, Mode=OneWay}"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                         Style="{ThemeResource CaptionTextBlockStyle}" />
                                             <TextBlock x:Uid="Common/MinuteAbbrev"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                         Style="{ThemeResource CaptionTextBlockStyle}" />
                                         </StackPanel>
 
@@ -120,9 +153,9 @@
                                                     Margin="0,8,0,0"
                                                     Visibility="{x:Bind IsPricePerHour, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
                                             <SymbolIcon Symbol="Tag"
-                                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}" />
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                             <TextBlock x:Uid="Sessions/FlatRate"
-                                                        Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                         Style="{ThemeResource CaptionTextBlockStyle}" />
                                         </StackPanel>
                                     </StackPanel>
@@ -136,7 +169,7 @@
 
                                         <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                     Style="{ThemeResource BodyTextBlockStyle}"
-                                                    Foreground="{ThemeResource SystemControlForegroundBaseMediumBrush}"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                     TextWrapping="NoWrap"
                                                     TextTrimming="CharacterEllipsis"
                                                     Margin="0,2,0,4" />
@@ -252,8 +285,13 @@
 
                 <SplitView.Pane>
                     <!-- Filter -->
-                    <ScrollViewer Grid.Column="1">
-                        <StackPanel Style="{StaticResource CardPanelStyle}">
+                    <Border x:Name="FilterPaneBorder"
+                            Background="{ThemeResource FilterPaneBackgroundBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1,0,0,0"
+                            Padding="12,8,12,12">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Style="{StaticResource CardPanelStyle}">
                             <TextBlock x:Uid="Common/FilterResults"
                                         Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
@@ -288,7 +326,8 @@
                                     HorizontalAlignment="Stretch"
                                     Command="{x:Bind ViewModel.LoadCommand}" />
                         </StackPanel>
-                    </ScrollViewer>
+                        </ScrollViewer>
+                    </Border>
                 </SplitView.Pane>
             </SplitView>
         </Grid>

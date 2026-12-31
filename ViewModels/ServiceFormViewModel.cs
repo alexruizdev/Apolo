@@ -6,6 +6,8 @@ namespace ViewModels
 {
     public partial class ServiceFormViewModel : BaseViewModel
     {
+        private bool _hasInteracted;
+
         public ServiceViewModel Service { get; }
 
         [ObservableProperty]
@@ -25,7 +27,7 @@ namespace ViewModels
             Service = new ServiceViewModel(Helper.NewService());
             _isEditMode = false;
             Service.PropertyChanged += OnServicePropertyChanged;
-            ValidateForm();
+            ValidateForm(showErrors: false);
         }
 
         public ServiceFormViewModel(
@@ -37,7 +39,7 @@ namespace ViewModels
             Service = new ServiceViewModel(service);
             _isEditMode = true;
             Service.PropertyChanged += OnServicePropertyChanged;
-            ValidateForm();
+            ValidateForm(showErrors: true);
         }
 
         public ServiceFormViewModel(
@@ -50,16 +52,17 @@ namespace ViewModels
 
         private void OnServicePropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            ValidateForm();
+            _hasInteracted = true;
+            ValidateForm(showErrors: true);
         }
 
-        public bool ValidateForm()
+        public bool ValidateForm(bool showErrors = true)
         {
             var errors = Service.Validate(_loc);
 
-            if (errors.Count > 0)
+            if (errors.Count > 0 && (showErrors || _hasInteracted))
             {
-                InfoMessage = string.Join(Environment.NewLine, errors);
+                InfoMessage = FormatValidationErrors(errors);
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }

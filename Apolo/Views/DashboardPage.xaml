@@ -83,7 +83,7 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="{x:Bind ViewModel.TotalUnpaidAmount, Mode=OneWay, Converter={StaticResource DecimalToCurrencyConverter}}"
                                Style="{StaticResource TitleTextBlockStyle}"
-                               Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                               Foreground="{ThemeResource StatusCriticalMetricBrush}"
                                Margin="0,4,0,0" />
                 </StackPanel>
             </Border>

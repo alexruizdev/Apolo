@@ -6,6 +6,8 @@ namespace ViewModels
 {
     public partial class PayerFormViewModel : BaseViewModel
     {
+        private bool _hasInteracted;
+
         public PayerViewModel Payer { get; }
 
         [ObservableProperty]
@@ -25,7 +27,7 @@ namespace ViewModels
             Payer = new PayerViewModel(Helper.NewPayer());
             _isEditMode = false;
             Payer.PropertyChanged += OnPayerPropertyChanged;
-            ValidateForm();
+            ValidateForm(showErrors: false);
         }
 
         public PayerFormViewModel(
@@ -37,7 +39,7 @@ namespace ViewModels
             Payer = new PayerViewModel(payer);
             _isEditMode = true;
             Payer.PropertyChanged += OnPayerPropertyChanged;
-            ValidateForm();
+            ValidateForm(showErrors: true);
         }
 
         public PayerFormViewModel(
@@ -50,16 +52,17 @@ namespace ViewModels
 
         private void OnPayerPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            ValidateForm();
+            _hasInteracted = true;
+            ValidateForm(showErrors: true);
         }
 
-        public bool ValidateForm()
+        public bool ValidateForm(bool showErrors = true)
         {
             var errors = Payer.Validate(_loc);
 
-            if (errors.Count > 0)
+            if (errors.Count > 0 && (showErrors || _hasInteracted))
             {
-                InfoMessage = string.Join(Environment.NewLine, errors);
+                InfoMessage = FormatValidationErrors(errors);
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }

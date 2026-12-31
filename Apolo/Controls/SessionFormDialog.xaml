@@ -5,34 +5,50 @@
              xmlns:local="using:Apolo.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             Loaded="Dialog_Loaded"
+             Unloaded="Dialog_Unloaded"
              mc:Ignorable="d">
 
-    <Grid Width="500">
+    <Grid x:Name="RootGrid"
+          Width="820"
+          RowSpacing="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- ================================================================= -->
-        <!--  ERROR BAR                                                        -->
+        <!--  ERROR & PROGRESS BAR                                             -->
         <!-- ================================================================= -->
         <StackPanel Grid.Row="0"
                     Spacing="4">
-            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
+            <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay}" />
             <InfoBar IsOpen="{x:Bind ViewModel.OpenInfoBar, Mode=TwoWay}"
+                     Visibility="{x:Bind ViewModel.OpenInfoBar, Mode=OneWay}"
                      Severity="{x:Bind ViewModel.InfoBarType, Converter={StaticResource InfoBarTypeConverter}, Mode=TwoWay}"
                      Message="{x:Bind ViewModel.InfoMessage, Mode=TwoWay}" />
         </StackPanel>
-        <ScrollViewer Style="{StaticResource MainScrollStyle}"
+
+        <ScrollViewer x:Name="MainScrollViewer"
+                      Style="{StaticResource MainScrollStyle}"
                       Grid.Row="1">
-            <StackPanel Spacing="16"
-                        Padding="0,0,4,0">
+            <Grid x:Name="ContentLayoutGrid">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                <!-- ================================================================= -->
-                <!-- SESSION DETAILS                                                    -->
-                <!-- ================================================================= -->
-
-                <StackPanel Style="{StaticResource CardPanelStyle}">
+                <!-- SESSION DETAILS -->
+                <StackPanel x:Name="SessionDetailsCard"
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Style="{StaticResource CardPanelStyle}">
                     <TextBlock x:Uid="Common/SessionDetails"
                                Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
@@ -68,51 +84,67 @@
                                   SelectedItem="{x:Bind ViewModel.SelectedSpecification, Mode=TwoWay}" />
                     </Grid>
 
-                    <!-- Session name -->
-                    <TextBox x:Uid="Common/SessionName"
-                             HorizontalAlignment="Stretch"
-                             Text="{x:Bind ViewModel.Session.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                    <!-- Date (edit mode) -->
-                    <CalendarDatePicker x:Uid="Date"
-                                        FirstDayOfWeek="Monday"
-                                        IsTodayHighlighted="True"
-                                        HorizontalAlignment="Stretch"
-                                        Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
-                                        DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
-                                        Date="{x:Bind ViewModel.Session.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
+                        <!-- Session name -->
+                        <TextBox Grid.Column="0"
+                                 x:Uid="Common/SessionName"
+                                 HorizontalAlignment="Stretch"
+                                 Text="{x:Bind ViewModel.Session.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                    <!-- Service (create mode) -->
-                    <ComboBox x:Uid="Common/Service"
-                              IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                              Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
-                              SelectedValuePath="Name"
-                              DisplayMemberPath="Name"
-                              HorizontalAlignment="Stretch"
-                              ItemsSource="{x:Bind ViewModel.Services, Mode=OneWay}"
-                              SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" />
+                        <!-- Service (create mode) -->
+                        <ComboBox Grid.Column="1"
+                                  x:Uid="Common/Service"
+                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}"
+                                  SelectedValuePath="Name"
+                                  DisplayMemberPath="Name"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{x:Bind ViewModel.Services, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedService, Mode=TwoWay}" />
 
-                    <!-- Dates (create mode - multi-select) -->
-                    <StackPanel Spacing="6"
-                                Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
-                        <TextBlock Text="{x:Bind ViewModel.DatesHeader, Mode=OneWay}"
-                                   Style="{ThemeResource BodyTextBlockStyle}" />
-                        <CalendarView x:Name="DatesCalendarView"
-                                      SelectionMode="Multiple"
-                                      FirstDayOfWeek="Monday"
-                                      IsTodayHighlighted="True"
-                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                      HorizontalAlignment="Center"
-                                      SelectedDatesChanged="DatesCalendarView_SelectedDatesChanged" />
-                    </StackPanel>
-
+                        <!-- Date (edit mode) -->
+                        <CalendarDatePicker Grid.Column="1"
+                                            x:Uid="Date"
+                                            FirstDayOfWeek="Monday"
+                                            IsTodayHighlighted="True"
+                                            HorizontalAlignment="Stretch"
+                                            Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
+                                            DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                            Date="{x:Bind ViewModel.Session.Date, Mode=TwoWay, Converter={StaticResource DateOnlyToDateTimeOffsetConverter}}" />
+                    </Grid>
                 </StackPanel>
 
-                <!-- ================================================================= -->
-                <!-- PRICING & OPTIONS                                                 -->
-                <!-- ================================================================= -->
+                <!-- MULTI-SELECT CALENDAR (CREATE MODE: Right column when wide, Row 1 when narrow) -->
+                <StackPanel x:Name="DatesCard"
+                            Grid.Row="0"
+                            Grid.RowSpan="2"
+                            Grid.Column="1"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Top"
+                            Style="{StaticResource CardPanelStyle}"
+                            Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                    <TextBlock Text="{x:Bind ViewModel.DatesHeader, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                    <CalendarView x:Name="DatesCalendarView"
+                                  SelectionMode="Multiple"
+                                  FirstDayOfWeek="Monday"
+                                  IsTodayHighlighted="True"
+                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                  HorizontalAlignment="Center"
+                                  SelectedDatesChanged="DatesCalendarView_SelectedDatesChanged" />
+                </StackPanel>
 
-                <StackPanel Style="{StaticResource CardPanelStyle}">
+                <!-- PRICING, OPTIONS & NOTES -->
+                <StackPanel x:Name="PricingCard"
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Margin="0,12,0,0"
+                            Style="{StaticResource CardPanelStyle}">
                     <TextBlock x:Uid="Common/PricingOptions"
                                Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
@@ -124,10 +156,9 @@
 
                         <!-- Price -->
                         <StackPanel Grid.Column="0"
-                                    Spacing="2">
+                                    Spacing="4">
                             <TextBlock Text="{x:Bind ViewModel.PriceHeader, Mode=OneWay}"
-                                       Style="{ThemeResource BodyTextBlockStyle}"
-                                       Margin="0,0,0,4" />
+                                       Style="{ThemeResource BodyTextBlockStyle}" />
                             <NumberBox PlaceholderText="0.00"
                                        Style="{StaticResource PriceNumberBox}"
                                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
@@ -143,75 +174,110 @@
                                    Value="{x:Bind ViewModel.Session.DurationMinutes, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
                     </Grid>
 
-                    <!-- Price / hour -->
+                    <!-- Price / hour (Edit Mode) -->
                     <ToggleSwitch x:Uid="Form/Price_Type"
                                   IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
                                   IsOn="{x:Bind ViewModel.Session.IsPricePerHour, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                    <Grid ColumnSpacing="12">
+                    <!-- Create Mode responsive toggles -->
+                    <Grid ColumnSpacing="12"
+                          RowSpacing="8"
+                          Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay, Converter={StaticResource InverseBooleanToVisibilityConverter}}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Online -->
-                        <ToggleSwitch x:Uid="Form/Online"
+                        <ToggleSwitch x:Name="OnlineToggle"
+                                      Grid.Row="0"
+                                      Grid.Column="0"
+                                      x:Uid="Form/Online"
+                                      MinWidth="0"
                                       IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                       IsOn="{x:Bind ViewModel.Session.IsOnline, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <NumberBox x:Uid="Common/TravelAllowance"
-                                   Grid.Column="1"
-                                   IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
-                                   PlaceholderText="0.00"
-                                   Style="{StaticResource PriceNumberBox}"
-                                   VerticalAlignment="Bottom"
-                                   Value="{x:Bind ViewModel.Session.TravelAllowance, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
 
-                    </Grid>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Weekend -->
-                        <ToggleSwitch x:Uid="Form/Weekend"
+                        <ToggleSwitch x:Name="WeekendToggle"
+                                      Grid.Row="0"
+                                      Grid.Column="1"
+                                      x:Uid="Form/Weekend"
+                                      MinWidth="0"
                                       IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
                                       IsOn="{x:Bind ViewModel.Session.IsWeekendOrHoliday, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <NumberBox x:Uid="Common/WeekendFee"
-                                   Grid.Column="1"
-                                   IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}"
-                                   PlaceholderText="0.00"
-                                   Style="{StaticResource PriceNumberBox}"
-                                   VerticalAlignment="Bottom"
-                                   Value="{x:Bind ViewModel.Session.WeekendFee, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
 
+                        <ToggleSwitch x:Name="LateCancelToggle"
+                                      Grid.Row="0"
+                                      Grid.Column="2"
+                                      x:Uid="Form/LateCancellation"
+                                      MinWidth="0"
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      IsOn="{x:Bind ViewModel.Session.IsLateCancellation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     </Grid>
 
-                    <!-- Late Cancellation -->
-                    <ToggleSwitch x:Uid="Form/LateCancellation"
-                                  IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
-                                  IsOn="{x:Bind ViewModel.Session.IsLateCancellation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <!-- Edit Mode toggles with editable TravelAllowance & WeekendFee -->
+                    <StackPanel Spacing="12"
+                                Visibility="{x:Bind ViewModel.IsEditMode, Mode=OneWay}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                </StackPanel>
+                            <ToggleSwitch Grid.Column="0"
+                                          x:Uid="Form/Online"
+                                          MinWidth="0"
+                                          IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                          IsOn="{x:Bind ViewModel.Session.IsOnline, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <NumberBox Grid.Column="1"
+                                       x:Uid="Common/TravelAllowance"
+                                       IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                       PlaceholderText="0.00"
+                                       Style="{StaticResource PriceNumberBox}"
+                                       VerticalAlignment="Bottom"
+                                       Value="{x:Bind ViewModel.Session.TravelAllowance, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
+                        </Grid>
 
-                <!-- ================================================================= -->
-                <!-- NOTES                                                             -->
-                <!-- ================================================================= -->
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                <StackPanel Spacing="12">
+                            <ToggleSwitch Grid.Column="0"
+                                          x:Uid="Form/Weekend"
+                                          MinWidth="0"
+                                          IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                          IsOn="{x:Bind ViewModel.Session.IsWeekendOrHoliday, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <NumberBox Grid.Column="1"
+                                       x:Uid="Common/WeekendFee"
+                                       IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                       PlaceholderText="0.00"
+                                       Style="{StaticResource PriceNumberBox}"
+                                       VerticalAlignment="Bottom"
+                                       Value="{x:Bind ViewModel.Session.WeekendFee, Mode=TwoWay, Converter={StaticResource DecimalToDoubleConverter}}" />
+                        </Grid>
+
+                        <ToggleSwitch x:Uid="Form/LateCancellation"
+                                      MinWidth="0"
+                                      IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}"
+                                      IsOn="{x:Bind ViewModel.Session.IsLateCancellation, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <!-- NOTES -->
                     <TextBox x:Uid="Form/Notes"
                              HorizontalAlignment="Stretch"
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
-                             MinHeight="80"
+                             MinHeight="60"
                              Text="{x:Bind ViewModel.Session.Notes, Mode=TwoWay}" />
                 </StackPanel>
-
-            </StackPanel>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </UserControl>

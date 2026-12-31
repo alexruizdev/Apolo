@@ -77,7 +77,7 @@ namespace Apolo.Services
 
             if (_documentToShare is not null)
             {
-                data.SetStorageItems([_documentToShare]);
+                data.SetStorageItems(new IStorageItem[] { _documentToShare });
             }
             else
             {

@@ -86,7 +86,7 @@
                                        Tag="settings" />
             </ui:NavigationView.MenuItems>
 
-            <Grid>
+            <Grid Background="{ThemeResource BrandCanvasBrush}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -95,7 +95,10 @@
                 <!-- Status / errors -->
                 <StackPanel Grid.Row="0"
                             Spacing="4"
-                            Margin="24,10,24,0">
+                            MaxWidth="1160"
+                            HorizontalAlignment="Stretch"
+                            Padding="24,12,24,0"
+                            Visibility="{x:Bind GetStatusPanelVisibility(CurrentViewModel.IsBusy, CurrentViewModel.OpenInfoBar), Mode=OneWay}">
                     <ProgressBar IsIndeterminate="{x:Bind CurrentViewModel.IsBusy, Mode=OneWay}"
                                  Visibility="{x:Bind GetProgressBarVisibility(CurrentViewModel.IsBusy), Mode=OneWay}" />
                     <InfoBar x:Name="AppInfoBar"

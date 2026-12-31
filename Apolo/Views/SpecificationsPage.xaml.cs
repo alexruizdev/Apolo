@@ -42,7 +42,7 @@ public sealed partial class SpecificationsPage : Page
 
         var dialog = new ContentDialog()
         {
-            PrimaryButtonText = Loc.Buttons_Edit,
+            PrimaryButtonText = Loc.Buttons_Save,
             CloseButtonText = Loc.Buttons_Cancel,
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = Content.XamlRoot
@@ -91,6 +91,7 @@ public sealed partial class SpecificationsPage : Page
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = Content.XamlRoot
         };
+        dialog.Resources["ContentDialogMaxWidth"] = 920d;
 
         Binding operationsBinding = new()
         {
@@ -128,6 +129,7 @@ public sealed partial class SpecificationsPage : Page
             DefaultButton = ContentDialogButton.Primary,
             XamlRoot = Content.XamlRoot
         };
+        dialog.Resources["ContentDialogMaxWidth"] = 920d;
 
         Binding operationsBinding = new()
         {

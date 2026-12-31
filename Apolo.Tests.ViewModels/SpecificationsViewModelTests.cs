@@ -350,7 +350,7 @@ namespace Apolo.Tests.ViewModels
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Exactly(2));
 
             // 2. Verify the UI collection was updated correctly
-            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 2, clientsCount: 2, servicesCount: 2);
+            VerifyAction(InfoBarType.Success, isOpen: false, specCount: 2, clientsCount: 2, servicesCount: 2);
             var addedClient = _viewModel.Clients.First();
             var addedService = _viewModel.Services.First();
             var addedSpecification = _viewModel.Specifications.First();
@@ -375,7 +375,7 @@ namespace Apolo.Tests.ViewModels
             _mockServiceRepo.Verify(r => r.GetServicesAsync(), Times.Once);
             _mockSpecificationRepo.Verify(r => r.GetSpecificationsAsync(), Times.Once);
 
-            VerifyAction(InfoBarType.Success, isOpen: true, specCount: 0, clientsCount: 0, servicesCount: 0);
+            VerifyAction(InfoBarType.Success, isOpen: false, specCount: 0, clientsCount: 0, servicesCount: 0);
         }
 
         // --- Refresh specifications Tests ---

@@ -9,6 +9,7 @@ namespace ViewModels
     public partial class ClientFormViewModel : BaseViewModel
     {
         private bool _isUpdating;
+        private bool _hasInteracted;
 
         public ClientViewModel Client { get; }
         public ObservableCollection<PayerOption> Payers { get; } = [];
@@ -43,7 +44,7 @@ namespace ViewModels
             }
 
             Client.PropertyChanged += OnClientPropertyChanged;
-            ValidateForm();
+            ValidateForm(showErrors: false);
         }
 
         public ClientFormViewModel(
@@ -77,7 +78,7 @@ namespace ViewModels
             }
 
             Client.PropertyChanged += OnClientPropertyChanged;
-            ValidateForm();
+            ValidateForm(showErrors: true);
         }
 
         public ClientFormViewModel(
@@ -105,7 +106,8 @@ namespace ViewModels
                 _isUpdating = false;
             }
 
-            ValidateForm();
+            _hasInteracted = true;
+            ValidateForm(showErrors: true);
         }
 
         [RelayCommand]
@@ -119,16 +121,17 @@ namespace ViewModels
             if (_isUpdating)
                 return;
 
-            ValidateForm();
+            _hasInteracted = true;
+            ValidateForm(showErrors: true);
         }
 
-        public bool ValidateForm()
+        public bool ValidateForm(bool showErrors = true)
         {
             var errors = Client.Validate(_loc, IsEditMode);
 
-            if (errors.Count > 0)
+            if (errors.Count > 0 && (showErrors || _hasInteracted))
             {
-                InfoMessage = string.Join(Environment.NewLine, errors);
+                InfoMessage = FormatValidationErrors(errors);
                 InfoBarType = InfoBarType.Error;
                 OpenInfoBar = true;
             }

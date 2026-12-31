@@ -7,17 +7,25 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class SpecificationsViewModel(ISpecificationRepository specificationRepository,
-        IClientRepository clientRepository,
-        IServiceRepository serviceRepository,
-        ISessionRepository sessionRepository,
-        IUserProfileService userProfileService,
-        IStringLocalizer stringLocalizer) 
-        : SessionsBaseViewModel(sessionRepository, clientRepository, serviceRepository, stringLocalizer, userProfileService)
+    public partial class SpecificationsViewModel : SessionsBaseViewModel
     {
-        readonly ISpecificationRepository _specificationRepository = specificationRepository;
+        readonly ISpecificationRepository _specificationRepository;
 
         public ObservableCollection<SpecificationViewModel> Specifications { get; } = [];
+        public int ItemCount => Specifications.Count;
+
+        public SpecificationsViewModel(
+            ISpecificationRepository specificationRepository,
+            IClientRepository clientRepository,
+            IServiceRepository serviceRepository,
+            ISessionRepository sessionRepository,
+            IUserProfileService userProfileService,
+            IStringLocalizer stringLocalizer)
+            : base(sessionRepository, clientRepository, serviceRepository, stringLocalizer, userProfileService)
+        {
+            _specificationRepository = specificationRepository;
+            Specifications.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ItemCount));
+        }
 
 
         public SpecificationViewModel GetSpecification(Guid id)
@@ -42,7 +50,7 @@ namespace Apolo.ViewModels
             Specifications.Clear();
             foreach (var item in items) Specifications.Add(new SpecificationViewModel(item, Profile));
 
-            SetExitFunction($"{_loc.Get(ResourceKeys.Specifications.LoadSuccess, Specifications.Count)}.", InfoBarType.Success);
+            SetExitFunction();
         }
 
         public async Task RefreshSpecifications()

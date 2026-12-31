@@ -34,7 +34,7 @@ namespace Apolo.Tests.ViewModels
             Assert.AreEqual(ResourceKeys.Services.NewTitle, form.DialogTitle);
             Assert.IsTrue(form.Service.IsPricePerHour);
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
-            Assert.IsTrue(form.OpenInfoBar);
+            Assert.IsFalse(form.OpenInfoBar);
 
             form.Service.Name = "Guitar Session";
             Assert.IsTrue(form.IsPrimaryButtonEnabled);

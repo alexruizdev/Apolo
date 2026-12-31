@@ -112,7 +112,7 @@ namespace Apolo.Tests.ViewModels
 
             // Assert
             _mockRepo.Verify(r => r.GetPayersAsync(), Times.Exactly(2));
-            VerifyAction(InfoBarType.Success, isOpen: true, count: 2);
+            VerifyAction(InfoBarType.Success, isOpen: false, count: 2);
             var addedItem = _viewModel.Payers.First();
             Assert.AreEqual("New", addedItem.FirstName);
             Assert.AreEqual("Man", addedItem.LastName);
@@ -130,7 +130,7 @@ namespace Apolo.Tests.ViewModels
 
             // Assert
             _mockRepo.Verify(r => r.GetPayersAsync(), Times.Once);
-            VerifyAction(InfoBarType.Success, isOpen: true, count: 0);
+            VerifyAction(InfoBarType.Success, isOpen: false, count: 0);
         }
 
         // --- AddPayerAsync Tests ---

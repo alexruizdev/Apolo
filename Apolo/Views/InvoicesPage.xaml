@@ -13,10 +13,13 @@
             <VisualStateGroup>
                 <VisualState x:Name="WideState">
                     <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="700" />
+                        <AdaptiveTrigger MinWindowWidth="800" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="FilterSplitView.DisplayMode" Value="Inline" />
+                        <Setter Target="FilterPaneBorder.Background" Value="Transparent" />
+                        <Setter Target="FilterPaneBorder.BorderThickness" Value="0" />
+                        <Setter Target="FilterPaneBorder.Padding" Value="12,4,0,0" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="NarrowState">
@@ -25,6 +28,9 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="FilterSplitView.DisplayMode" Value="Overlay" />
+                        <Setter Target="FilterPaneBorder.Background" Value="{ThemeResource FilterPaneBackgroundBrush}" />
+                        <Setter Target="FilterPaneBorder.BorderThickness" Value="1,0,0,0" />
+                        <Setter Target="FilterPaneBorder.Padding" Value="12,8,12,12" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -36,39 +42,54 @@
         </Grid.RowDefinitions>
 
         <!-- HEADER -->
-        <Grid Grid.Row="0">
+        <Grid Grid.Row="0"
+              VerticalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0"
-                       x:Uid="Invoices/Title"
-                       Style="{ThemeResource TitleTextBlockStyle}"
-                       VerticalAlignment="Center" />
+            <StackPanel Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="12"
+                        VerticalAlignment="Center">
+                <TextBlock x:Uid="Invoices/Title"
+                           Style="{ThemeResource TitleLargeTextBlockStyle}"
+                           VerticalAlignment="Center" />
+                <Border Style="{StaticResource CountBadgeStyle}">
+                    <TextBlock Text="{x:Bind ViewModel.ItemCount, Mode=OneWay}"
+                               Style="{StaticResource CountBadgeTextStyle}" />
+                </Border>
+            </StackPanel>
 
             <StackPanel Grid.Column="1"
                         Orientation="Horizontal"
                         Spacing="8"
                         VerticalAlignment="Center">
 
-                <Button x:Uid="Buttons/ClearFilters"
+                <Button x:Uid="Common/ClearFilters"
                         Command="{x:Bind ViewModel.ClearFiltersCommand}"
                         Visibility="{x:Bind ViewModel.AreFiltersActive, Mode=OneWay}" />
 
-                <Button Command="{x:Bind ViewModel.ToggleFilterPanelCommand}">
+                <ToggleButton IsChecked="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
                     <StackPanel Orientation="Horizontal"
                                 Spacing="8">
                         <FontIcon Glyph="&#xE71C;"
                                   FontSize="14" />
                         <TextBlock x:Uid="Common/Filters" />
                     </StackPanel>
-                </Button>
+                </ToggleButton>
 
-                <AppBarButton x:Uid="Buttons/New"
-                              Icon="Add"
-                              LabelPosition="Collapsed"
-                              Click="NewBill_Click" />
+                <Button Style="{StaticResource AccentButtonStyle}"
+                        Click="NewBill_Click"
+                        IsEnabled="{x:Bind ViewModel.IsNotBusy, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+                        <FontIcon Glyph="&#xE710;"
+                                  FontSize="12" />
+                        <TextBlock x:Uid="Buttons/NewText" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -76,59 +97,61 @@
         <SplitView x:Name="FilterSplitView"
                    Grid.Row="1"
                    PanePlacement="Right"
-                   OpenPaneLength="300"
+                   PaneBackground="Transparent"
+                   OpenPaneLength="320"
                    IsPaneOpen="{x:Bind ViewModel.IsFilterPanelOpen, Mode=TwoWay}">
 
             <SplitView.Pane>
-                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource SurfaceStrokeColorDefaultBrush}"
+                <Border x:Name="FilterPaneBorder"
+                        Background="{ThemeResource FilterPaneBackgroundBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1,0,0,0"
-                        Padding="16">
+                        Padding="12,8,12,12">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel Spacing="14">
-                            <TextBlock x:Uid="Common/FilterResults"
-                                       Style="{ThemeResource SubtitleTextBlockStyle}" />
+                        <StackPanel Style="{StaticResource CardPanelStyle}">
+                        <TextBlock x:Uid="Common/FilterResults"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
-                            <TextBox x:Uid="Common/SearchBill"
-                                     Text="{x:Bind ViewModel.FilterBillName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox x:Uid="Common/SearchBill"
+                                 Text="{x:Bind ViewModel.FilterBillName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                            <TextBox x:Uid="Common/Payer"
-                                     Text="{x:Bind ViewModel.FilterPayerName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox x:Uid="Common/Payer"
+                                 Text="{x:Bind ViewModel.FilterPayerName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
-                            <ComboBox x:Uid="Invoices/DocumentTypeFilter"
-                                      HorizontalAlignment="Stretch"
-                                      SelectedIndex="{x:Bind ViewModel.SelectedDocumentTypeIndex, Mode=TwoWay}">
-                                <ComboBoxItem x:Uid="Invoices/AllTypes" />
-                                <ComboBoxItem x:Uid="Invoices/InvoiceType" />
-                                <ComboBoxItem x:Uid="Invoices/TicketType" />
-                            </ComboBox>
+                        <ComboBox x:Uid="Invoices/DocumentTypeFilter"
+                                  HorizontalAlignment="Stretch"
+                                  SelectedIndex="{x:Bind ViewModel.SelectedDocumentTypeIndex, Mode=TwoWay}">
+                            <ComboBoxItem x:Uid="Invoices/AllTypes" />
+                            <ComboBoxItem x:Uid="Invoices/InvoiceType" />
+                            <ComboBoxItem x:Uid="Invoices/TicketType" />
+                        </ComboBox>
 
-                            <ComboBox x:Uid="Common/PaymentStatus"
-                                      HorizontalAlignment="Stretch"
-                                      SelectedIndex="{x:Bind ViewModel.SelectedPaymentStatusIndex, Mode=TwoWay}">
-                                <ComboBoxItem x:Uid="Common/AllStatuses" />
-                                <ComboBoxItem x:Uid="Common/OnlyPaid" />
-                                <ComboBoxItem x:Uid="Common/OnlyUnpaid" />
-                            </ComboBox>
+                        <ComboBox x:Uid="Common/PaymentStatus"
+                                  HorizontalAlignment="Stretch"
+                                  SelectedIndex="{x:Bind ViewModel.SelectedPaymentStatusIndex, Mode=TwoWay}">
+                            <ComboBoxItem x:Uid="Common/AllStatuses" />
+                            <ComboBoxItem x:Uid="Common/OnlyPaid" />
+                            <ComboBoxItem x:Uid="Common/OnlyUnpaid" />
+                        </ComboBox>
 
-                            <CalendarDatePicker x:Uid="Common/StartDate"
-                                                FirstDayOfWeek="Monday"
-                                                IsTodayHighlighted="True"
-                                                HorizontalAlignment="Stretch"
-                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
-                                                Date="{x:Bind ViewModel.FilterStartDate, Mode=TwoWay}" />
+                        <CalendarDatePicker x:Uid="Common/StartDate"
+                                            FirstDayOfWeek="Monday"
+                                            IsTodayHighlighted="True"
+                                            HorizontalAlignment="Stretch"
+                                            DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                            Date="{x:Bind ViewModel.FilterStartDate, Mode=TwoWay}" />
 
-                            <CalendarDatePicker x:Uid="Common/EndDate"
-                                                FirstDayOfWeek="Monday"
-                                                IsTodayHighlighted="True"
-                                                HorizontalAlignment="Stretch"
-                                                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
-                                                Date="{x:Bind ViewModel.FilterEndDate, Mode=TwoWay}" />
+                        <CalendarDatePicker x:Uid="Common/EndDate"
+                                            FirstDayOfWeek="Monday"
+                                            IsTodayHighlighted="True"
+                                            HorizontalAlignment="Stretch"
+                                            DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                                            Date="{x:Bind ViewModel.FilterEndDate, Mode=TwoWay}" />
 
-                            <Button x:Uid="Buttons/Apply_Filters"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    HorizontalAlignment="Stretch"
-                                    Click="ApplyFilters_Click" />
+                        <Button x:Uid="Buttons/ApplyFilters"
+                                Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Click="ApplyFilters_Click" />
                         </StackPanel>
                     </ScrollViewer>
                 </Border>
@@ -136,21 +159,12 @@
 
             <SplitView.Content>
                 <ListView ItemsSource="{x:Bind ViewModel.Bills, Mode=OneWay}"
-                          SelectionMode="None"
-                          MaxWidth="900"
-                          HorizontalAlignment="Stretch">
-                    <ListView.ItemContainerStyle>
-                        <Style TargetType="ListViewItem">
-                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                            <Setter Property="Padding" Value="0" />
-                            <Setter Property="Margin" Value="0" />
-                        </Style>
-                    </ListView.ItemContainerStyle>
+                          Style="{StaticResource CardListViewStyle}">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="vm:BillViewModel">
                             <Grid Style="{StaticResource CardGridStyle}">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="110" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />

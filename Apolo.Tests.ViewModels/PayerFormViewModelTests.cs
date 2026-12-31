@@ -33,8 +33,7 @@ namespace Apolo.Tests.ViewModels
             Assert.IsFalse(form.IsEditMode);
             Assert.AreEqual(ResourceKeys.Payers.NewTitle, form.DialogTitle);
             Assert.IsFalse(form.IsPrimaryButtonEnabled);
-            Assert.IsTrue(form.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Error, form.InfoBarType);
+            Assert.IsFalse(form.OpenInfoBar);
 
             form.Payer.FirstName = "Alice ";
             Assert.IsTrue(form.IsPrimaryButtonEnabled);

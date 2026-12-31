@@ -7,12 +7,19 @@ using ViewModels;
 
 namespace Apolo.ViewModels
 {
-    public partial class PayersViewModel(IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService) : 
-        BaseViewModel(stringLocalizer, userProfileService)
+    public partial class PayersViewModel : BaseViewModel
     {
-        readonly IPayerRepository _payerRepository = payerRepository;
+        readonly IPayerRepository _payerRepository;
 
         public ObservableCollection<PayerViewModel> Payers { get; } = [];
+        public int ItemCount => Payers.Count;
+
+        public PayersViewModel(IPayerRepository payerRepository, IStringLocalizer stringLocalizer, IUserProfileService userProfileService)
+            : base(stringLocalizer, userProfileService)
+        {
+            _payerRepository = payerRepository;
+            Payers.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ItemCount));
+        }
 
         public (PayerViewModel payer, int index) GetPayer(Guid id)
         {
@@ -33,7 +40,7 @@ namespace Apolo.ViewModels
             var items = await _payerRepository.GetPayersAsync();
             Payers.Clear();
             foreach (var item in items) Payers.Add(new PayerViewModel(item));
-            SetExitFunction($"{_loc.Get(ResourceKeys.Payers.LoadSuccess, Payers.Count)}.", InfoBarType.Success);
+            SetExitFunction();
         }
 
         public async Task AddPayerAsync(PayerViewModel p)

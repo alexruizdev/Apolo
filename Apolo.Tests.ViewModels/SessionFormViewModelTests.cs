@@ -47,12 +47,9 @@ namespace Apolo.Tests.ViewModels
             // Mode
             Assert.IsFalse(_formViewModel.IsEditMode);
 
-            // Default client & dates - empty (validation runs on construction)
-            Assert.IsTrue(_formViewModel.OpenInfoBar);
-            Assert.AreEqual(InfoBarType.Error, _formViewModel.InfoBarType);
-            Assert.AreEqual(
-                $"{ResourceKeys.Common.SelectClientValidation}{Environment.NewLine}{ResourceKeys.Sessions.SelectDateValidation}",
-                _formViewModel.InfoMessage);
+            // Default client & dates - empty (validation deferred until interaction)
+            Assert.IsFalse(_formViewModel.OpenInfoBar);
+            Assert.IsNull(_formViewModel.InfoMessage);
             Assert.IsNull(_formViewModel.SelectedClient);
             Assert.IsNull(_formViewModel.SelectedSpecification);
             Assert.HasCount(0, _formViewModel.SelectedDates);

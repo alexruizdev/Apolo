@@ -24,9 +24,9 @@ namespace Apolo.Views
             if (!string.IsNullOrEmpty(trend))
             {
                 if (trend.Contains('+'))
-                    return Application.Current.Resources["SystemFillColorSuccessBrush"] as Brush;
+                    return Application.Current.Resources["StatusSuccessMetricBrush"] as Brush;
                 if (trend.Contains('-'))
-                    return Application.Current.Resources["SystemFillColorCriticalBrush"] as Brush;
+                    return Application.Current.Resources["StatusCriticalMetricBrush"] as Brush;
             }
 
             return Application.Current.Resources["TextFillColorSecondaryBrush"] as Brush;

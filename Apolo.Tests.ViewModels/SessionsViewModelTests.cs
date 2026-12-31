@@ -117,7 +117,7 @@ namespace Apolo.Tests.ViewModels
                     It.IsAny<bool?>(), It.IsAny<DateOnly?>(), It.IsAny<DateOnly?>()), Times.Never);
             }
 
-            VerifyAction(severity, isOpen: true, sessionCount: sessionCount, 
+            VerifyAction(severity, isOpen: !success, sessionCount: sessionCount, 
                 clientsCount: clientsCount, servicesCount: servicesCount, isBusy: isBusy);
 
         }
